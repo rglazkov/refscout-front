@@ -698,6 +698,7 @@
     "reference_mismatch": "The reference differs from the database record",
     "reference_partial_match": "Only a similar record was found: check this reference",
     "reference_unchecked": "Not checked: a database did not respond",
+    "reference_grey_literature": "Not in scholarly indexes (report, standard or book). Check the source yourself.",
     "references_not_all_checked": "{checked} of {total} references were checked; the rest are over the limit for one check",
     "references_not_read": "{count, plural, one {# reference} other {# references}} of {total} could not be read and were not checked",
     "references_not_verified": "{count, plural, one {# reference was} other {# references were}} not checked against the databases, because the live check is off",
