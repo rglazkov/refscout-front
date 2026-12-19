@@ -691,6 +691,7 @@
     "missing_citation": "A citation has no entry in the bibliography",
     "malformed_entry": "A bibliography entry lacks a required field",
     "suspicious_misc_entry": "An entry has the wrong type or lacks author, year or title",
+    "invalid_doi_syntax": "A DOI is not in a valid form",
     "author_name_format": "Author names are written in different formats",
     "title_capitalization": "Titles are capitalised inconsistently",
     "reference_not_found": "No matching record found in the scholarly databases",
