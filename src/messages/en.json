@@ -664,7 +664,7 @@
       "BODY_TOO_LARGE": "This check is larger than the server accepts in one request. Remove a document, or shorten one.",
       "BAD_COMPRESSION": "The server could not read the compressed request. Try again.",
       "IDEMPOTENCY_KEY_REUSE": "This is our defect, not yours: the request was refused rather than run against the wrong version of your text. Nothing was checked. Press the button again.",
-      "RATE_LIMITED": "Too many requests. Wait a moment and try again.",
+      "RATE_LIMITED": "You have reached a usage limit. Try again later.",
       "SERVICE_UNAVAILABLE": "The service is briefly unavailable. Try again shortly.",
       "INTERNAL_ERROR": "Something on the server went wrong.",
       "NETWORK_FAILED": "The request did not reach the server. Check your connection and try again.",
