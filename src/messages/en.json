@@ -732,7 +732,8 @@
     "general_issue": "Submission check"
   },
   "cite": {
-    "claim_needs_source": "A claim that has no source"
+    "claim_needs_source": "A claim that has no source",
+    "claims_not_all_checked": "Checked {checked} of {total} sentences for claims (limit for one check); split the text to check the rest"
   },
   "evidence": {
     "matched_name": "Matched title",
