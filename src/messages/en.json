@@ -686,10 +686,28 @@
   "bibcheck": {
     "retracted_entry": "A retracted article is cited",
     "uncited_source": "A source nothing in the text cites",
-    "duplicate_key": "Two entries share a citation key"
+    "duplicate_key": "Two entries share a citation key",
+    "duplicate_reference": "The same reference appears twice",
+    "missing_citation": "A citation has no entry in the bibliography",
+    "malformed_entry": "A bibliography entry lacks a required field",
+    "suspicious_misc_entry": "An entry has the wrong type or lacks author, year or title",
+    "author_name_format": "Author names are written in different formats",
+    "title_capitalization": "Titles are capitalised inconsistently",
+    "reference_not_found": "No matching record found in the scholarly databases",
+    "reference_mismatch": "The reference differs from the database record",
+    "reference_partial_match": "Only a similar record was found: check this reference",
+    "reference_unchecked": "Not checked: a database did not respond",
+    "references_not_all_checked": "{checked} of {total} references were checked; the rest are over the limit for one check",
+    "references_not_read": "{count, plural, one {# reference} other {# references}} of {total} could not be read and were not checked",
+    "references_not_verified": "{count, plural, one {# reference was} other {# references were}} not checked against the databases, because the live check is off",
+    "skipped": {
+      "no_bibliography": "Not checked: no .bib file or reference list found. Add your .bib file to check your references."
+    }
   },
   "glossary": {
     "undefined_acronym": "An acronym is used without being defined",
+    "conflicting_definition": "An acronym is defined in two different ways",
+    "repeated_definition": "An acronym is defined more than once",
     "skipped": {
       "no_acronyms": "Not checked — there are no acronyms in this document."
     }
