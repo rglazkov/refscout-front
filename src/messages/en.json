@@ -714,7 +714,20 @@
   },
   "presubmit": {
     "author_repo_link": "A repository link identifies the author",
-    "author_in_metadata": "Author names are left in the document properties"
+    "author_in_metadata": "Author names are left in the document properties",
+    "structure_issue": "Paper structure",
+    "style_issue": "Writing style",
+    "quality_issue": "Writing quality",
+    "metadata_issue": "Document metadata",
+    "bibliography_issue": "Bibliography",
+    "citation_style_issue": "Citation style",
+    "cross_references_issue": "Cross-references",
+    "double_blind_issue": "Anonymity for double-blind review",
+    "latex_issue": "LaTeX source",
+    "venue_issue": "Venue requirements",
+    "dual_submission_issue": "Possible dual submission",
+    "neurips_checklist_issue": "NeurIPS checklist",
+    "general_issue": "Submission check"
   },
   "cite": {
     "claim_needs_source": "A claim that has no source"
