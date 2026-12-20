@@ -728,6 +728,17 @@ export type CiteBlock = {
      */
     query: string;
     candidates: Array<CiteCandidate>;
+    provenance?: AiProvenance;
+};
+
+/**
+ * EU AI Act Art. 50(2) marking. Present only when a language model chose this claim and/or wrote the query; candidates are registry metadata and never carry it. The card shows a visible "AI-written" label.
+ */
+export type AiProvenance = {
+    ai_generated: boolean;
+    model: string;
+    provider: string;
+    fields?: Array<string>;
 };
 
 export type ModuleEntitlement = {

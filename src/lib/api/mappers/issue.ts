@@ -308,5 +308,11 @@ function toCiteCandidate(w: WireCiteCandidate): CiteCandidate {
 }
 
 function toCiteBlock(w: WireCiteBlock): CiteBlock {
-  return { query: w.query, candidates: w.candidates.map(toCiteCandidate) };
+  return {
+    query: w.query,
+    candidates: w.candidates.map(toCiteCandidate),
+    ...(w.provenance?.ai_generated === true
+      ? { aiWritten: { model: w.provenance.model, provider: w.provenance.provider } }
+      : {}),
+  };
 }

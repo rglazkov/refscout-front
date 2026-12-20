@@ -533,9 +533,20 @@ export const zCiteCandidate = zBiblioRecord.and(z.object({
     lowRelevance: z.boolean()
 }));
 
+/**
+ * EU AI Act Art. 50(2) marking. Present only when a language model chose this claim and/or wrote the query; candidates are registry metadata and never carry it. The card shows a visible "AI-written" label.
+ */
+export const zAiProvenance = z.object({
+    ai_generated: z.boolean(),
+    model: z.string(),
+    provider: z.string(),
+    fields: z.array(z.string()).optional()
+});
+
 export const zCiteBlock = z.object({
     query: z.string(),
-    candidates: z.array(zCiteCandidate)
+    candidates: z.array(zCiteCandidate),
+    provenance: zAiProvenance.optional()
 });
 
 export const zIssue = z.object({

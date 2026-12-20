@@ -1719,6 +1719,23 @@ components:
         candidates:
           type: array
           items: { $ref: '#/components/schemas/CiteCandidate' }
+        provenance:
+          $ref: '#/components/schemas/AiProvenance'
+
+    AiProvenance:
+      type: object
+      description: >-
+        EU AI Act Art. 50(2) marking. Present only when a language model chose
+        this claim and/or wrote the query; candidates are registry metadata and
+        never carry it. The card shows a visible "AI-written" label.
+      required: [ai_generated, model, provider]
+      properties:
+        ai_generated: { type: boolean }
+        model: { type: string }
+        provider: { type: string }
+        fields:
+          type: array
+          items: { type: string }
 
     # ---- entitlements -------------------------------------------------------
 

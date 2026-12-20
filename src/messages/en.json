@@ -443,6 +443,8 @@
       "disclaimer": "Read the article before you cite it.",
       "needsSource": "Needs a source",
       "searched": "Searched",
+      "aiWritten": "AI-written",
+      "aiWrittenHint": "An AI model ({provider} {model}) chose this sentence and wrote the search query. The sources come from scholarly databases.",
       "alreadyCited": "Already cited ({count})",
       "lowRelevance": "Potentially low relevance ({count})",
       "use": "Use this",

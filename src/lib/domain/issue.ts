@@ -134,6 +134,8 @@ export type CiteCandidate = BiblioRecord & {
 export type CiteBlock = {
   readonly query: string;
   readonly candidates: readonly CiteCandidate[];
+  /** Set when a language model chose the claim or wrote the query (EU AI Act Art. 50). */
+  readonly aiWritten?: { readonly model: string; readonly provider: string };
 };
 
 /**

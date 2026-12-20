@@ -220,6 +220,21 @@ function Claim({ docId, claim }: { readonly docId: string; readonly claim: Issue
             </span>
           </>
         )}
+        {claim.cite?.aiWritten === undefined ? null : (
+          <span
+            className="rounded-sm border px-2 py-0.5"
+            data-ai-generated="true"
+            data-ai-model={claim.cite.aiWritten.model}
+            data-ai-provider={claim.cite.aiWritten.provider}
+            title={t("aiWrittenHint", {
+              provider: claim.cite.aiWritten.provider,
+              model: claim.cite.aiWritten.model,
+            })}
+            data-testid="cite-ai-written"
+          >
+            {t("aiWritten")}
+          </span>
+        )}
       </div>
 
       <div className="space-y-2">
