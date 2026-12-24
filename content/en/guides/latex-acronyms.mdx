@@ -1,0 +1,91 @@
+---
+title: "LaTeX acronyms: glossaries, acronym or acro?"
+summary: "How to define acronyms in LaTeX and print the list: the glossaries, acronym and acro packages side by side, with examples you can copy and the five mistakes that break them."
+date: 2026-12-23
+tags: [LaTeX]
+cover:
+  sign: CNN
+  note: convolutional neural network
+  mark: insert
+  tone: blue
+---
+
+All three packages do the same basic job. You define an acronym once, and LaTeX writes “convolutional neural network (CNN)” at the first use and “CNN” after that. If your template or your co-authors already use one of them, stay with it. For a new document take `glossaries` if you also want a glossary of terms, or `acro` if you only need acronyms and don't want an extra build step.
+
+We compiled every example on this page with pdfLaTeX.
+
+## The three packages side by side
+
+|                            | glossaries        | acronym         | acro              |
+| -------------------------- | ----------------- | --------------- | ----------------- |
+| Define                     | `\newacronym`     | `\acro`         | `\DeclareAcronym` |
+| Use in the text            | `\gls{cnn}`       | `\ac{cnn}`      | `\ac{cnn}`        |
+| Plural                     | `\glspl{cnn}`     | `\acp{cnn}`     | `\acp{cnn}`       |
+| Short form only            | `\acrshort{cnn}`  | `\acs{cnn}`     | `\acs{cnn}`       |
+| Long form only             | `\acrlong{cnn}`   | `\acl{cnn}`     | `\acl{cnn}`       |
+| Long and short             | `\acrfull{cnn}`   | `\acf{cnn}`     | `\acf{cnn}`       |
+| What the list shows        | Acronyms you used | All you defined | Acronyms you used |
+| Extra program for the list | `makeglossaries`  | None            | None              |
+
+The last two rows describe the default settings used in the examples below.
+
+## glossaries
+
+```latex
+\documentclass{article}
+\usepackage[acronym]{glossaries}
+\makeglossaries
+\newacronym{cnn}{CNN}{convolutional neural network}
+\begin{document}
+A \gls{cnn} was trained. The \gls{cnn} has 5 layers.
+\printglossary[type=\acronymtype]
+\end{document}
+```
+
+Run LaTeX, then `makeglossaries` on the file name without `.tex`, then LaTeX again.
+
+## acro
+
+```latex
+\documentclass{article}
+\usepackage{acro}
+\DeclareAcronym{cnn}{short=CNN, long=convolutional neural network}
+\begin{document}
+A \ac{cnn} was trained. The \ac{cnn} has 5 layers.
+\printacronyms
+\end{document}
+```
+
+Run LaTeX twice.
+
+## acronym
+
+```latex
+\documentclass{article}
+\usepackage{acronym}
+\begin{document}
+A \ac{cnn} was trained. The \ac{cnn} has 5 layers.
+\section*{Abbreviations}
+\begin{acronym}
+  \acro{cnn}[CNN]{convolutional neural network}
+\end{acronym}
+\end{document}
+```
+
+Run LaTeX twice. Here the definitions are the list, in the order you typed them.
+
+## Five mistakes with glossaries
+
+**The list of acronyms is missing.** `makeglossaries` did not run. If you can't run it, use `\makenoidxglossaries` instead of `\makeglossaries`, and print the list with `\printnoidxglossary[type=\acronymtype]`. That needs only LaTeX.
+
+**“Glossary entry ‘cnm’ has not been defined”.** The key in `\gls` has a typo, or the definition comes later than its use. If you let LaTeX continue past the error, the acronym is simply absent from the PDF.
+
+**“Glossary entry ‘cnn’ has already been defined”.** Two definitions share a key, often after two files were merged. The opposite case gives no error at all: one acronym under two different keys is written out in full twice.
+
+**The long form is used up in the table of contents.** With `\gls` in a section heading, the contents page counts as the first use, so the text itself never explains the acronym. Use `\acrshort` in headings.
+
+**The abstract uses up the first mention.** Many journals want acronyms explained again in the main text. Put `\glsresetall` after the abstract.
+
+## If your paper already has acronyms typed by hand
+
+Bring the LaTeX text to [Glossary](/features/glossary/). It finds the abbreviations, writes the `\newacronym` lines and puts `\gls{}` in the text. If your document already uses `acro` or `acronym`, it writes commands for that package. Compile the result and read it once before you submit.

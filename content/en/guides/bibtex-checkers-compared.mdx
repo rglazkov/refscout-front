@@ -1,0 +1,78 @@
+---
+title: "BibTeX checkers compared: which ones check that your references are real"
+summary: "Most BibTeX tools tidy the file. Few check whether the papers are real, have the right details, or were retracted. Six tools compared from their own documentation."
+date: 2026-12-12
+updated: 2026-12-23
+tags: [BibTeX, References]
+cover:
+  sign: "@"
+  note: exists?
+  mark: arrow
+  tone: ink
+---
+
+“BibTeX checker” can mean two different things. Most tools check the **file**: formatting, duplicate entries, missing fields. Far fewer check the **references**: whether each paper exists, whether its details are right, and whether it has been retracted. A `.bib` file can be perfectly tidy and still cite a paper that was never written, which is exactly the mistake AI assistants make.
+
+Below are six tools people use on `.bib` files, and what each one actually does according to its own documentation.
+
+## At a glance
+
+| Tool              | Tidies the file                   | Finds duplicates                         | Looks references up online                                      | Flags retractions    | Form                                                          |
+| ----------------- | --------------------------------- | ---------------------------------------- | --------------------------------------------------------------- | -------------------- | ------------------------------------------------------------- |
+| bibtex-tidy       | Yes                               | Yes (DOI, abstract, or author and title) | Not described                                                   | Not described        | Open source (MIT)                                             |
+| JabRef            | Partly (cleanup tools)            | Yes (“Find duplicates”)                  | Can fix entries from online catalogs                            | Not described        | Open-source reference manager                                 |
+| betterbib         | Yes (`betterbib check`)           | Duplicate keys and fields                | Yes (`betterbib sync`)                                          | Not described        | Command line; needs a TeX World licence                       |
+| Rebiber           | Formats entries                   | Not described                            | DBLP and ACL Anthology                                          | Not described        | Open source (MIT), command line                               |
+| RefChecker        | Not described                     | Not described                            | Yes (Semantic Scholar, OpenAlex, Crossref, DBLP, ACL Anthology) | Yes (OpenAlex)       | Open source (MIT); command line, web interface or desktop app |
+| RefScout BibCheck | Reports problems, doesn't rewrite | Yes (key, DOI or title)                  | Yes (Crossref, DataCite, arXiv, OpenAlex, Semantic Scholar)     | Yes, by DOI or title | Web, free, no sign-up                                         |
+
+“Not described” means the tool's documentation doesn't mention it, not that the tool definitely can't do it.
+
+## bibtex-tidy
+
+bibtex-tidy cleans up a `.bib` file: alignment, braces, sorting, line wrapping, and removing duplicate fields. Its `--duplicates` option warns about entries that share a DOI, an abstract, or the same author and title, and `--merge` combines them. It doesn't describe any online lookup, so it can't tell you whether a reference is real. Use it to make a messy file readable.
+
+## JabRef
+
+JabRef is a full open-source reference manager rather than a single checker. It has a “Find duplicates” tool that compares entries with an edit-distance algorithm, and a “Check integrity” command under the Quality menu. Its documentation also says you can fix entry data by comparing it with online catalogs such as Google Scholar, Springer or MathSciNet. It's the best choice if you want to manage your whole library, not only check one file.
+
+## betterbib
+
+betterbib has two parts. `betterbib check` lints a file, for example for duplicate citation keys, duplicate fields and malformed DOIs. `betterbib sync` looks each entry up online (by default OpenAlex, then the DOI resolver, then Crossref, DBLP and PubMed) and updates it, reporting when no match is found. It's a command-line tool, and its README says it requires an active TeX World licence.
+
+## Rebiber
+
+Rebiber solves one specific problem well: it replaces arXiv and other unofficial entries with the official published records from DBLP or the ACL Anthology, keeping your cite keys. It works from local copies of those databases, with an optional live DBLP lookup. It suits fields like machine learning and NLP, where many papers are first cited as preprints.
+
+## RefChecker
+
+RefChecker takes a whole paper (an arXiv link, a PDF, LaTeX, a `.bib` file or plain text) and checks its references against Semantic Scholar, OpenAlex, Crossref, DBLP and the ACL Anthology. It also marks papers that OpenAlex reports as retracted. You install it with `pip`. An AI model is optional: with one it reads reference lists more accurately and searches the web for likely invented references, and you pay the AI provider for that. It suits people who check many papers and are fine with installing a tool.
+
+## RefScout BibCheck
+
+[BibCheck](/features/bibcheck/) checks both the file and the references. The file checks cover duplicate keys, DOIs and titles, malformed entries, and, if you add your `.tex`, citations with no entry and entries you never cite. With “Verify against live databases” on, it looks up each entry in Crossref, DataCite, arXiv, OpenAlex and Semantic Scholar and flags:
+
+- entries that no index matched;
+- entries whose details differ from the record (for example the year), or whose title and authors only partly match it;
+- retracted papers, by DOI or by title, from Crossref's Retraction Watch data.
+
+It reports problems and leaves the edits to you. Two limits are worth knowing. Daily limits apply to the online checks. And “not found” is a reason to look, not proof of a fake: theses, reports and some books aren't in these indexes.
+
+## Which one should you use?
+
+- **Your file is messy:** bibtex-tidy, or JabRef if you also want a reference manager.
+- **Your references came from an AI assistant, or from many co-authors:** check that they are real. BibCheck does this in the browser for free; RefChecker does it on your own computer; betterbib does it on the command line if you have a licence.
+- **You cite many arXiv preprints:** Rebiber, to switch them to the published versions.
+- **Just before submission:** run a reference check once more. A paper can be retracted after you cite it.
+
+These tools don't compete much: tidying and verifying are different jobs, and running one of each is reasonable.
+
+## Sources
+
+RefChecker checked on 23 December 2026, BibCheck on 22 December 2026, the other tools on 12 December 2026. Tools change; if something here is out of date, tell us at [support@refscout.app](mailto:support@refscout.app).
+
+- bibtex-tidy README: [github.com/FlamingTempura/bibtex-tidy](https://github.com/FlamingTempura/bibtex-tidy)
+- JabRef documentation: [docs.jabref.org](https://docs.jabref.org/) (Check integrity; Find duplicates)
+- betterbib README: [github.com/texworld/betterbib](https://github.com/texworld/betterbib)
+- Rebiber README: [github.com/yuchenlin/rebiber](https://github.com/yuchenlin/rebiber)
+- RefChecker README: [github.com/markrussinovich/refchecker](https://github.com/markrussinovich/refchecker)

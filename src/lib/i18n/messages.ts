@@ -19,6 +19,7 @@ import { defaultLocale, isLocale } from "./routing";
  * being shown.
  */
 export const shellNamespaces = [
+  "blog",
   "error",
   // "Report a problem" stands in the footer of every page, and its form is
   // opened from every state of an error - including one on a page of the site.

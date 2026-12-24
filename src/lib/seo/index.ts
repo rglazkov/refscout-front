@@ -1,5 +1,6 @@
 export {
   buildFeatureMetadata,
+  buildGuideMetadata,
   buildMetadata,
   localizedPath,
   unlocalizedPath,

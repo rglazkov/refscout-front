@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 
 import { absoluteUrl } from "@/lib/brand";
 import { listFeatures } from "@/lib/content/features";
+import { listGuides } from "@/lib/content/guides";
 import { defaultLocale, locales } from "@/lib/i18n";
 import { localizedPath, routes } from "@/lib/seo";
 
@@ -20,7 +21,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...listFeatures(defaultLocale).map((feature) => feature.path),
   ];
 
-  return paths.map((path) => ({
+  const pages = paths.map((path) => ({
     url: absoluteUrl(localizedPath(path, defaultLocale)),
     alternates: {
       languages: Object.fromEntries(
@@ -28,4 +29,29 @@ export default function sitemap(): MetadataRoute.Sitemap {
       ),
     },
   }));
+
+  // A post is in the map in every language it is written in, and only in
+  // those: a post that has not been translated has no page in that language,
+  // and an address that answers nothing must not be advertised.
+  const posts = locales.flatMap((locale) =>
+    listGuides(locale).map((guide) => {
+      const written = locales.filter((other) =>
+        listGuides(other).some((candidate) => candidate.slug === guide.slug),
+      );
+      return {
+        url: absoluteUrl(localizedPath(guide.path, locale)),
+        lastModified: guide.updated ?? guide.date,
+        alternates: {
+          languages: Object.fromEntries(
+            written.map((other) => [
+              other,
+              absoluteUrl(localizedPath(guide.path, other)),
+            ]),
+          ),
+        },
+      };
+    }),
+  );
+
+  return [...pages, ...posts];
 }

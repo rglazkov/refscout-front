@@ -1,0 +1,56 @@
+---
+# A blog post is this one file. Copy it into content/en/guides/ under the name its
+# address should have - check-your-references.mdx becomes
+# /guides/check-your-references/ - and the rest is laid out from it: the card in
+# the list, the place on the home page and the page of the post.
+# Lines that start with "#" up here are notes and are never shown.
+
+# Required. Keep a text with a colon in it between quotation marks.
+title: "The title of the post"
+# Required. One or two sentences: under the title, and in search results.
+summary: "What the reader will know after reading this."
+# Required. The day of publication. The newest post opens the blog.
+date: 2026-01-01
+# The day of the last revision, once there is one.
+# updated: 2026-01-15
+
+# The first tag is the topic shown beside the date. In use so far: References,
+# BibTeX, LaTeX, Submission, AI assistants.
+tags: [References]
+
+# The cover, drawn from text. Without this block it is the first letter of the
+# title.
+cover:
+  # Up to 8 characters, always between quotation marks. A list of up to three
+  # becomes a checked column: ["[1]", "[2]", "[3]"]
+  sign: "[1]"
+  # Optional: a few words in pencil, up to 32 characters.
+  note: "source?"
+  # What the pencil does: underline, wave, circle, arrow, insert, bubble.
+  mark: circle
+  # The ground: peach, blue, ink, pink, paper. Left out, it is chosen so that
+  # neighbouring posts differ.
+  # tone: blue
+
+# Optional, in place of the sign: a line from the post, up to 90 characters. The
+# words between <em> and </em> are underlined in pencil.
+# quote: "“A line worth <em>stopping</em> at.”"
+---
+
+The first paragraph is set larger and opens with a tall first letter. Say here what the post is about and who it is for.
+
+## A heading stands over its text
+
+An ordinary paragraph, with **bold**, _italic_, `code` and a [link to a check](/features/bibcheck/).
+
+- A list.
+- With points.
+
+1. Steps are numbered like references.
+2. One after another.
+
+| Column | Another |
+| ------ | ------- |
+| A cell | A cell  |
+
+Two characters are markup here. Put a backslash before them where you mean the character itself: p \< 0.05 and \{braces\}.

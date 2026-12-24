@@ -67,6 +67,36 @@ export async function softwareApplicationJsonLd(
 }
 
 /**
+ * A blog post, as schema.org describes one: what it is called, what it is
+ * about, when it was published and revised, and who publishes it.
+ */
+export function blogPostingJsonLd(
+  guide: {
+    readonly path: string;
+    readonly title: string;
+    readonly summary: string;
+    readonly date: string;
+    readonly updated?: string;
+  },
+  locale: Locale,
+): Record<string, JsonLdValue> {
+  const url = `${site.url}${localizedPath(guide.path, locale)}`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: guide.title,
+    description: guide.summary,
+    datePublished: guide.date,
+    dateModified: guide.updated ?? guide.date,
+    inLanguage: locale,
+    url,
+    mainEntityOfPage: url,
+    author: { "@type": "Organization", name: site.name, url: site.url },
+    publisher: { "@type": "Organization", name: site.legalEntity, url: site.url },
+  };
+}
+
+/**
  * The block itself. React writes the children of a script element out as they
  * are rather than escaping them, which is what makes the escaping above this
  * component's business rather than the framework's.

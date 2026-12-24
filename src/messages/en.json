@@ -9,6 +9,10 @@
       "title": "Features — {brandName}",
       "description": "What {brandName} checks: reference accuracy, source discovery, abbreviation consistency and venue compliance, in one pass over your manuscript."
     },
+    "guides": {
+      "title": "Blog — {brandName}",
+      "description": "Preparing a manuscript, keeping references honest and meeting a venue's rules."
+    },
     "pricing": {
       "title": "Pricing — {brandName}",
       "description": "What {brandName} costs and what a free run includes."
@@ -28,6 +32,7 @@
   },
   "nav": {
     "features": "Features",
+    "guides": "Blog",
     "pricing": "Pricing",
     "signIn": "Sign in",
     "account": "Account",
@@ -1116,6 +1121,16 @@
   },
   "page": {
     "pending": "The text of this page is being written."
+  },
+  "blog": {
+    "title": "Blog",
+    "lead": "Preparing a manuscript, keeping references honest and meeting a venue's rules.",
+    "pending": "The first posts are being written.",
+    "back": "All posts",
+    "updated": "Updated {date}",
+    "try": "Try {brandName}",
+    "minutes": "{count} min",
+    "next": "Read <em>next</em>"
   },
   "features": {
     "title": "Everything {brandName} checks before you submit",

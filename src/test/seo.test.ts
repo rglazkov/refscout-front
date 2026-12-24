@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import sitemap from "@/app/sitemap";
 import { listFeatures } from "@/lib/content/features";
+import { listGuides } from "@/lib/content/guides";
 import { defaultLocale, locales } from "@/lib/i18n";
 import { serializeJsonLd } from "@/lib/seo/json-ld";
 import { routes } from "@/lib/seo";
@@ -39,6 +40,7 @@ describe("the map of the site", () => {
     const expected = [
       ...routes.filter((route) => route.indexable).map((route) => route.path),
       ...listFeatures(defaultLocale).map((feature) => feature.path),
+      ...locales.flatMap((locale) => listGuides(locale).map((guide) => guide.path)),
     ];
 
     for (const path of expected) {
@@ -57,7 +59,11 @@ describe("the map of the site", () => {
   });
 
   it("names every language of every page and no other address", () => {
-    for (const entry of entries) {
+    // A post names only the languages it is written in, which the test of the
+    // blog asks about; every other page exists in every language.
+    for (const entry of entries.filter(
+      (page) => !page.url.includes("/guides/") || page.url.endsWith("/guides/"),
+    )) {
       expect(Object.keys(entry.alternates?.languages ?? {}).sort()).toEqual(
         [...locales].sort(),
       );

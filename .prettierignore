@@ -25,5 +25,9 @@ public/mockServiceWorker.js
 public/pdfjs
 public/workers
 
+# Blog posts. A post is written outside this repository and dropped in as a file,
+# and its spacing is not a reason to stop it from being published.
+content/*/guides
+
 # A local scratch copy of the project, made outside the build.
 .audit-head

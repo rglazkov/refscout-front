@@ -1,4 +1,12 @@
-import { readdirSync, statSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
@@ -8,6 +16,7 @@ import { readFileSync } from "node:fs";
 import { z } from "zod";
 
 import { listFeatures } from "@/lib/content/features";
+import { guidesAfter, listGuides } from "@/lib/content/guides";
 import { parseFrontmatter } from "@/lib/content/frontmatter";
 import {
   contentFilePath,
@@ -48,12 +57,12 @@ describe("pages", () => {
   it("every file corresponds to a page that exists", () => {
     // A file no address answers to is text that was written and then lost: it
     // sits in the repository unpublished, with nothing to make that visible.
-    const known = new Set([
-      ...routes.map((route) => contentNameFor(route.path)),
-      ...listFeatures(defaultLocale).map((feature) => contentNameFor(feature.path)),
-    ]);
-
     for (const locale of locales) {
+      const known = new Set([
+        ...routes.map((route) => contentNameFor(route.path)),
+        ...listFeatures(locale).map((feature) => contentNameFor(feature.path)),
+        ...listGuides(locale).map((guide) => contentNameFor(guide.path)),
+      ]);
       const orphans = pageFiles(locale).filter((name) => !known.has(name));
       expect(orphans).toEqual([]);
     }
@@ -111,9 +120,12 @@ describe("links inside the texts", () => {
   it("point at pages that exist", () => {
     // This answers "how do I remove one": the file is deleted in a single move,
     // and everything that linked to it stops being a silent error and turns red.
+    // The posts are pages too: a check's text may point at a post, and a post
+    // at a check or at another post, and every such link is checked here.
     const known = new Set<string>([
       ...routes.map((route) => route.path),
       ...listFeatures(defaultLocale).map((feature) => feature.path),
+      ...listGuides(defaultLocale).map((guide) => guide.path),
     ]);
 
     const broken: string[] = [];
@@ -185,5 +197,130 @@ title: A page: with a colon
     expect(() => parseFrontmatter(brokenYaml, schema, "example.mdx")).toThrow(
       /example\.mdx[\s\S]*put the string in quotes/,
     );
+  });
+});
+
+describe("the blog", () => {
+  /** A content folder of its own, so the posts asked about are known. */
+  function folder(posts: Record<string, Record<string, string>>): string {
+    const root = mkdtempSync(join(tmpdir(), "refscout-guides-"));
+    for (const [locale, files] of Object.entries(posts)) {
+      mkdirSync(join(root, locale, "guides"), { recursive: true });
+      for (const [name, text] of Object.entries(files)) {
+        writeFileSync(join(root, locale, "guides", name), text);
+      }
+    }
+    return root;
+  }
+
+  it("lists the posts of a language newest first, with a bare date read as a day", () => {
+    const root = folder({
+      en: {
+        "older.mdx": `---\ntitle: Older\nsummary: One line.\ndate: 2026-10-30\n---\nText.\n`,
+        "newer.mdx": `+++\ntitle = "Newer"\nsummary = "One line."\ndate = 2026-12-02\nupdated = 2026-12-10\n+++\nText.\n`,
+      },
+    });
+    try {
+      const posts = listGuides("en", root);
+      expect(posts.map((post) => post.slug)).toEqual(["newer", "older"]);
+      expect(posts[0]).toMatchObject({
+        path: "/guides/newer/",
+        date: "2026-12-02",
+        updated: "2026-12-10",
+      });
+      expect(posts[1]?.date).toBe("2026-10-30");
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("has no posts in a language whose folder does not hold them", () => {
+    const root = folder({ en: {} });
+    try {
+      expect(listGuides("en", root)).toEqual([]);
+      expect(listGuides("en", join(root, "nowhere"))).toEqual([]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  /** The posts of a folder holding these files, and the folder gone afterwards. */
+  function published(files: Record<string, string>) {
+    const root = folder({ en: files });
+    try {
+      return listGuides("en", root);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  }
+
+  const post = (date: string, extra = "") =>
+    `---\ntitle: “Why” it works\nsummary: One line.\ndate: ${date}\n${extra}---\nText.\n`;
+
+  it("the template is a post as it stands", () => {
+    // The person who fills it in starts from something that publishes, so
+    // whatever goes wrong afterwards is about what they changed.
+    const template = readFileSync("content/post-template.mdx", "utf8");
+    const [only] = published({ "from-the-template.mdx": template });
+    expect(only?.title).toBeTruthy();
+    expect(only?.cover.sign.length).toBeGreaterThan(0);
+  });
+
+  it("a post that says nothing about its cover gets one", () => {
+    const [only] = published({ "bare.mdx": post("2026-01-01") });
+    expect(only?.cover).toEqual({ sign: ["W"], mark: "underline", tone: "peach" });
+    expect(only?.minutes).toBe(1);
+  });
+
+  it("a new post leaves the covers of the published ones as they were", () => {
+    const files = { "a.mdx": post("2026-01-01"), "b.mdx": post("2026-01-02") };
+    const tones = (posts: ReturnType<typeof published>) =>
+      Object.fromEntries(posts.map(({ slug, cover }) => [slug, cover.tone]));
+
+    const before = tones(published(files));
+    const after = tones(published({ ...files, "c.mdx": post("2026-01-03") }));
+    expect(after).toMatchObject(before);
+    expect(new Set(Object.values(after)).size).toBe(3);
+  });
+
+  it("reads one sign or a list of them, and the time from the text", () => {
+    const [second, first] = published({
+      "one.mdx": post("2026-01-01", 'cover:\n  sign: "[?]"\n  note: real?\n'),
+      "two.mdx":
+        post("2026-01-02", 'cover:\n  sign: ["[1]", "[2]"]\n') + "word ".repeat(600),
+    });
+    expect(first?.cover).toMatchObject({ sign: ["[?]"], note: "real?", mark: "insert" });
+    expect(second?.cover.sign).toEqual(["[1]", "[2]"]);
+    expect(second?.minutes).toBe(3);
+  });
+
+  it.each([
+    ["a misspelt field", "good-name.mdx", "covr: x\n", /good-name\.mdx[\s\S]*covr/],
+    ["a mark that is not one", "x.mdx", "cover:\n  sign: A\n  mark: star\n", /mark/],
+    ["a sign that is a word", "x.mdx", "cover:\n  sign: Bibliography\n", /sign/],
+    ["a name with spaces", "My post.mdx", "", /My post\.mdx[\s\S]*address/],
+    ["another extension", "post.md", "", /post\.md[\s\S]*\.mdx/],
+  ])("refuses %s and names it", (_what, name, extra, message) => {
+    expect(() => published({ [name]: post("2026-01-01", extra) })).toThrow(message);
+  });
+
+  it("every post is followed by others, and never by itself", () => {
+    const posts = listGuides();
+    for (const { slug } of posts) {
+      const next = guidesAfter(slug, 3).map((other) => other.slug);
+      expect(next).not.toContain(slug);
+      expect(new Set(next).size).toBe(Math.min(3, posts.length - 1));
+    }
+  });
+
+  it("names the file when a post's front matter is missing a field", () => {
+    const root = folder({
+      en: { "broken.mdx": `---\ntitle: No date\nsummary: x\n---\n` },
+    });
+    try {
+      expect(() => listGuides("en", root)).toThrow(/en\/guides\/broken\.mdx[\s\S]*date/);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });

@@ -1,0 +1,56 @@
+---
+title: How to check your references before you submit a paper
+summary: "A short checklist for any journal or conference: which reference errors matter most, what publishers say about them, and how to check a whole list."
+date: 2026-12-23
+tags: [References, Submission]
+cover:
+  sign: ["[1]", "[2]", "[3]"]
+  note: real?
+  tone: peach
+---
+
+The rules on format differ from journal to journal. The basics are the same: the work has to exist, the details have to be right, and it has to support your sentence. This checklist works for any journal, conference or thesis.
+
+## Errors that can stop a paper
+
+- **The work does not exist.** AI tools can produce references that look normal, with real author names and a plausible DOI. Elsevier says that fabricated references may lead to rejection ([Elsevier policy](https://www.elsevier.com/about/policies-and-standards/generative-ai-policies-for-journals)).
+- **The DOI opens a different paper.** ACL Rolling Review, which handles papers for the ACL conferences, treats this as a severe error, like a reference that does not exist ([ARR guidelines](https://aclrollingreview.org/references)).
+- **The work was retracted** and your text does not say so. Medical journals that follow ICMJE make the authors responsible for checking this ([ICMJE recommendations](https://www.icmje.org/recommendations/browse/manuscript-preparation/preparing-for-submission.html)).
+- **The work does not say what you claim.** ICMJE expects authors to be able to attest that each reference supports the statement it is attached to.
+
+## Errors to fix, but rarely fatal
+
+- A wrong year, often because the preprint, the online version and the printed issue have different dates.
+- Wrong pages or a wrong volume, or a misspelled author name.
+- A preprint cited although the published version is out.
+- The same work listed twice, a citation with no entry in the list, or an entry that nobody cites.
+
+ARR, for example, calls a wrong year mild when the authors, title and identifier are correct. Other venues may be stricter.
+
+## How to check a list
+
+1. **Start from the publisher's record.** Open the DOI and export the reference there. Don't copy it from another paper's list, because errors travel with it.
+2. **Open every DOI once.** Compare the title and the first author with your entry.
+3. **Search for the entries without a DOI.** Put the exact title in quotation marks. If nothing comes up, search for the authors, and ask the co-author who added it.
+4. **Look for retractions.** In PubMed, search for `Retracted publication [pt]`. Crossref publishes the Retraction Watch data for all fields. If you need to discuss a retracted paper, PLOS One asks you to state its status in the text and in the reference list ([PLOS One guidelines](https://journals.plos.org/plosone/s/submission-guidelines)).
+5. **Compare the text with the list.** Every citation needs an entry, and every entry needs a citation.
+6. **Read the sentence around each citation.** This is the slow part, and it stays with you.
+
+Do steps 2 to 5 again after the last round of edits. Late additions, such as papers a reviewer asked for, are easy to get wrong.
+
+**Check the whole list at once.** Bring a `.bib` file or paste a plain list in any style to [BibCheck](/features/bibcheck/). Free, no sign-up.
+
+## What publishers say
+
+- **Springer** names non-existent references made by an AI tool and improper citations of retracted works among unethical citation practices. A paper can be rejected, or retracted after publication ([journal policies](https://link.springer.com/brands/springer/journal-policies)).
+- **Taylor & Francis** holds authors accountable for the integrity of their submission, “including the references” ([AI policy](https://taylorandfrancis.com/our-policies/ai-policy/)).
+- **Wiley** tells editors that fabricated citations may warrant rejection ([AI guidelines](https://www.wiley.com/publishing/article/ai-guidelines)).
+- **ACL** found citations to non-existent literature in more than 100 papers it had already accepted for its 2026 conference. Those papers must go through the normal resubmission process ([ACL statement](https://2026.aclweb.org/acl_statement/)).
+
+## What RefScout can and can't find
+
+RefScout looks up each reference in Crossref, DataCite, arXiv, OpenAlex and Semantic Scholar. It reports entries that no index matched, DOIs that belong to another paper, wrong details and retracted papers. No AI model decides the result.
+
+It can't tell whether a paper supports your sentence. A “not found” entry isn't always fake: many books, reports, laws and theses are missing from these indexes, so look those up by hand.
+
+Checked on 23 December 2026. Policies change, and your journal's own instructions decide. RefScout is not affiliated with the publishers and conferences named here. If something is wrong or out of date, tell us at [support@refscout.app](mailto:support@refscout.app).

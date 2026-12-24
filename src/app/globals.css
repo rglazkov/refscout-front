@@ -399,6 +399,467 @@ body:has(.home-workspace):not(
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/*
+ * The blog, laid out as a magazine. Everything below is drawn from the files of
+ * the posts, so no rule may count on how many posts there are, how long a title
+ * runs or whether a post has a cover of its own.
+ *
+ * The sizes past the type ladder - the name of the blog, a quotation, a first
+ * letter - are drawing rather than text to read: each fills the shape it stands
+ * in, so each is given by that shape and not by a step.
+ */
+.masthead {
+  display: grid;
+  gap: 1.5rem 3.5rem;
+  padding-block: 1.5rem 2rem;
+  border-bottom: 2px solid var(--foreground);
+}
+
+.masthead-title {
+  font-size: clamp(5.5rem, 14vw, 11rem);
+  font-weight: 600;
+  /* The line is shorter than the letters are tall, and the padding gives the
+     tail of the last one its room back above the rule. */
+  line-height: 0.86;
+  letter-spacing: -0.05em;
+  padding-bottom: 0.16em;
+}
+
+/* A cover: the ground, and on it a sign with a pencil over it. A cover keeps its
+   two inks in variables, because the dark ground needs its own. */
+.cover,
+.opening {
+  --ink: var(--foreground);
+  --pen: var(--pencil);
+  color: var(--ink);
+  background-color: var(--cover-paper);
+}
+
+.cover[data-tone="peach"],
+.opening[data-tone="peach"] {
+  background-color: var(--cover-peach);
+}
+
+.cover[data-tone="blue"],
+.opening[data-tone="blue"] {
+  background-color: var(--cover-blue);
+}
+
+.cover[data-tone="pink"],
+.opening[data-tone="pink"] {
+  background-color: var(--cover-pink);
+}
+
+.cover[data-tone="ink"],
+.opening[data-tone="ink"] {
+  --ink: var(--cover-ink-foreground);
+  --pen: var(--cover-ink-pencil);
+  background-color: var(--cover-ink);
+}
+
+/* A quotation stands on the glow of the first screen instead of a tint. */
+.cover-glow {
+  --pen: var(--pencil);
+  color: var(--foreground);
+  background:
+    radial-gradient(70% 90% at 0% 0%, var(--aurora-1), transparent 72%),
+    radial-gradient(70% 90% at 100% 10%, var(--aurora-2), transparent 72%),
+    radial-gradient(80% 80% at 60% 100%, var(--aurora-3), transparent 74%),
+    var(--background);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.cover-glow em {
+  text-decoration: underline wavy var(--pen) 0.035em;
+  text-underline-offset: 0.15em;
+}
+
+.cover {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 1.75rem;
+  container-type: inline-size;
+}
+
+/* The film a control takes under the pointer, over the whole cover. */
+.cover::after,
+.post-quote::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: transparent;
+  transition: background-color var(--motion) var(--ease-out);
+}
+
+.cover-art {
+  width: 100%;
+  height: 100%;
+}
+
+.cover-sign {
+  fill: currentColor;
+  font-family: var(--stack-serif);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.cover-note {
+  fill: var(--pen);
+  font-family: var(--stack-serif);
+  font-style: italic;
+  font-weight: 500;
+}
+
+.cover-pencil {
+  fill: none;
+  stroke: var(--pen);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cover-quote {
+  position: absolute;
+  inset: 0;
+  display: block;
+  padding: 7cqi 8cqi;
+  font-family: var(--stack-serif);
+  font-size: 13cqi;
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+
+.cover-quote-long {
+  font-size: 9cqi;
+}
+
+/* A post in a list. */
+.post-link {
+  position: relative;
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.post-words {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.post-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.875rem;
+  color: var(--muted-foreground);
+  font-family: var(--stack-mono);
+  font-size: var(--text-xs);
+}
+
+.post-topic {
+  color: var(--foreground);
+  font-family: var(--stack-sans);
+  font-weight: 600;
+}
+
+.post-title {
+  font-family: var(--stack-serif);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: var(--tracking-display);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+  text-wrap: balance;
+}
+
+.post-summary {
+  color: var(--muted-foreground);
+  font-family: var(--stack-serif);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.post-lead .cover {
+  border-radius: var(--radius-tile);
+}
+
+.post-lead .post-words {
+  gap: 0.875rem;
+}
+
+.post-lead .post-title {
+  font-size: var(--text-2xl);
+  line-height: 1.08;
+}
+
+.post-lead .post-summary {
+  font-size: var(--text-lg);
+}
+
+/* A post shown as its quotation: one surface, the quotation at the top of it
+   and the title at the foot. */
+.post-quote {
+  justify-content: space-between;
+  gap: 2.5rem;
+  min-height: 22rem;
+  padding: 1.75rem;
+  overflow: hidden;
+  border-radius: var(--radius-tile);
+}
+
+.post-quote-text,
+.opening-quote-text {
+  font-family: var(--stack-serif);
+  font-size: clamp(2.75rem, 6vw, 4.75rem);
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+/* Under the pointer the colour of the cover changes and the title is
+   underlined; nothing moves. A press answers on every screen. */
+.post-link:active .cover::after,
+.post-quote:active::after {
+  background-color: var(--state-press);
+}
+
+@media (hover: hover) {
+  .post-link:hover .cover::after,
+  .post-quote:hover::after {
+    background-color: var(--state-hover);
+  }
+
+  .post-link:hover .post-title {
+    text-decoration-line: underline;
+  }
+}
+
+.posts,
+.posts-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.75rem 1.75rem;
+}
+
+/* A post opened: its cover across the page, with the title on it. */
+.opening {
+  display: grid;
+  align-items: center;
+  gap: 1.75rem 2.75rem;
+  padding: 1.75rem;
+  border-radius: 2rem;
+}
+
+.opening .cover-art {
+  order: -1;
+  height: auto;
+}
+
+.opening-words {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* On a tint the secondary grey is too close to the ground, so what stands on a
+   cover is all in its ink. */
+.opening .post-meta,
+.opening .post-topic {
+  color: inherit;
+}
+
+.opening-quote {
+  gap: 3rem;
+}
+
+.opening-quote-text {
+  font-size: clamp(3rem, 9vw, 7.25rem);
+  line-height: 0.98;
+}
+
+/* The text of a post. Every part of it is a row of one column. */
+.post-body {
+  display: grid;
+  grid-template-columns: minmax(0, 66ch);
+  justify-content: center;
+  margin-top: 2.5rem;
+}
+
+.post-body > p:first-child {
+  margin-top: 0;
+  font-size: var(--text-xl);
+  line-height: 1.55;
+}
+
+/* The first letter stands three lines tall beside the opening paragraph. */
+.post-body > p:first-child::first-letter {
+  float: left;
+  margin-inline-start: -0.03em;
+  padding: 0.07em 0.08em 0 0;
+  font-size: 5.5em;
+  font-weight: 600;
+  line-height: 0.76;
+}
+
+/* A heading is set apart by its weight and by the room around it. It is heavier
+   than bold, because the points of a list often open with bold words, and it
+   stands closer to its own text than to what came before. */
+.post-body > h2 {
+  margin-top: 4rem;
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.post-body > h2 + * {
+  margin-top: 1.375rem;
+}
+
+.post-body li::marker {
+  color: var(--pencil);
+}
+
+/* Steps are numbered the way references are. A browser that does not know the
+   style falls back to plain numbers. */
+@counter-style reference-number {
+  system: extends decimal;
+  prefix: "[";
+  suffix: "]  ";
+}
+
+.post-body ol {
+  padding-inline-start: 2.75rem;
+  list-style-type: reference-number;
+}
+
+.post-body ol > li::marker {
+  font-family: var(--stack-mono);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.post-end {
+  max-width: 66ch;
+  margin: 2.5rem auto 5rem;
+}
+
+@media (min-width: 45rem) {
+  .masthead {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: end;
+  }
+
+  .masthead > p {
+    justify-self: end;
+    padding-bottom: 1.5rem;
+  }
+
+  .posts,
+  .posts-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* A quotation takes a whole row here; the next post moves up beside the one
+     before it, so a row in the middle of the list is never short. */
+  .posts {
+    grid-auto-flow: dense;
+  }
+
+  .post-lead,
+  .post-wide {
+    grid-column: 1 / -1;
+  }
+
+  .opening {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 3rem 3.25rem;
+    border-radius: var(--radius-tile);
+  }
+
+  .opening .cover-art {
+    order: 0;
+  }
+
+  .opening-quote {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .opening-quote .opening-words {
+    max-width: 44rem;
+  }
+
+  .post-body > h2 {
+    margin-top: 5rem;
+  }
+
+  .post-quote {
+    padding: 2.75rem;
+  }
+}
+
+@media (min-width: 60rem) {
+  .posts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 4rem;
+  }
+
+  .post-wide {
+    grid-column: span 2;
+  }
+
+  .posts .post-lead .post-link {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: center;
+    gap: 2.75rem;
+  }
+
+  .posts .post-lead .post-title {
+    font-size: var(--text-3xl);
+  }
+
+  /* The latest post beside the two before it. With fewer than three posts the
+     column on the right is simply shorter, or the latest takes the row. */
+  .posts-strip {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 1.75rem 2.75rem;
+  }
+
+  .posts-strip > .post-lead {
+    grid-column: 1;
+    grid-row: span 2;
+  }
+
+  .posts-strip > .post-lead:only-child {
+    grid-column: 1 / -1;
+  }
+
+  .posts-strip > .post:not(.post-lead) .cover {
+    aspect-ratio: 16 / 9;
+  }
+
+  /* A table with more in it than the column of text holds reaches past both
+     sides of it, up to the edges of the page. */
+  .post-body > :has(> table) {
+    justify-self: center;
+    width: max-content;
+    min-width: 100%;
+    max-width: min(62rem, 100vw - 5rem);
+  }
+}
+
 /* A dialogue opens as one movement. The two surfaces keep their different jobs -
    the ground only darkens, the panel rises and settles onto it - but they take
    the same time over the same curve: two durations are what a dialogue that

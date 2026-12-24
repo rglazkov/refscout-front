@@ -6,6 +6,8 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { injectManifest } from "@serwist/build";
 
+import { readDefaultLocale } from "./default-locale.mjs";
+
 /**
  * Post-build: the shell's cache manifest, collected from the folder that was
  * actually built.
@@ -46,7 +48,14 @@ const PRECACHE = [
  *
  * The parsers and pdf.js data weigh more than everything else together, and a
  * first visit must not pay for them; they are cached as they are used. The mock
- * service worker belongs to the tests. And the source maps are for us.
+ * service worker belongs to the tests. The source maps are for us.
+ *
+ * Two kinds of page are left out as well. The default language is written both
+ * at the root and under its own prefix, and every link names the root, so the
+ * prefixed copy would be the same pages paid for twice. And the posts of the
+ * blog are reading matter: nothing somebody does with a manuscript needs them,
+ * and each new one would add to what every first visit downloads. The list of
+ * posts stays, being one of the pages the header leads to.
  */
 const NOT_PRECACHED = [
   "workers/**",
@@ -55,6 +64,9 @@ const NOT_PRECACHED = [
   "mock-api-worker.js",
   "**/*.map",
   "**/*.txt",
+  `${readDefaultLocale()}/**`,
+  "**/guides/*/index.html",
+  "**/guides/!(index).html",
 ];
 
 /**

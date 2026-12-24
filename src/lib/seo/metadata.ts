@@ -179,6 +179,53 @@ export async function buildFeatureMetadata(
 }
 
 /**
+ * Metadata for a blog post: its own title and summary, and the days it was
+ * published and revised, which is what tells a crawler that the page is an
+ * article and how fresh it is.
+ */
+export async function buildGuideMetadata(
+  guide: {
+    readonly path: string;
+    readonly title: string;
+    readonly summary: string;
+    readonly date: string;
+    readonly updated?: string;
+  },
+  locale: Locale,
+): Promise<Metadata> {
+  const t = await getTranslations({ locale, namespace: "meta" });
+  const title = `${guide.title} — ${site.name}`;
+  const links = alternates(guide.path, locale);
+  const images = socialImages(t("imageAlt", { brandName: site.name }));
+
+  return {
+    title,
+    description: guide.summary,
+    icons,
+    alternates: links,
+    openGraph: {
+      type: "article",
+      siteName: site.name,
+      title,
+      description: guide.summary,
+      url: links.canonical,
+      locale: openGraphLocales[locale],
+      alternateLocale: alternateOpenGraphLocales(locale),
+      publishedTime: guide.date,
+      ...(guide.updated === undefined ? {} : { modifiedTime: guide.updated }),
+      images: images.openGraph,
+    },
+    twitter: {
+      card: "summary_large_image",
+      ...attribution,
+      title,
+      description: guide.summary,
+      images: images.twitter,
+    },
+  };
+}
+
+/**
  * Page metadata. The texts come from the dictionary in the page's language;
  * hreflang comes from the translations that actually exist, plus x-default.
  */

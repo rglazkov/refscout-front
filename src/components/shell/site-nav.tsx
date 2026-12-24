@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MenuIcon, ShieldIcon, DollarSignIcon, type LucideIcon } from "lucide-react";
+import {
+  DollarSignIcon,
+  MenuIcon,
+  NewspaperIcon,
+  ShieldIcon,
+  type LucideIcon,
+} from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
@@ -17,11 +23,16 @@ import { localizedPath, routes, type RouteId } from "@/lib/seo";
  *
  * The items do not disappear on a narrow screen, they move: a section that
  * cannot be reached from a phone simply does not exist for half of the
- * visitors. The disclosure is handled by the popover primitive, which keeps
+ * visitors.
+ *
+ * "Tools" is the word for the features route and "Blog" the word for the
+ * guides route: both addresses stay what the old site called them, which
+ * search engines and old links already know. The disclosure is handled by the popover primitive, which keeps
  * aria-expanded, focus, Escape and outside-click dismissal on its own.
  */
 const items: ReadonlyArray<{ readonly id: RouteId; readonly Icon: LucideIcon }> = [
   { id: "features", Icon: ShieldIcon },
+  { id: "guides", Icon: NewspaperIcon },
   { id: "pricing", Icon: DollarSignIcon },
 ];
 
