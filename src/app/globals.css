@@ -318,6 +318,87 @@ body:has(.home-workspace):not(
   background: color-mix(in srgb, var(--primary-soft) 85%, transparent);
   text-align: center;
 }
+
+/*
+ * The findings of an opened check card. The rows form one linked column, a
+ * few pixels apart, with large outer corners at the two ends and small ones in
+ * between, so the column reads as one object. Each row stands on the ground of
+ * its severity and is framed in the same tone; under the pointer the button
+ * lays the state film over that ground and the ground itself stays, so the row
+ * never stops saying what it is.
+ */
+.finding-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.finding-row {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background-color: var(--muted);
+}
+
+.finding-row[data-severity="critical"] {
+  border-color: var(--critical-border);
+  background-color: var(--critical-soft);
+}
+
+.finding-row[data-severity="warning"] {
+  border-color: var(--warning-border);
+  background-color: var(--warning-soft);
+}
+
+/* A checked entry of a bibliography that a source confirmed. */
+.finding-row[data-severity="ok"] {
+  border-color: var(--ok-border);
+  background-color: var(--ok-soft);
+}
+
+.finding-row:first-child {
+  border-start-start-radius: 1.125rem;
+  border-start-end-radius: 1.125rem;
+}
+
+.finding-row:last-child {
+  border-end-start-radius: 1.125rem;
+  border-end-end-radius: 1.125rem;
+}
+
+.finding-row-button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: inherit;
+  background-image: linear-gradient(var(--state-film), var(--state-film));
+  font-size: var(--text-sm);
+  text-align: start;
+  transition: --state-film var(--motion-fast) var(--ease-out);
+}
+
+.finding-row-button:hover {
+  --state-film: var(--state-hover);
+}
+
+.finding-row-button:active {
+  --state-film: var(--state-press);
+}
+
+/* A key or a place named under a group: a value, so it is monospaced, on a
+   chip of the page's own ground. */
+.finding-key {
+  max-width: 14rem;
+  overflow: hidden;
+  padding: 0.1875rem 0.625rem;
+  border-radius: 999px;
+  background-color: var(--background);
+  font-family: var(--stack-mono);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 /* A dialogue opens as one movement. The two surfaces keep their different jobs -
    the ground only darkens, the panel rises and settles onto it - but they take
    the same time over the same curve: two durations are what a dialogue that

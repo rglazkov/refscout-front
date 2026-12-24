@@ -13,28 +13,47 @@ import { useFormatter, useTranslations } from "next-intl";
 
 import { Collapse } from "@/components/motion/collapse";
 import { Button } from "@/components/ui/button";
+import { WrongResultButton } from "@/features/feedback/wrong-result";
 import { cn } from "@/lib/cn";
 import { placeKey, useIssuePlaces } from "@/lib/anchor";
 import { placesOf } from "@/lib/docs";
-import { isResolved, type Issue, type ModuleId } from "@/lib/domain";
+import {
+  isResolved,
+  type CheckedReference,
+  type Issue,
+  type ModuleId,
+} from "@/lib/domain";
 import { useWording } from "@/lib/i18n";
 import { fixedKey, useJobStore, useUiStore } from "@/stores";
 
 import { IssueDetails } from "./details";
+import { ReferenceNote, ReferenceSources } from "./reference-row";
+import { TONE } from "./severity-dots";
 
 /**
  * One finding inside a check card: the row that names it, the place it points
  * at said in words, and the panel that opens under it with the facts, the
  * actions and the marks.
+ *
+ * It is drawn again only when something of its own changes - its finding, its
+ * places, its marks, whether it is open. A card of a dissertation adds its rows
+ * a slice at a time, and a row that redrew whenever the list around it grew
+ * would make every slice cost as much as the whole list drawn so far.
  */
-export function IssueRow({
+export const IssueRow = React.memo(function IssueRow({
   docId,
   module,
   issue,
+  reference,
+  requestId,
 }: {
   readonly docId: string;
   readonly module: ModuleId;
   readonly issue: Issue;
+  /** The checked entry this finding is about, whose result is read here. */
+  readonly reference?: CheckedReference;
+  /** The request that brought the result, for a report that the finding is wrong. */
+  readonly requestId?: string;
 }) {
   const t = useTranslations("results");
   const format = useFormatter();
@@ -63,39 +82,53 @@ export function IssueRow({
    */
   const resolved = useIssuePlaces(docId, module, issue.issueId);
   const places = React.useMemo(() => placesOf(resolved), [resolved]);
-  /** The first place that can actually be jumped to, if any. */
-  const target = resolved.find((place) => isResolved(place) && place.range !== undefined);
+  /**
+   * The place the editor opens at: the one a proposed replacement is for, since
+   * that is where it can be put in, and otherwise the first that can be reached.
+   */
+  const replacement = issue.actions.find((action) => action.kind === "replace");
+  const reachable = (place: (typeof resolved)[number] | undefined) =>
+    place !== undefined && isResolved(place) && place.range !== undefined;
+  const offered =
+    replacement === undefined ? undefined : resolved[replacement.anchorIndex];
+  const target = reachable(offered) ? offered : resolved.find(reachable);
 
+  /*
+   * The controls of the panel are built the first time it opens, and kept from
+   * then on so that closing it folds them away rather than dropping them out
+   * from under the fold. What the panel says - the severity, the detail, the
+   * sentence quoted, the facts - is there from the start, closed or not; what
+   * it offers to do is not, because a closed panel is inert and nothing in it
+   * can be pressed or reached. Those buttons were most of a row: four of them
+   * with their icons, fifteen of the twenty-five elements, and a card of a
+   * dissertation is fifteen hundred rows that are almost all closed.
+   */
+  const [built, setBuilt] = React.useState(open);
+  if (open && !built) setBuilt(true);
+
+  /*
+   * The row stands on the ground of its severity, so a list of twenty reads as
+   * red and amber at a glance; the dot at its start says the same thing, and
+   * the opened panel says it in a word, so the colour is never the only thing
+   * carrying it. The word is in the button's name as well, for whoever is not
+   * looking at the colour at all.
+   */
   return (
-    <li className="border-b last:border-b-0">
+    <li className="finding-row" data-severity={issue.severity}>
       <button
         type="button"
         aria-expanded={open}
-        className="flex w-full items-center gap-2.5 px-0.5 py-2 text-start text-sm transition-colors hover:bg-accent-bg"
+        className="finding-row-button"
         onClick={() => toggleIssue(key)}
       >
-        <ChevronRightIcon
-          className={cn(
-            "size-4 shrink-0 text-muted-foreground transition-transform duration-[var(--motion-fast)] ease-[var(--ease-out)]",
-            open && "rotate-90",
-          )}
+        <span
+          className={cn("size-2.5 shrink-0 rounded-full", TONE[issue.severity])}
           aria-hidden="true"
         />
+        <span className="sr-only">{severityLabel}: </span>
         <span
           className={cn(
-            "shrink-0 rounded-sm border px-1.5 py-0.5 text-[0.6875rem] font-semibold tracking-wide uppercase",
-            issue.severity === "critical" &&
-              "border-critical-border bg-critical-soft text-critical",
-            issue.severity === "warning" &&
-              "border-warning-border bg-warning-soft text-warning",
-            issue.severity === "info" && "border-border bg-muted text-muted-foreground",
-          )}
-        >
-          {severityLabel}
-        </span>
-        <span
-          className={cn(
-            "min-w-0 flex-1",
+            "min-w-0 flex-1 font-medium",
             (marked || ignored) && "line-through opacity-70",
           )}
         >
@@ -147,21 +180,48 @@ export function IssueRow({
             {t("place.lost")}
           </span>
         ) : null}
+
+        <ChevronRightIcon
+          className={cn(
+            "size-4 shrink-0 text-muted-foreground transition-transform duration-[var(--motion-fast)] ease-[var(--ease-out)]",
+            open && "rotate-90",
+          )}
+          aria-hidden="true"
+        />
       </button>
 
       <Collapse open={open}>
-        <div className="pt-1 pb-3">
+        <div className="px-2 pb-2">
           <div
             className={cn(
-              "space-y-2 rounded-lg border border-s-[3px] p-3 text-sm shadow-sm",
-              issue.severity === "critical" &&
-                "border-critical-border border-s-critical bg-critical-soft",
-              issue.severity === "warning" &&
-                "border-warning-border border-s-warning bg-warning-soft",
-              issue.severity === "info" &&
-                "border-border border-s-muted-foreground bg-muted",
+              "space-y-2 rounded-xl border border-s-[3px] bg-card p-3 text-sm",
+              issue.severity === "critical" && "border-critical-border border-s-critical",
+              issue.severity === "warning" && "border-warning-border border-s-warning",
+              issue.severity === "info" && "border-s-muted-foreground",
             )}
           >
+            <span
+              className={cn(
+                "inline-block rounded-sm border px-1.5 py-0.5 text-2xs font-semibold tracking-wide uppercase",
+                issue.severity === "critical" &&
+                  "border-critical-border bg-critical-soft text-critical",
+                issue.severity === "warning" &&
+                  "border-warning-border bg-warning-soft text-warning",
+                issue.severity === "info" &&
+                  "border-border bg-muted text-muted-foreground",
+              )}
+              aria-hidden="true"
+            >
+              {severityLabel}
+            </span>
+            {/* The result of the entry this finding is about: where it was
+                checked and what each source answered. */}
+            {reference === undefined ? null : (
+              <>
+                <ReferenceNote reference={reference} />
+                <ReferenceSources reference={reference} controls={built} />
+              </>
+            )}
             {/* Plain text from the module, placed as a text node and never as
                 markup. */}
             {issue.detail === undefined ? null : <p>{issue.detail}</p>}
@@ -184,109 +244,123 @@ export function IssueRow({
 
             <IssueDetails module={module} issue={issue} />
 
-            <div className="flex flex-wrap gap-2">
-              {issue.actions.map((action, index) => {
-                if (action.kind === "copy") {
-                  return (
-                    <Button
-                      key={index}
-                      type="button"
-                      size="xs"
-                      variant="outlinedOnCard"
-                      onClick={() => void navigator.clipboard.writeText(action.value)}
-                    >
-                      <CopyIcon aria-hidden="true" />
-                      {phrase(action.labelKey ?? "", undefined, t("copy"))}
-                    </Button>
-                  );
-                }
-                if (action.kind === "openSource") {
-                  return (
-                    <Button
-                      key={index}
-                      type="button"
-                      size="xs"
-                      variant="outlinedOnCard"
-                      asChild
-                    >
-                      <a href={action.url} target="_blank" rel="noopener noreferrer">
-                        <ExternalLinkIcon aria-hidden="true" />
-                        {phrase(action.labelKey ?? "", undefined, t("openSource"))}
-                      </a>
-                    </Button>
-                  );
-                }
-                /*
-                 * A replacement the module proposes is not applied from here.
-                 * Applying one changes the manuscript, and a change to the
-                 * manuscript is made where the manuscript is - in the editor,
-                 * inside the undo history, with the person looking at the
-                 * sentence it lands in. The button that takes them there is
-                 * below, and it is the same one that takes them to the place.
-                 * It travels in the report as well, beside the finding, for
-                 * somebody working in their own editor.
-                 */
-                // An action of a kind this version does not define is simply
-                // not offered; the rest of the card is shown.
-                return null;
-              })}
+            {built ? (
+              <div className="flex flex-wrap gap-2">
+                {issue.actions.map((action, index) => {
+                  if (action.kind === "copy") {
+                    return (
+                      <Button
+                        key={index}
+                        type="button"
+                        size="xs"
+                        variant="outlinedOnCard"
+                        onClick={() => void navigator.clipboard.writeText(action.value)}
+                      >
+                        <CopyIcon aria-hidden="true" />
+                        {phrase(action.labelKey ?? "", undefined, t("copy"))}
+                      </Button>
+                    );
+                  }
+                  if (action.kind === "openSource") {
+                    return (
+                      <Button
+                        key={index}
+                        type="button"
+                        size="xs"
+                        variant="outlinedOnCard"
+                        asChild
+                      >
+                        <a href={action.url} target="_blank" rel="noopener noreferrer">
+                          <ExternalLinkIcon aria-hidden="true" />
+                          {phrase(action.labelKey ?? "", undefined, t("openSource"))}
+                        </a>
+                      </Button>
+                    );
+                  }
+                  /*
+                   * A replacement the module proposes is not applied from here.
+                   * Applying one changes the manuscript, and a change to the
+                   * manuscript is made where the manuscript is - in the editor,
+                   * inside the undo history, with the person looking at the
+                   * sentence it lands in. The button that takes them there is
+                   * below, and it is the same one that takes them to the place.
+                   * It travels in the report as well, beside the finding, for
+                   * somebody working in their own editor.
+                   */
+                  // An action of a kind this version does not define is simply
+                  // not offered; the rest of the card is shown.
+                  return null;
+                })}
 
-              {/* One step to the place in the text, and one step back: the
+                {/* One step to the place in the text, and one step back: the
                   overlay opens scrolled to the fragment with this finding
                   selected beside it, and closing it returns here with the card
                   still open. Offered only where there is somewhere to go. */}
-              {target === undefined ? null : (
-                <Button
-                  type="button"
-                  size="xs"
-                  variant="outlinedOnCard"
-                  data-testid="show-in-text"
-                  onClick={() =>
-                    openOverlay({
-                      docId: target.docId,
-                      focus: placeKey(
-                        docId,
-                        module,
-                        issue.issueId,
-                        resolved.indexOf(target),
-                      ),
-                    })
-                  }
-                >
-                  <PencilIcon aria-hidden="true" />
-                  {t("showInText")}
-                </Button>
-              )}
+                {target === undefined ? null : (
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant="outlinedOnCard"
+                    data-testid="show-in-text"
+                    onClick={() =>
+                      openOverlay({
+                        docId: target.docId,
+                        focus: placeKey(
+                          docId,
+                          module,
+                          issue.issueId,
+                          resolved.indexOf(target),
+                        ),
+                      })
+                    }
+                  >
+                    <PencilIcon aria-hidden="true" />
+                    {t("showInText")}
+                  </Button>
+                )}
 
-              {/* Two marks, and they mean different things: "I have dealt with
+                {/* Two marks, and they mean different things: "I have dealt with
                   this" and "the check is right and I do not want it". Each is a
                   toggle, pressing one clears the other, and neither touches the
                   text or travels to the server. */}
-              <Button
-                type="button"
-                size="xs"
-                variant={marked ? "tonal" : "outlined"}
-                aria-pressed={marked}
-                onClick={() => toggleFixed(docId, module, issue.issueId)}
-              >
-                <CheckCheckIcon aria-hidden="true" />
-                {t("fixed")}
-              </Button>
-              <Button
-                type="button"
-                size="xs"
-                variant={ignored ? "tonal" : "outlined"}
-                aria-pressed={ignored}
-                data-testid="ignore-issue"
-                onClick={() => toggleIgnored(docId, module, issue.issueId)}
-              >
-                <BanIcon aria-hidden="true" />
-                {t("ignore")}
-              </Button>
-            </div>
+                <Button
+                  type="button"
+                  size="xs"
+                  variant={marked ? "tonal" : "outlined"}
+                  aria-pressed={marked}
+                  onClick={() => toggleFixed(docId, module, issue.issueId)}
+                >
+                  <CheckCheckIcon aria-hidden="true" />
+                  {t("fixed")}
+                </Button>
+                <Button
+                  type="button"
+                  size="xs"
+                  variant={ignored ? "tonal" : "outlined"}
+                  aria-pressed={ignored}
+                  data-testid="ignore-issue"
+                  onClick={() => toggleIgnored(docId, module, issue.issueId)}
+                >
+                  <BanIcon aria-hidden="true" />
+                  {t("ignore")}
+                </Button>
+
+                {/* The third answer to a finding: not "dealt with", not "right
+                    but unwanted", but "the check is mistaken" - and that one
+                    goes to us rather than staying in this browser. */}
+                <WrongResultButton
+                  module={module}
+                  code={issue.code}
+                  issueId={issue.issueId}
+                  {...(reference === undefined ? {} : { reference })}
+                  variant="outlinedOnCard"
+                  {...(requestId === undefined ? {} : { requestId })}
+                />
+              </div>
+            ) : null}
           </div>
         </div>
       </Collapse>
     </li>
   );
-}
+});

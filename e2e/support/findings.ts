@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 import { READING_MS } from "./reading";
 
@@ -32,7 +32,10 @@ const BIBLIOGRAPHY = `@article{smith2019attention,
 `;
 
 /** A manuscript with a bibliography, checked, with the results on screen. */
-export async function toResults(page: Page): Promise<void> {
+export async function toResults(
+  page: Page,
+  bibliography: string = BIBLIOGRAPHY,
+): Promise<void> {
   await page.goto("/");
   await page.getByTestId("file-input").setInputFiles({
     name: "paper.tex",
@@ -54,7 +57,7 @@ export async function toResults(page: Page): Promise<void> {
   await page.getByTestId("attach-input-bibcheck").setInputFiles({
     name: "refs.bib",
     mimeType: "text/plain",
-    buffer: Buffer.from(BIBLIOGRAPHY, "utf8"),
+    buffer: Buffer.from(bibliography, "utf8"),
   });
   await expect(page.getByTestId("attachment-bibcheck")).toContainText("refs.bib");
 
@@ -62,13 +65,32 @@ export async function toResults(page: Page): Promise<void> {
   await expect(page.getByTestId("results-totals")).toBeVisible({ timeout: 15_000 });
 }
 
+/**
+ * Opens a check card and waits for it to stop moving.
+ *
+ * The card flies to its open shape, and its rows travel with it. A press that
+ * begins on a row and ends a frame later, when the row has moved on, is no press
+ * on that row at all - and a test follows an opening faster than any hand does.
+ * The rows are laid out in full only for the length of the flight, which is what
+ * says that it has ended.
+ */
+export async function openCard(card: Locator): Promise<void> {
+  await card.getByRole("button", { name: /Open \(/ }).click();
+  await expect(card.getByTestId("finding-rows").locator(":scope > li").first()).toHaveCSS(
+    "content-visibility",
+    "auto",
+  );
+}
+
 /** The text, opened standing on a finding that has a place in it. */
 export async function openOnAFinding(page: Page): Promise<void> {
   const card = page.getByTestId("check-card").filter({ hasText: "BibCheck" });
-  await card.getByRole("button", { name: /Open \(/ }).click();
+  await openCard(card);
   // The row of the list names the finding; what opens under it is where the
-  // step into the text is offered.
-  await page
+  // step into the text is offered. The row is looked for among the rows, since
+  // the chip that filters the list by this kind carries the same word.
+  await card
+    .getByTestId("finding-rows")
     .getByRole("button", { name: /retracted/i })
     .first()
     .click();

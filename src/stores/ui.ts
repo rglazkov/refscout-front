@@ -8,6 +8,23 @@ import { type ModuleId } from "@/lib/domain";
 import { type Marks } from "./job";
 
 /**
+ * The positions of the segment over a list of findings. `verified` is offered
+ * on a card that lists checked bibliography entries.
+ */
+export type LevelFilter = "all" | "critical" | "warning" | "verified";
+
+/**
+ * What the filters over one card's list have chosen. A level, and the codes
+ * chosen in the type chips - none chosen means every type.
+ */
+export type FindingFilter = {
+  readonly level: LevelFilter;
+  readonly codes: readonly string[];
+};
+
+export const NO_FILTER: FindingFilter = { level: "all", codes: [] };
+
+/**
  * What the working area is showing. Two of the tools do not start from a
  * document in the buffer - one takes a query, the other a pair of versions - so
  * each is a mode of this one screen rather than a page of its own. The buffer is
@@ -34,6 +51,12 @@ export type OverlayTarget = {
    * scrolled to the line, with that finding selected in the list beside it.
    */
   readonly focus?: string;
+  /**
+   * A stretch of the text to open at when it is not a finding: an entry of a
+   * bibliography, opened from its row of results. Offsets in the browser's own
+   * units, as the places are.
+   */
+  readonly at?: { readonly from: number; readonly to: number };
 };
 
 /**
@@ -55,6 +78,14 @@ export type UiState = {
    */
   readonly openCards: Marks;
   readonly openIssues: Marks;
+  /**
+   * The filters over the list of each opened card, by document and check. They
+   * change what the list draws and nothing else: the counters, the walk through
+   * the findings in the editor and the report all keep the whole result.
+   */
+  readonly findingFilters: Readonly<Record<string, FindingFilter>>;
+  /** The groups of findings opened with "Show all", by card and code. */
+  readonly openGroups: Marks;
   readonly setMode: (mode: WorkspaceMode) => void;
   readonly openOverlay: (target: OverlayTarget) => void;
   readonly closeOverlay: () => void;
@@ -63,7 +94,20 @@ export type UiState = {
   readonly setDocListCollapsed: (collapsed: boolean) => void;
   readonly toggleCard: (docId: string, module: ModuleId) => void;
   readonly toggleIssue: (key: string) => void;
+  readonly setLevelFilter: (card: string, level: LevelFilter) => void;
+  readonly toggleTypeFilter: (card: string, code: string) => void;
+  readonly openGroup: (card: string, code: string) => void;
 };
+
+/** The key a card's filters and groups are kept under: its document and check. */
+export function cardKey(docId: string, module: ModuleId): string {
+  return `${docId}:${module}`;
+}
+
+/** The key one group of a card is kept under. */
+export function groupKey(card: string, code: string): string {
+  return `${card}:${code}`;
+}
 
 export const useUiStore = create<UiState>()(
   immer((set) => ({
@@ -74,6 +118,8 @@ export const useUiStore = create<UiState>()(
     docListCollapsed: false,
     openCards: {},
     openIssues: {},
+    findingFilters: {},
+    openGroups: {},
 
     setMode: (mode) =>
       set((state) => {
@@ -102,7 +148,7 @@ export const useUiStore = create<UiState>()(
       }),
     toggleCard: (docId, module) =>
       set((state) => {
-        const key = `${docId}:${module}`;
+        const key = cardKey(docId, module);
         if (state.openCards[key] === true) delete state.openCards[key];
         else state.openCards[key] = true;
       }),
@@ -110,6 +156,23 @@ export const useUiStore = create<UiState>()(
       set((state) => {
         if (state.openIssues[key] === true) delete state.openIssues[key];
         else state.openIssues[key] = true;
+      }),
+    setLevelFilter: (card, level) =>
+      set((state) => {
+        const current = state.findingFilters[card] ?? NO_FILTER;
+        state.findingFilters[card] = { level, codes: [...current.codes] };
+      }),
+    toggleTypeFilter: (card, code) =>
+      set((state) => {
+        const current = state.findingFilters[card] ?? NO_FILTER;
+        const codes = current.codes.includes(code)
+          ? current.codes.filter((chosen) => chosen !== code)
+          : [...current.codes, code];
+        state.findingFilters[card] = { level: current.level, codes };
+      }),
+    openGroup: (card, code) =>
+      set((state) => {
+        state.openGroups[groupKey(card, code)] = true;
       }),
   })),
 );

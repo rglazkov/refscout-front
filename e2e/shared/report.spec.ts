@@ -48,6 +48,10 @@ test.describe("reporting a problem", () => {
     // The combination works wherever the person is, so that a screen wrong in a
     // way no exception describes is still reportable without hunting for a
     // control.
+    //
+    // The control and the combination arrive together, so the one on the screen
+    // says that the other is listened for.
+    await expect(page.getByTestId("report-problem")).toBeVisible({ timeout: 20_000 });
     await page.keyboard.press("Alt+Shift+KeyR");
     const form = page.getByTestId("report-dialog");
     await expect(form).toBeVisible();

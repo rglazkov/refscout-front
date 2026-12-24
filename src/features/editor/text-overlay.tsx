@@ -125,6 +125,7 @@ export function TextOverlay({
       docId={shown.docId}
       results={results}
       {...(shown.focus === undefined ? {} : { focus: shown.focus })}
+      {...(shown.at === undefined ? {} : { at: shown.at })}
       onClose={done}
     />
   );
@@ -135,12 +136,14 @@ function OverlayBody({
   docId,
   results,
   focus,
+  at,
   onClose,
 }: {
   readonly open: boolean;
   readonly docId: string;
   readonly results: Readonly<Record<string, ModuleResult>>;
   readonly focus?: string;
+  readonly at?: { readonly from: number; readonly to: number };
   readonly onClose: () => void;
 }) {
   const t = useTranslations("editor");
@@ -807,6 +810,16 @@ function OverlayBody({
                 }
                 if (inText !== null) {
                   created.dispatch({ effects: setInlineCard.of(inText) });
+                }
+                // Opened on a stretch of the text that is not a finding - an
+                // entry of a bibliography - the text opens standing on it.
+                if (at !== undefined && focus === undefined) {
+                  const from = Math.min(at.from, created.state.doc.length);
+                  const to = Math.min(at.to, created.state.doc.length);
+                  created.dispatch({
+                    selection: { anchor: from, head: to },
+                    effects: EditorView.scrollIntoView(from, { y: "center" }),
+                  });
                 }
               }}
               extensions={extensions}

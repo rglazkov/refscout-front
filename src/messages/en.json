@@ -513,6 +513,8 @@
       "openText": "Open in the editor",
       "claims": "{count, plural, one {citation-worthy claim} other {citation-worthy claims}}",
       "candidates": "{count, plural, one {candidate found} other {candidates found}}",
+      "coverage": "<n>{checked, number}</n> of <n>{total, number}</n> sentences checked for claims",
+      "checkRest": "Check the remaining {count, number}",
       "noClaims": "Cite found nothing in this document that needs a source.",
       "disclaimerLead": "These are real, reviewable sources — not proof that a source supports your claim.",
       "disclaimer": "Read the article before you cite it.",
@@ -585,7 +587,204 @@
       "edited": "fragment edited",
       "lost": "place not found"
     },
-    "showInText": "Show in text"
+    "showInText": "Show in text",
+    "showAll": "Show all <n>{count}</n>",
+    "groupFallback": "<n>{count, number}</n> × {title}",
+    "filter": {
+      "level": "Level",
+      "all": "All",
+      "critical": "Critical",
+      "warnings": "Warnings",
+      "types": "Type of finding",
+      "none": "No findings of this kind.",
+      "verified": "Verified"
+    },
+    "reference": {
+      "verdict": {
+        "verified": "Verified",
+        "mismatch": "Found, but details differ",
+        "partial": "Could not be fully confirmed",
+        "retracted": "Retracted",
+        "notFound": "Not found in any registry",
+        "unchecked": "Could not be checked",
+        "unverifiable": "Cannot be checked automatically"
+      },
+      "status": {
+        "found": "found",
+        "notFound": "not found",
+        "failed": "did not answer"
+      },
+      "checkedIn": "Checked in {source}",
+      "openCopy": "Open copy",
+      "similarRecord": "Similar record",
+      "sourcesAsked": "Sources asked",
+      "showInText": "Open the editor here",
+      "noText": "This entry is not in the text as it stands",
+      "show": "{count, plural, one {Show {count, number} reference} other {Show {count, number} references}}",
+      "group": {
+        "verified": "{count, plural, one {<n>{count, number}</n> reference verified} other {<n>{count, number}</n> references verified}}",
+        "mismatch": "{count, plural, one {<n>{count, number}</n> reference with different details} other {<n>{count, number}</n> references with different details}}",
+        "retracted": "{count, plural, one {<n>{count, number}</n> retracted reference} other {<n>{count, number}</n> retracted references}}",
+        "notFound": "{count, plural, one {<n>{count, number}</n> reference not found} other {<n>{count, number}</n> references not found}}",
+        "unchecked": "{count, plural, one {<n>{count, number}</n> reference could not be checked} other {<n>{count, number}</n> references could not be checked}}",
+        "partial": "{count, plural, one {<n>{count, number}</n> reference could not be fully confirmed} other {<n>{count, number}</n> references could not be fully confirmed}}",
+        "unverifiable": "{count, plural, one {<n>{count, number}</n> reference cannot be checked automatically} other {<n>{count, number}</n> references cannot be checked automatically}}",
+        "noted": "{count, plural, one {<n>{count, number}</n> reference with an expected difference} other {<n>{count, number}</n> references with an expected difference}}",
+        "other": "{count, plural, one {<n>{count, number}</n> reference with no verdict} other {<n>{count, number}</n> references with no verdict}}"
+      }
+    },
+    "again": {
+      "running": "Checking again…",
+      "one": "Check again",
+      "all": "{count, plural, one {Check {count, number} reference again} other {Check {count, number} references again}}",
+      "notCompared": "Not compared: {fields}.",
+      "silent": "{sources} did not answer.",
+      "spent": "{count, plural, one {This check has run <n>{count, number}</n> time, which is as often as it can.} other {This check has run <n>{count, number}</n> times, which is as often as it can.}}",
+      "spentUnknown": "This check has run as often as it can.",
+      "field": {
+        "title": "title",
+        "year": "year",
+        "pages": "pages",
+        "volume": "volume",
+        "issue": "issue",
+        "journal": "journal",
+        "venue": "venue",
+        "doi": "DOI",
+        "arxiv": "arXiv",
+        "authors": "authors",
+        "first_author": "first author",
+        "author_order": "author order",
+        "missing_authors": "number of authors"
+      }
+    },
+    "citations": {
+      "title": "Where you cite it",
+      "yourSentence": "Your sentence",
+      "abstract": "Closest in the abstract",
+      "showInText": "Open the editor here",
+      "openSource": "Open the source",
+      "status": {
+        "noOverlap": "The abstract shares no similar words with this sentence. Open the source to compare.",
+        "noAbstract": "The registry holds no abstract for this work.",
+        "noDoi": "This entry has no DOI to find the abstract by.",
+        "notInBib": "This key is not in the bibliography.",
+        "lookupFailed": "The registry did not answer. Try again later."
+      }
+    },
+    "unread": {
+      "title": "{count, plural, one {<n>{count, number}</n> entry could not be read and was not checked} other {<n>{count, number}</n> entries could not be read and were not checked}}",
+      "entry": "Entry {number}"
+    },
+    "difference": {
+      "field": "Field",
+      "yours": "Yours",
+      "registry": "In the registry",
+      "belongsTo": "Belongs to: {title}"
+    }
+  },
+  "findingGroup": {
+    "bibcheck": {
+      "retracted_entry": "{count, plural, one {<n>{count, number}</n> retracted article is cited} other {<n>{count, number}</n> retracted articles are cited}}",
+      "uncited_source": "{count, plural, one {<n>{count, number}</n> source is cited nowhere in the text} other {<n>{count, number}</n> sources are cited nowhere in the text}}",
+      "duplicate_key": "{count, plural, one {<n>{count, number}</n> citation key is shared by two entries} other {<n>{count, number}</n> citation keys are shared by two entries}}",
+      "duplicate_reference": "{count, plural, one {<n>{count, number}</n> reference appears twice} other {<n>{count, number}</n> references appear twice}}",
+      "missing_citation": "{count, plural, one {<n>{count, number}</n> citation has no entry in the bibliography} other {<n>{count, number}</n> citations have no entry in the bibliography}}",
+      "malformed_entry": "{count, plural, one {<n>{count, number}</n> bibliography entry lacks a required field} other {<n>{count, number}</n> bibliography entries lack a required field}}",
+      "suspicious_misc_entry": "{count, plural, one {<n>{count, number}</n> entry has the wrong type or lacks author, year or title} other {<n>{count, number}</n> entries have the wrong type or lack author, year or title}}",
+      "invalid_doi_syntax": "{count, plural, one {<n>{count, number}</n> DOI is not in a valid form} other {<n>{count, number}</n> DOIs are not in a valid form}}",
+      "field_value_form": "{count, plural, one {<n>{count, number}</n> entry has a year, month, ISSN or ISBN that is not valid} other {<n>{count, number}</n> entries have a year, month, ISSN or ISBN that is not valid}}",
+      "author_name_format": "Author names are written in different formats in <n>{count, number}</n> {count, plural, one {place} other {places}}",
+      "title_capitalization": "Titles are capitalised inconsistently in <n>{count, number}</n> {count, plural, one {place} other {places}}",
+      "reference_not_found": "{count, plural, one {<n>{count, number}</n> reference has no matching record in the scholarly databases} other {<n>{count, number}</n> references have no matching record in the scholarly databases}}",
+      "reference_mismatch": "{count, plural, one {<n>{count, number}</n> reference differs from the database record} other {<n>{count, number}</n> references differ from the database record}}",
+      "reference_doi_found": "{count, plural, one {<n>{count, number}</n> reference has a DOI you can add} other {<n>{count, number}</n> references have a DOI you can add}}",
+      "reference_partial_match": "{count, plural, one {<n>{count, number}</n> reference matched only a similar record: check it} other {<n>{count, number}</n> references matched only a similar record: check them}}",
+      "reference_not_fully_compared": "{count, plural, one {<n>{count, number}</n> reference was compared only in part: a database did not respond} other {<n>{count, number}</n> references were compared only in part: a database did not respond}}",
+      "reference_unchecked": "{count, plural, one {<n>{count, number}</n> reference was not checked: a database did not respond} other {<n>{count, number}</n> references were not checked: a database did not respond}}",
+      "reference_grey_literature": "{count, plural, one {<n>{count, number}</n> reference is not in scholarly indexes (report, standard or book). Check the source yourself.} other {<n>{count, number}</n> references are not in scholarly indexes (reports, standards or books). Check the sources yourself.}}"
+    },
+    "glossary": {
+      "undefined_acronym": "{count, plural, one {<n>{count, number}</n> acronym is used without being defined} other {<n>{count, number}</n> acronyms are used without being defined}}",
+      "conflicting_definition": "{count, plural, one {<n>{count, number}</n> acronym is defined in two different ways} other {<n>{count, number}</n> acronyms are defined in two different ways}}",
+      "repeated_definition": "{count, plural, one {<n>{count, number}</n> acronym is defined more than once} other {<n>{count, number}</n> acronyms are defined more than once}}"
+    },
+    "presubmit": {
+      "author_repo_link": "{count, plural, one {<n>{count, number}</n> repository link identifies the author} other {<n>{count, number}</n> repository links identify the author}}",
+      "author_in_metadata": "Author names are left in the document properties in <n>{count, number}</n> {count, plural, one {place} other {places}}",
+      "structure_issue": "{count, plural, one {<n>{count, number}</n> finding on paper structure} other {<n>{count, number}</n> findings on paper structure}}",
+      "style_issue": "{count, plural, one {<n>{count, number}</n> finding on writing style} other {<n>{count, number}</n> findings on writing style}}",
+      "quality_issue": "{count, plural, one {<n>{count, number}</n> finding on writing quality} other {<n>{count, number}</n> findings on writing quality}}",
+      "metadata_issue": "{count, plural, one {<n>{count, number}</n> finding on document metadata} other {<n>{count, number}</n> findings on document metadata}}",
+      "bibliography_issue": "{count, plural, one {<n>{count, number}</n> finding on the bibliography} other {<n>{count, number}</n> findings on the bibliography}}",
+      "citation_style_issue": "{count, plural, one {<n>{count, number}</n> finding on citation style} other {<n>{count, number}</n> findings on citation style}}",
+      "cross_references_issue": "{count, plural, one {<n>{count, number}</n> finding on cross-references} other {<n>{count, number}</n> findings on cross-references}}",
+      "double_blind_issue": "{count, plural, one {<n>{count, number}</n> finding on anonymity for double-blind review} other {<n>{count, number}</n> findings on anonymity for double-blind review}}",
+      "latex_issue": "{count, plural, one {<n>{count, number}</n> finding on the LaTeX source} other {<n>{count, number}</n> findings on the LaTeX source}}",
+      "venue_issue": "{count, plural, one {<n>{count, number}</n> finding on venue requirements} other {<n>{count, number}</n> findings on venue requirements}}",
+      "dual_submission_issue": "{count, plural, one {<n>{count, number}</n> possible dual submission} other {<n>{count, number}</n> possible dual submissions}}",
+      "neurips_checklist_issue": "{count, plural, one {<n>{count, number}</n> finding on the NeurIPS checklist} other {<n>{count, number}</n> findings on the NeurIPS checklist}}",
+      "self_citation": "{count, plural, one {<n>{count, number}</n> self-citation may identify the author} other {<n>{count, number}</n> self-citations may identify the author}}",
+      "venue_not_read_issue": "{count, plural, one {<n>{count, number}</n> set of venue requirements has nothing this check can read} other {<n>{count, number}</n> sets of venue requirements have nothing this check can read}}",
+      "general_issue": "{count, plural, one {<n>{count, number}</n> submission check finding} other {<n>{count, number}</n> submission check findings}}"
+    }
+  },
+  "findingType": {
+    "bibcheck": {
+      "retracted_entry": "Retracted",
+      "uncited_source": "Uncited",
+      "duplicate_key": "Duplicate key",
+      "duplicate_reference": "Duplicate",
+      "missing_citation": "No entry",
+      "malformed_entry": "Missing field",
+      "suspicious_misc_entry": "Wrong type",
+      "invalid_doi_syntax": "DOI",
+      "field_value_form": "Invalid value",
+      "author_name_format": "Author names",
+      "title_capitalization": "Capitalisation",
+      "reference_not_found": "Not found",
+      "reference_mismatch": "Mismatch",
+      "reference_doi_found": "DOI found",
+      "reference_partial_match": "Similar record",
+      "reference_not_fully_compared": "Partly compared",
+      "reference_unchecked": "Unchecked",
+      "reference_grey_literature": "Grey literature",
+      "references_not_all_checked": "Over the limit",
+      "references_not_read": "Unreadable",
+      "references_not_verified": "Not verified"
+    },
+    "glossary": {
+      "undefined_acronym": "Undefined",
+      "conflicting_definition": "Conflicting",
+      "repeated_definition": "Repeated"
+    },
+    "presubmit": {
+      "author_repo_link": "Repository link",
+      "author_in_metadata": "Document properties",
+      "structure_issue": "Structure",
+      "style_issue": "Style",
+      "quality_issue": "Quality",
+      "metadata_issue": "Metadata",
+      "bibliography_issue": "Bibliography",
+      "citation_style_issue": "Citation style",
+      "cross_references_issue": "Cross-references",
+      "double_blind_issue": "Anonymity",
+      "latex_issue": "LaTeX",
+      "venue_issue": "Venue",
+      "dual_submission_issue": "Dual submission",
+      "neurips_checklist_issue": "NeurIPS checklist",
+      "self_citation": "Self-citation",
+      "venue_not_read_issue": "Venue not read",
+      "general_issue": "General"
+    }
+  },
+  "noteType": {
+    "bibcheck": {
+      "note": {
+        "preprint_year": "Preprint year",
+        "preprint_year_cites_preprint": "Preprint year",
+        "preprint_year_no_venue": "Preprint year"
+      }
+    }
   },
   "record": {
     "citedBy": "Citations {count}",
@@ -833,7 +1032,7 @@
   },
   "cite": {
     "claim_needs_source": "A claim that has no source",
-    "claims_not_all_checked": "Checked {checked} of {total} sentences for claims (limit for one check); split the text to check the rest"
+    "claims_not_all_checked": "{checked} of {total} sentences were checked for claims; the rest are over the limit for one check"
   },
   "evidence": {
     "matched_name": "Matched title",
@@ -841,7 +1040,22 @@
     "retraction_watch": "Retraction Watch",
     "confidence": "Confidence",
     "metadata_field": "In the file properties",
-    "occurrences": "Times it appears"
+    "occurrences": "Times it appears",
+    "field": {
+      "title": "Title",
+      "year": "Year",
+      "pages": "Pages",
+      "volume": "Volume",
+      "issue": "Issue",
+      "journal": "Journal",
+      "venue": "Venue",
+      "doi": "DOI",
+      "arxiv": "arXiv",
+      "authors": "Authors",
+      "first_author": "First author",
+      "author_order": "Author order",
+      "missing_authors": "Number of authors"
+    }
   },
   "action": {
     "copy_url": "Copy the address",

@@ -1,4 +1,10 @@
-import { docRegistry, editedWithin, movedBy, type TextEdit } from "@/lib/docs";
+import {
+  docRegistry,
+  editedWithin,
+  movedBy,
+  withholdPrivateFields,
+  type TextEdit,
+} from "@/lib/docs";
 import {
   type BibSpan,
   type ModuleId,
@@ -36,6 +42,13 @@ type ResolvedBody = {
   /** The answer itself, so that a pass can be run again over an edited text. */
   readonly result: ModuleResult;
   readonly places: Readonly<Record<string, readonly Place[]>>;
+  /**
+   * Where each checked entry of a bibliography is, by its `referenceId`. Kept
+   * apart from the findings: an entry is not a finding, the editor does not
+   * highlight it, and how well entries land says nothing about how well the
+   * findings did.
+   */
+  readonly references: Readonly<Record<string, readonly Place[]>>;
   readonly counts: ResolveCounts;
   /** Whether a pass is in flight, so that edits do not start a second one. */
   readonly running: boolean;
@@ -65,8 +78,58 @@ export function placesVersion(): number {
   return version;
 }
 
-/** Every place of one finding, in the order the module listed them. */
+/**
+ * Every place of one finding, in the order the module listed them.
+ *
+ * The list handed out is the same list for as long as what it says is the same,
+ * across passes as well as between them. A row of findings subscribes to this
+ * and compares what it gets with what it drew; a pass over another module's
+ * answer, or a pass over this one that placed this finding where it already
+ * was, must compare equal - otherwise every pass redraws every row on the
+ * screen, which for a dissertation is fifteen hundred rows drawn again, at once
+ * and in one piece, for each check that answered.
+ */
 export function placesOfIssue(
+  docId: string,
+  module: ModuleId,
+  issueId: string,
+): readonly Place[] {
+  const key = `${docId}:${module}:${issueId}`;
+  const held = handedOut.get(key);
+  if (held?.version === version) return held.places;
+  const current = standingPlaces(docId, module, issueId);
+  const places =
+    held !== undefined && samePlaceLists(held.places, current) ? held.places : current;
+  handedOut.set(key, { version, places });
+  return places;
+}
+
+/**
+ * Where one checked entry of a bibliography is, under the same promise as a
+ * finding's places: the same list for as long as it says the same thing.
+ */
+export function placesOfReference(
+  docId: string,
+  module: ModuleId,
+  referenceId: string,
+): readonly Place[] {
+  const key = `${docId}:${module}:reference:${referenceId}`;
+  const held = handedOut.get(key);
+  if (held?.version === version) return held.places;
+  const current = bodies.get(resultKey(docId, module))?.references[referenceId] ?? EMPTY;
+  const places =
+    held !== undefined && samePlaceLists(held.places, current) ? held.places : current;
+  handedOut.set(key, { version, places });
+  return places;
+}
+
+/** What was last handed out for each finding, and as of which change. */
+const handedOut = new Map<
+  string,
+  { readonly version: number; readonly places: readonly Place[] }
+>();
+
+function standingPlaces(
   docId: string,
   module: ModuleId,
   issueId: string,
@@ -75,6 +138,30 @@ export function placesOfIssue(
   if (manual.size === 0) return resolved;
   return resolved.map(
     (place, ordinal) => manual.get(placeKey(docId, module, issueId, ordinal)) ?? place,
+  );
+}
+
+function samePlaceLists(left: readonly Place[], right: readonly Place[]): boolean {
+  if (left === right) return true;
+  if (left.length !== right.length) return false;
+  return left.every((place, at) => {
+    const other = right[at];
+    return other !== undefined && samePlace(place, other);
+  });
+}
+
+function samePlace(left: Place, right: Place): boolean {
+  return (
+    left === right ||
+    (left.status === right.status &&
+      left.docId === right.docId &&
+      left.anchor === right.anchor &&
+      left.range?.from === right.range?.from &&
+      left.range?.to === right.range?.to &&
+      left.edited === right.edited &&
+      left.bibkey === right.bibkey &&
+      left.quote === right.quote &&
+      left.failure === right.failure)
   );
 }
 
@@ -212,6 +299,7 @@ export function placesInDocument(docId: string): readonly PlacedFinding[] {
 export function forgetPlaces(): void {
   bodies.clear();
   manual.clear();
+  handedOut.clear();
   changed();
 }
 
@@ -243,7 +331,7 @@ export function reresolveDocument(docId: string): void {
   for (const [key, body] of bodies) {
     const touches =
       body.docId === docId ||
-      Object.values(body.places).some((places) =>
+      [...Object.values(body.places), ...Object.values(body.references)].some((places) =>
         places.some((place) => place.docId === docId),
       );
     if (touches && !body.running) void run(key, body.result);
@@ -258,6 +346,7 @@ async function run(key: string, result: ModuleResult): Promise<void> {
     attempt: result.attempt,
     result,
     places: previous?.places ?? {},
+    references: previous?.references ?? {},
     counts: previous?.counts ?? NOTHING_YET,
     running: true,
   });
@@ -270,20 +359,42 @@ async function run(key: string, result: ModuleResult): Promise<void> {
     issues.push({ issueId: issue.issueId, anchors });
   }
 
+  const entries: ResolveIssue[] = (result.references ?? []).flatMap((reference) =>
+    reference.anchor === undefined
+      ? []
+      : [
+          {
+            issueId: reference.referenceId,
+            anchors: [projectAnchor(reference.anchor, result.docId)],
+          },
+        ],
+  );
+
   const texts: Record<string, string> = {};
   const bibEntries: Record<string, readonly BibSpan[]> = {};
-  for (const anchors of projected.values()) {
+  for (const anchors of [
+    ...projected.values(),
+    ...entries.map((entry) => entry.anchors),
+  ]) {
     for (const anchor of anchors) {
       if (anchor.docId in texts) continue;
       const content = docRegistry.get(anchor.docId);
       if (content === undefined) continue;
-      texts[anchor.docId] = content.text;
+      // The module quoted the copy it was sent, so that is the copy its quotes
+      // are looked for in. It is as long as the document, and a place in one is
+      // the same place in the other.
+      texts[anchor.docId] = withholdPrivateFields(content.text);
       if (content.bibEntries !== undefined) bibEntries[anchor.docId] = content.bibEntries;
     }
   }
 
   try {
-    const resolved = await resolvePlaces({ texts, bibEntries, issues });
+    const [resolved, located] = await Promise.all([
+      resolvePlaces({ texts, bibEntries, issues }),
+      entries.length === 0
+        ? Promise.resolve(null)
+        : resolvePlaces({ texts, bibEntries, issues: entries }),
+    ]);
     const places: Record<string, readonly Place[]> = {};
     for (const [issueId, list] of Object.entries(resolved.places)) {
       places[issueId] = list.map((place, ordinal) =>
@@ -300,6 +411,7 @@ async function run(key: string, result: ModuleResult): Promise<void> {
       attempt: result.attempt,
       result,
       places,
+      references: located?.places ?? {},
       counts: resolved.counts,
       running: false,
     });

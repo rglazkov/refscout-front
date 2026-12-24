@@ -1,0 +1,251 @@
+{
+  "module": "bibcheck",
+  "docId": "c0848767-14cd-484d-9f26-cbb9f8d2f655",
+  "attempt": 1,
+  "offsetUnit": "codepoints",
+  "texts": [
+    {
+      "docId": "c0848767-14cd-484d-9f26-cbb9f8d2f655",
+      "textSha256": "03cd0e273449f02ffb8499210b3e1a8318753ec7f8192e1d7de0c8344b34569c",
+      "cpLength": 168
+    },
+    {
+      "docId": "46631105-b1ad-4699-b29b-3edc0ec3a71a",
+      "textSha256": "3d48543cb6b4958f5f274981c3bf8566c814ed9a9511cef0c92a4b6826ad852f",
+      "cpLength": 780
+    }
+  ],
+  "issues": [
+    {
+      "issueId": "iss_06e06ce95c1dbfd5b7ec",
+      "code": "REFERENCE_MISMATCH",
+      "severity": "info",
+      "titleKey": "bibcheck.reference_mismatch",
+      "params": {
+        "key": "lecun"
+      },
+      "detail": "Closest record: “Deep learning” (LeCun, Yann and Bengio, Yoshua and Hinton, Geoffrey, 2015). Differs in: year. Cited year 2014; registry year 2015.",
+      "anchors": [
+        {
+          "docId": "46631105-b1ad-4699-b29b-3edc0ec3a71a",
+          "kind": "bibkey",
+          "bibkey": "lecun"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "difference",
+          "field": "year",
+          "yours": "2014",
+          "registry": "2015"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "openSource",
+          "url": "https://doi.org/10.1038/nature14539"
+        }
+      ]
+    },
+    {
+      "issueId": "iss_aa6509c23866fd5d3996",
+      "code": "REFERENCE_NOT_FOUND",
+      "severity": "warning",
+      "titleKey": "bibcheck.reference_not_found",
+      "params": {
+        "key": "fake"
+      },
+      "detail": "Purple llamas and the thermodynamics of invented citations",
+      "anchors": [
+        {
+          "docId": "46631105-b1ad-4699-b29b-3edc0ec3a71a",
+          "kind": "bibkey",
+          "bibkey": "fake"
+        }
+      ]
+    },
+    {
+      "issueId": "iss_b3cef400cbd42403ab4c",
+      "code": "REFERENCE_DOI_FOUND",
+      "severity": "info",
+      "titleKey": "bibcheck.reference_doi_found",
+      "params": {
+        "key": "he2016",
+        "doi": "10.1109/cvpr.2016.90"
+      },
+      "anchors": [
+        {
+          "docId": "46631105-b1ad-4699-b29b-3edc0ec3a71a",
+          "kind": "bibkey",
+          "bibkey": "he2016"
+        },
+        {
+          "docId": "46631105-b1ad-4699-b29b-3edc0ec3a71a",
+          "kind": "range",
+          "from": 146,
+          "to": 168,
+          "quote": "@inproceedings{he2016,",
+          "prefix": "re}, year={2014}, volume={521}}\n",
+          "suffix": " title={Deep Residual Learning f"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "doi",
+          "value": "10.1109/cvpr.2016.90"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "replace",
+          "value": "@inproceedings{he2016,\n  doi = {10.1109/cvpr.2016.90},",
+          "anchorIndex": 1
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "code": "RS-09AC-1390-CA8B",
+    "checkedAt": "2026-12-23T13:05:14Z",
+    "total": 4,
+    "checked": 4,
+    "records": [
+      {
+        "referenceId": "ref_cb2bee997bf28a21ec3e",
+        "position": 1,
+        "anchor": {
+          "docId": "46631105-b1ad-4699-b29b-3edc0ec3a71a",
+          "kind": "bibkey",
+          "bibkey": "lecun"
+        },
+        "issueIds": ["iss_06e06ce95c1dbfd5b7ec"],
+        "key": "lecun",
+        "title": "Deep learning",
+        "verdict": "mismatch",
+        "doi": "10.1038/nature14539",
+        "sources": [
+          {
+            "source": "crossref",
+            "status": "found",
+            "url": "https://doi.org/10.1038/nature14539"
+          }
+        ]
+      },
+      {
+        "referenceId": "ref_534264bd3eaf246851a8",
+        "position": 2,
+        "anchor": {
+          "docId": "46631105-b1ad-4699-b29b-3edc0ec3a71a",
+          "kind": "bibkey",
+          "bibkey": "he2016"
+        },
+        "issueIds": ["iss_b3cef400cbd42403ab4c"],
+        "key": "he2016",
+        "title": "Deep Residual Learning for Image Recognition",
+        "verdict": "verified",
+        "doi": "10.1109/cvpr.2016.90",
+        "sources": [
+          {
+            "source": "crossref",
+            "status": "failed"
+          },
+          {
+            "source": "openalex",
+            "status": "found",
+            "url": "https://doi.org/10.1109/cvpr.2016.90"
+          }
+        ]
+      },
+      {
+        "referenceId": "ref_5953497ede76fdb427d7",
+        "position": 3,
+        "anchor": {
+          "docId": "46631105-b1ad-4699-b29b-3edc0ec3a71a",
+          "kind": "bibkey",
+          "bibkey": "adam"
+        },
+        "issueIds": ["iss_04258a945829c5fd0683"],
+        "key": "adam",
+        "title": "Adam: A Method for Stochastic Optimization",
+        "verdict": "verified",
+        "openAccessUrl": "https://arxiv.org/abs/1412.6980v9",
+        "sources": [
+          {
+            "source": "arxiv",
+            "status": "found",
+            "url": "https://arxiv.org/abs/1412.6980v9"
+          },
+          {
+            "source": "crossref",
+            "status": "failed"
+          }
+        ]
+      },
+      {
+        "referenceId": "ref_b9ab3b829ba62c7305fc",
+        "position": 4,
+        "anchor": {
+          "docId": "46631105-b1ad-4699-b29b-3edc0ec3a71a",
+          "kind": "bibkey",
+          "bibkey": "fake"
+        },
+        "issueIds": ["iss_c99d0d084dfcb435ff7f", "iss_aa6509c23866fd5d3996"],
+        "key": "fake",
+        "title": "Purple llamas and the thermodynamics of invented citations",
+        "verdict": "not-found",
+        "sources": [
+          {
+            "source": "crossref",
+            "status": "not-found"
+          },
+          {
+            "source": "openalex",
+            "status": "not-found"
+          }
+        ]
+      }
+    ],
+    "verifyUrl": "https://test.refscout.app/check-report.html#s=TOKEN"
+  },
+  "unreadReferences": [],
+  "citations": [
+    {
+      "key": "he2016",
+      "anchor": {
+        "docId": "c0848767-14cd-484d-9f26-cbb9f8d2f655",
+        "kind": "range",
+        "from": 17,
+        "to": 92,
+        "quote": "Residual connections make very deep networks easier to train \\cite{he2016}.",
+        "prefix": "\\begin{document}\n",
+        "suffix": "\nDeep networks learn features at"
+      },
+      "status": "evidence",
+      "closest": [
+        {
+          "sentence": "We provide comprehensive empirical evidence showing that these residual networks are easier to optimize, and can gain accuracy from considerably increased depth.",
+          "position": 4
+        },
+        {
+          "sentence": "Deeper neural networks are more difficult to train.",
+          "position": 1
+        }
+      ],
+      "sourceUrl": "https://doi.org/10.1109/cvpr.2016.90"
+    },
+    {
+      "key": "lecun",
+      "anchor": {
+        "docId": "c0848767-14cd-484d-9f26-cbb9f8d2f655",
+        "kind": "range",
+        "from": 93,
+        "to": 153,
+        "quote": "Deep networks learn features at several levels \\cite{lecun}.",
+        "prefix": " easier to train \\cite{he2016}.\n",
+        "suffix": "\n\\end{document}"
+      },
+      "status": "no_doi",
+      "closest": []
+    }
+  ]
+}

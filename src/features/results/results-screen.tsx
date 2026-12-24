@@ -11,15 +11,10 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { checkIds } from "@/features/checks";
 import { cn } from "@/lib/cn";
 import { editedSinceSent } from "@/lib/docs";
-import {
-  type Counts,
-  type Job,
-  type JobDocument,
-  type ModuleId,
-  resultKey,
-} from "@/lib/domain";
+import { type Counts, type Job, type JobDocument, resultKey } from "@/lib/domain";
 import { documentCounts, jobCounts } from "@/lib/normalize";
 import { documentNames } from "@/features/buffer/previous-check";
+import { type RecheckRequest } from "@/features/job/use-recheck";
 import { useBufferStore, usePreviousStore, useUiStore } from "@/stores";
 
 import { CheckCard } from "./check-card";
@@ -41,13 +36,13 @@ export function ResultsScreen({
   job,
   running,
   onNewCheck,
-  onRetryModule,
+  onRecheck,
   onAddChecks,
 }: {
   readonly job: Job;
   readonly running: boolean;
   readonly onNewCheck: () => void;
-  readonly onRetryModule: (docId: string, module: ModuleId) => void;
+  readonly onRecheck: (request: RecheckRequest) => void;
   /**
    * Opens the choice of checks to add. Absent while no document has a check
    * left to run: a choice with nothing in it is a question with no answers.
@@ -222,7 +217,7 @@ export function ResultsScreen({
             key={document.docId}
             job={job}
             document={document}
-            onRetryModule={onRetryModule}
+            onRecheck={onRecheck}
           />
         ))}
       </div>
@@ -233,11 +228,11 @@ export function ResultsScreen({
 function DocumentResults({
   job,
   document,
-  onRetryModule,
+  onRecheck,
 }: {
   readonly job: Job;
   readonly document: JobDocument;
-  readonly onRetryModule: (docId: string, module: ModuleId) => void;
+  readonly onRecheck: (request: RecheckRequest) => void;
 }) {
   const t = useTranslations("results");
   const bufferT = useTranslations("buffer");
@@ -372,7 +367,14 @@ function DocumentResults({
               status={status}
               result={job.results[resultKey(document.docId, module)]}
               arrivalIndex={moduleIndex}
-              onRetry={(retried) => onRetryModule(document.docId, retried)}
+              {...(item === undefined ? {} : { item })}
+              onRecheck={(checked, referenceId) =>
+                onRecheck({
+                  docId: document.docId,
+                  module: checked,
+                  ...(referenceId === undefined ? {} : { referenceId }),
+                })
+              }
             />
           );
         })}

@@ -23,7 +23,6 @@ import {
   getEntitlements,
   getSampleFile,
   isTerminal,
-  retryModule,
   startApiSource,
 } from "@/lib/api";
 import { forgetPlaces } from "@/lib/anchor";
@@ -43,7 +42,9 @@ import { useIntake } from "@/features/intake/use-intake";
 import { Progress } from "@/features/job/progress";
 import { LaunchRow } from "@/features/job/launch-row";
 import { AddChecksDialog, addableDocuments } from "@/features/job/add-checks";
+import { onlyChecksAgain } from "@/features/job/rerun";
 import { useJob } from "@/features/job/use-job";
+import { useRecheck } from "@/features/job/use-recheck";
 import { useRun } from "@/features/job/use-run";
 import { AccessDialog } from "@/features/plan/access-dialog";
 import { ResultsScreen } from "@/features/results/results-screen";
@@ -246,7 +247,8 @@ function WorkspaceBody() {
    * is being run again over what it left open is not a run in this sense: its
    * card says so itself, and the results stay the screen.
    */
-  const running = latest !== null && !isTerminal(latest.state);
+  const running =
+    latest !== null && !isTerminal(latest.state) && !onlyChecksAgain(latest);
   const starting = handle !== null && latest === null && !gone;
   /*
    * Leaving the latest job. With results behind it, the person goes back to
@@ -268,44 +270,9 @@ function WorkspaceBody() {
     },
   });
 
-  /**
-   * The job that ran this check on this document: the latest one that names
-   * it. A retry goes to that job, under that job's own token.
-   */
-  const ownerOf = (docId: string, module: ModuleId) =>
-    [...earlier, ...(handle === null ? [] : [handle])]
-      .reverse()
-      .find(
-        (entry) =>
-          entry.status?.documents.find((document) => document.docId === docId)?.modules[
-            module
-          ] !== undefined,
-      ) ?? handle;
-
-  // A failed module is re-run inside the job that ran it: the text is not sent
-  // again, and no new job is created for it.
-  const retry = useMutation({
-    // Named down to the document. Omitting the document means every document
-    // where the module failed, and a buffer of five manuscripts with one broken
-    // check would re-run four that are already finished.
-    mutationFn: async (input: { readonly docId: string; readonly module: ModuleId }) => {
-      const owner = ownerOf(input.docId, input.module);
-      const status = await retryModule(
-        owner?.jobId ?? "",
-        input.module,
-        owner?.jobToken ?? "",
-        [input.docId],
-      );
-      return { owner, status };
-    },
-    onSuccess: ({ owner, status }) => {
-      if (status !== undefined) {
-        useJobStore.getState().setJobStatus(status);
-        queries.setQueryData(["job", owner?.jobId], status);
-      }
-      void queries.invalidateQueries({ queryKey: ["job", owner?.jobId] });
-    },
-  });
+  // A check that failed, or that left something open, is run again inside the
+  // job that ran it: the text is not sent again, and no new job is created.
+  const recheck = useRecheck();
 
   const newCheck = () => {
     // The finished check is set aside before the buffer empties, so that what
@@ -551,7 +518,7 @@ function WorkspaceBody() {
                   job={job}
                   running={running || starting}
                   onNewCheck={newCheck}
-                  onRetryModule={(docId, module) => retry.mutate({ docId, module })}
+                  onRecheck={recheck}
                   {...(canAdd ? { onAddChecks: () => setAdding(true) } : {})}
                 />
               </ZoneBoundary>

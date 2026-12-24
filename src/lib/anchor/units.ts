@@ -111,6 +111,19 @@ export function toDocOffset(index: AstralIndex, offset: CpOffset): DocOffset {
 }
 
 /**
+ * Both edges of a code-point range as positions in `text`, for a caller that
+ * holds a range and the text it was measured over and nothing else.
+ */
+export function docSpanOf(
+  text: string,
+  from: CpOffset,
+  to: CpOffset,
+): { readonly from: DocOffset; readonly to: DocOffset } {
+  const index = astralIndex(text);
+  return { from: toDocOffset(index, from), to: toDocOffset(index, to) };
+}
+
+/**
  * The other direction, which collapses rather than round-trips: there is no
  * code-point offset for a position inside a surrogate pair, so one falls back
  * to the start of the character it is inside. Going forward and then back

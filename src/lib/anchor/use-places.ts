@@ -7,6 +7,7 @@ import { type ModuleId, type Place } from "@/lib/domain";
 import {
   placesInDocument,
   placesOfIssue,
+  placesOfReference,
   placesVersion,
   subscribeToPlaces,
   type PlacedFinding,
@@ -26,20 +27,42 @@ function useVersion(): number {
   return React.useSyncExternalStore(subscribeToPlaces, placesVersion, () => 0);
 }
 
+/**
+ * The places of one finding. What is subscribed to here is the finding's own
+ * list rather than the number every pass changes: the list stays the same list
+ * until something about this finding's places does, so a pass over another
+ * check's answer - or one that put this finding where it already was - leaves
+ * the row alone. A card of a dissertation holds fifteen hundred of them, and a
+ * pass arrives as a message from the resolver, where a redraw is done at once
+ * and in one piece.
+ */
 export function useIssuePlaces(
   docId: string,
   module: ModuleId,
   issueId: string,
 ): readonly Place[] {
-  const version = useVersion();
-  return React.useMemo(
+  const read = React.useCallback(
     () => placesOfIssue(docId, module, issueId),
-    // The version is what the answer depends on: the same three identifiers
-    // give a different list after a pass.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [docId, module, issueId, version],
+    [docId, module, issueId],
   );
+  return React.useSyncExternalStore(subscribeToPlaces, read, noPlaces);
 }
+
+/** Where one checked entry of a bibliography is, read the same way as a finding's places. */
+export function useReferencePlaces(
+  docId: string,
+  module: ModuleId,
+  referenceId: string,
+): readonly Place[] {
+  const read = React.useCallback(
+    () => placesOfReference(docId, module, referenceId),
+    [docId, module, referenceId],
+  );
+  return React.useSyncExternalStore(subscribeToPlaces, read, noPlaces);
+}
+
+const NO_PLACES: readonly Place[] = [];
+const noPlaces = (): readonly Place[] => NO_PLACES;
 
 /** Every place that falls in one document, in the order they occur in it. */
 export function useDocumentPlaces(docId: string): readonly PlacedFinding[] {

@@ -98,6 +98,8 @@ export function DownloadReportButton({
         replacement: report("replacement"),
         unanchored: report("unanchored"),
         editedAfterRun: report("editedAfterRun"),
+        claims: (checked, total) =>
+          t.markup("cite.coverage", { checked, total, n: (chunks) => chunks }),
         edited: report("edited"),
         lost: report("lost"),
         nothing: report("nothing"),

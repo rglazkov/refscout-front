@@ -45,6 +45,7 @@ export function buildJobReport(input: {
           return result !== undefined && !anchoringOf(result).anchored;
         }),
       );
+      const claims = input.job.results[resultKey(document.docId, "cite")]?.claims;
       return {
         docId: document.docId,
         name: document.name,
@@ -67,6 +68,7 @@ export function buildJobReport(input: {
         fixed: input.fixed,
         ignored: input.ignored,
         unanchored,
+        ...(claims === undefined || claims.checked >= claims.total ? {} : { claims }),
       };
     }),
   });

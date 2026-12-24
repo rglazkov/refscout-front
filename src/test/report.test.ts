@@ -32,6 +32,7 @@ const labels: ReportLabels = {
   replacement: "Proposed replacement:",
   unanchored: "This check read a different version.",
   editedAfterRun: "This document was corrected after the checks read it.",
+  claims: (checked, total) => `${checked} of ${total} sentences checked for claims`,
   edited: "fragment edited since",
   lost: "place not found",
   nothing: "Nothing was found.",
@@ -234,5 +235,33 @@ describe("the place is worked out in the units the editor counts in", () => {
     for (let offset = 0; offset <= text.length; offset += 1) {
       expect(lineAt(starts, asDocOffset(offset))).toBe(lineOf(text, asDocOffset(offset)));
     }
+  });
+});
+
+describe("a text that Cite read in part", () => {
+  const clean = (claims?: { readonly checked: number; readonly total: number }) =>
+    buildIssueReport({
+      title: "Findings",
+      generatedAt: "Produced today",
+      phrase: (key) => key,
+      labels,
+      documents: [
+        {
+          docId: "doc",
+          name: "paper.tex",
+          counts: { critical: 0, warning: 0, info: 0 },
+          issues: [],
+          fixed: new Set(),
+          ignored: new Set(),
+          ...(claims === undefined ? {} : { claims }),
+        },
+      ],
+    }).documents[0];
+
+  it("says how much was read, also where nothing was found", () => {
+    const document = clean({ checked: 20, total: 40 });
+    expect(document?.notes).toEqual(["20 of 40 sentences checked for claims"]);
+    expect(document?.nothing).toBe("Nothing was found.");
+    expect(clean()?.notes).toEqual([]);
   });
 });

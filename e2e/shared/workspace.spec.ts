@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { openCard } from "../support/findings";
 import { READING_MS } from "../support/reading";
 
 /**
@@ -144,11 +145,15 @@ test.describe("from a file to a downloaded report", () => {
     // The scale is named, not turned into a percentage.
     await expect(card).toContainText(/\d+\/100/);
     await expect(card).not.toContainText(/notes/);
-    await card.getByRole("button", { name: /Open \(/ }).click();
+    await openCard(card);
 
     // A finding is opened, and marked as dealt with. The mark never leaves the
     // browser.
-    const finding = page.getByRole("button", { name: /retracted/i }).first();
+    // The row, and not the chip of the same name that filters the list.
+    const finding = card
+      .getByTestId("finding-rows")
+      .getByRole("button", { name: /retracted/i })
+      .first();
     // Before it is opened the row already says where it is, in the words
     // available without a highlight: the entry of the bibliography it names,
     // and how many places it has.
@@ -290,7 +295,11 @@ test.describe("from a file to a downloaded report", () => {
     });
     await expect(page.getByTestId("document-card")).toHaveCount(1);
 
-    await expect(page.getByTestId("plan-exclusions")).toContainText("no checks ticked");
+    // Nothing is proposed until the text has been read, so this waits for the
+    // reading rather than for the page.
+    await expect(page.getByTestId("plan-exclusions")).toContainText("no checks ticked", {
+      timeout: READING_MS,
+    });
     await expect(page.getByTestId("sending-counts")).toContainText("Will be sent: 0");
 
     // A button that cannot run is not made `disabled`: it says why when it is
@@ -341,7 +350,10 @@ test.describe("from a file to a downloaded report", () => {
     });
 
     const card = page.getByTestId("document-card");
-    await expect(card).toContainText("Two entries share the key");
+    // The duplicate is found by reading the file, so this waits for the reading.
+    await expect(card).toContainText("Two entries share the key", {
+      timeout: READING_MS,
+    });
     await expect(card).toContainText("smith2019attention");
     await expect(page.getByTestId("run")).toBeEnabled();
 
@@ -379,9 +391,12 @@ test.describe("from a file to a downloaded report", () => {
     });
 
     await expect(page.getByTestId("document-card")).toHaveCount(1);
+    // The check is proposed from what the file says, so this waits for the
+    // reading.
     await expect(page.getByTestId("check-bibcheck")).toHaveAttribute(
       "data-state",
       "checked",
+      { timeout: READING_MS },
     );
     await expect(page.getByTestId("sending-counts")).toContainText("Will be sent: 1");
 
@@ -401,6 +416,13 @@ test.describe("from a file to a downloaded report", () => {
       buffer: Buffer.from(MANUSCRIPT, "utf8"),
     });
     await expect(page.getByTestId("document-card")).toHaveCount(2);
+    // The manuscript is offered by name once it has been read, and the volume
+    // on its card is what says the reading has finished.
+    await expect(
+      page
+        .getByTestId("document-card")
+        .filter({ has: page.getByRole("button", { name: "paper.tex", exact: true }) }),
+    ).toContainText("characters", { timeout: READING_MS });
 
     // By the card's own name button: the other card now lists refs.bib among
     // the documents its own BibCheck could read, so matching on text alone

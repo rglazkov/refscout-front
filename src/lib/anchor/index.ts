@@ -29,6 +29,7 @@ export {
   placeKey,
   placesInDocument,
   placesOfIssue,
+  placesOfReference,
   reresolveDocument,
   resolveBody,
   restoreManualPlaces,
@@ -36,10 +37,11 @@ export {
   subscribeToManualPlaces,
   type PlacedFinding,
 } from "./session";
-export { useDocumentPlaces, useIssuePlaces } from "./use-places";
+export { useDocumentPlaces, useIssuePlaces, useReferencePlaces } from "./use-places";
 export {
   astralIndex,
   cpLengthOf,
+  docSpanOf,
   toCpOffset,
   toDocOffset,
   withinDocument,

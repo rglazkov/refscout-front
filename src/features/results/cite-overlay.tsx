@@ -27,6 +27,8 @@ import { useIntake } from "@/features/intake/use-intake";
 import { useWording } from "@/lib/i18n";
 import { acceptedKey, useJobStore, useUiStore } from "@/stores";
 
+import { ClaimCoverage } from "./check-again";
+
 /**
  * Cite, opened over the page.
  *
@@ -129,6 +131,7 @@ export function CiteOverlay({
             </span>{" "}
             {t("candidates", { count: candidateCount })}
           </p>
+          <ClaimCoverage claims={result?.claims} />
 
           {/* Said once, at the top, and not repeated under every candidate: a
               warning printed forty times is read none of them. */}

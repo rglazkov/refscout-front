@@ -89,6 +89,8 @@ export type ReportDocument = {
    * with every appearance of precision.
    */
   readonly unanchored?: ReadonlySet<string>;
+  /** How much of the text was read for claims, where it was not all of it. */
+  readonly claims?: { readonly checked: number; readonly total: number };
 };
 
 export type ReportLabels = {
@@ -104,6 +106,8 @@ export type ReportLabels = {
   readonly unanchored: string;
   /** Says that the text was corrected after the checks read it. */
   readonly editedAfterRun: string;
+  /** Says how many of the sentences were read for claims. */
+  readonly claims: (checked: number, total: number) => string;
   /** Says that this particular fragment has been edited since. */
   readonly edited: string;
   /** Says that the place would not resolve at all. */
@@ -261,6 +265,11 @@ function section(input: ReportInput, document: ReportDocument): ReportSection {
    * after them.
    */
   const notes = document.editedAfterRun === true ? [input.labels.editedAfterRun] : [];
+  // Beside it, because it is true of a document with no findings as well: a
+  // text read in part and found clean is not a text found clean.
+  if (document.claims !== undefined) {
+    notes.push(input.labels.claims(document.claims.checked, document.claims.total));
+  }
 
   if (document.issues.length === 0) {
     return {

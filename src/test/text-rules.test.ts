@@ -122,6 +122,25 @@ describe("grep rules over the source", () => {
   });
 
   /**
+   * Title keys the live BibCheck sends today. Each of them once reached the
+   * screen as its raw code, because the dictionary had no sentence for it.
+   *
+   * A stored result keeps the key and its substitutions, never the sentence,
+   * and the sentence is chosen when the finding is drawn. So a check saved by
+   * an earlier build reads correctly as soon as a build with these entries is
+   * deployed - provided the entries stay in the dictionary.
+   */
+  it.each([
+    "bibcheck.missing_citation",
+    "bibcheck.malformed_entry",
+    "bibcheck.suspicious_misc_entry",
+    "bibcheck.reference_not_found",
+  ])("the dictionary has a title for %s", (key) => {
+    const dictionary: unknown = JSON.parse(readFileSync("src/messages/en.json", "utf8"));
+    expect(dictionary).toHaveProperty(key);
+  });
+
+  /**
    * Every text in this repository explains itself. The planning documents live
    * outside it, they are edited without anyone here noticing, and their
    * numbering moves - so a comment that sends the reader to a section, or a

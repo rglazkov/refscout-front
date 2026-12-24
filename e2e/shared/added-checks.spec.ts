@@ -91,9 +91,9 @@ test("New check is the filled answer of the panel that follows the findings", as
   const actions = page.getByTestId("results-actions");
   await expect(actions.getByTestId("new-check")).toHaveAttribute(
     "data-variant",
-    "default",
+    "filled",
   );
-  await expect(actions.locator("[data-variant='default']")).toHaveCount(1);
+  await expect(actions.locator("[data-variant='filled']")).toHaveCount(1);
 
   // The panel is as tall as its sentence and its answers. A width given to the
   // sentence in a row turns into a height when the row stacks on a phone, and

@@ -129,6 +129,15 @@ const dynamicKeys: readonly RegExp[] = [
    * through `phrase(issue.titleKey)` and never as a literal.
    */
   /^(stage|bibcheck|glossary|presubmit|cite|evidence|action|artifact)\./,
+  /**
+   * The sentence a group of findings of one kind is said in, and the short name
+   * of the kind on its filter chip. Both are looked up by the phrase key of the
+   * findings, which is the server's, so they are reached the same way. So is
+   * the short name of a note on a checked entry.
+   */
+  /^(findingGroup|findingType|noteType)\./,
+  // The fields a comparison left out, named as the server names them.
+  /^results\.again\.field\./,
 ];
 
 /**
@@ -147,7 +156,61 @@ const plannedKeys: readonly string[] = [
 
 const dictionaries = new Map(locales.map((locale) => [locale, flatten(load(locale))]));
 
+/**
+ * Every title the server can put on a finding. A key without a sentence is
+ * drawn as the code of the finding, so the list is held to the dictionary.
+ */
+const serverTitles: readonly string[] = [
+  "bibcheck.retracted_entry",
+  "bibcheck.duplicate_reference",
+  "bibcheck.missing_citation",
+  "bibcheck.uncited_source",
+  "bibcheck.malformed_entry",
+  "bibcheck.field_value_form",
+  "bibcheck.invalid_doi_syntax",
+  "bibcheck.author_name_format",
+  "bibcheck.title_capitalization",
+  "bibcheck.suspicious_misc_entry",
+  "bibcheck.reference_doi_found",
+  "bibcheck.reference_grey_literature",
+  "bibcheck.reference_unchecked",
+  "bibcheck.reference_not_fully_compared",
+  "bibcheck.references_not_all_checked",
+  "bibcheck.references_not_read",
+  "bibcheck.references_not_verified",
+  "bibcheck.reference_mismatch",
+  "bibcheck.reference_not_found",
+  "bibcheck.reference_partial_match",
+  "glossary.undefined_acronym",
+  "glossary.conflicting_definition",
+  "glossary.repeated_definition",
+  "presubmit.structure_issue",
+  "presubmit.cross_references_issue",
+  "presubmit.latex_issue",
+  "presubmit.venue_issue",
+  "presubmit.bibliography_issue",
+  "presubmit.double_blind_issue",
+  "presubmit.citation_style_issue",
+  "presubmit.quality_issue",
+  "presubmit.style_issue",
+  "presubmit.metadata_issue",
+  "presubmit.neurips_checklist_issue",
+  "presubmit.venue_not_read_issue",
+  "presubmit.self_citation",
+  "presubmit.author_in_metadata",
+  "presubmit.author_repo_link",
+  "cite.claim_needs_source",
+  "cite.claims_not_all_checked",
+];
+
 describe("dictionaries", () => {
+  it("every title the server can send has a sentence in every language", () => {
+    for (const locale of locales) {
+      const keys = new Set(dictionaries.get(locale) ?? []);
+      expect(serverTitles.filter((key) => !keys.has(key))).toEqual([]);
+    }
+  });
+
   it("every language has the same set of keys", () => {
     const reference = [...(dictionaries.get(locales[0]) ?? [])].sort();
     for (const locale of locales) {
