@@ -73,7 +73,9 @@
 
 /* The hero and the static feature index belong to the empty workspace. They
    stay in the generated HTML for search engines, then fold away with the same
-   state change that compacts the drop zone after the first document. */
+   state change that sends the drop zone to the strip after the first document.
+   The fold and the fade are one movement: one duration and one curve, the
+   ones the zone travels on. */
 .workspace-empty-only {
   display: grid;
   grid-template-rows: 1fr;
@@ -81,7 +83,7 @@
   overflow: hidden;
   transition:
     grid-template-rows var(--motion-slow) var(--ease-out),
-    opacity var(--motion-exit) var(--ease-out);
+    opacity var(--motion-slow) var(--ease-out);
 }
 
 .workspace-empty-only > * {
@@ -141,6 +143,180 @@ body:has(.home-workspace):not(
      page reads as a box, not as light. A mask reads only how opaque it is, so
      the keyword below is no colour of either theme. */
   mask-image: linear-gradient(to bottom, black 55%, transparent);
+}
+
+/*
+ * The first screen. The markup reads head, lead, zone, modes - the order of a
+ * phone - and on a wide screen the named areas put the zone in the right-hand
+ * column, so the keyboard and the eye go through the screen in the same order.
+ * The rows above and below the left column take the spare height, which keeps
+ * the heading level with the middle of the zone however tall the zone is.
+ *
+ * The padding is there for the focus ring: the fold around the first screen
+ * clips what overflows it, and a ring drawn outside a button at the edge of the
+ * column would be cut off.
+ */
+.first-screen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "head" "lead" "zone" "modes";
+  padding: 0.5rem 0.75rem;
+}
+
+.first-head {
+  grid-area: head;
+}
+
+.first-lead {
+  grid-area: lead;
+  margin-top: 1rem;
+  margin-bottom: 1.25rem;
+  max-width: 31rem;
+}
+
+.first-zone {
+  grid-area: zone;
+}
+
+.first-modes {
+  grid-area: modes;
+  margin-top: 0.75rem;
+}
+
+@media (min-width: 45rem) {
+  .first-screen {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto auto 1fr;
+    grid-template-areas: ". zone" "head zone" "lead zone" "modes zone" ". zone";
+    column-gap: 2.5rem;
+    padding-top: 1.5rem;
+  }
+
+  .first-lead {
+    margin-top: 1.375rem;
+    margin-bottom: 0;
+  }
+
+  .first-modes {
+    margin-top: 1.625rem;
+  }
+}
+
+/*
+ * The drop zone. On the empty screen it is the largest object there: its own
+ * opaque surface and a dashed 2px line in the product colour that says "this is
+ * where things go". Under the pointer, or with a file over it, the line takes
+ * the full colour and the ground a tint of it - colour only, the box stays put.
+ * Once the buffer holds a document the same zone is a strip above the list.
+ */
+.drop-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem 1rem;
+  border: 2px dashed color-mix(in srgb, var(--primary) 62%, transparent);
+  border-radius: var(--radius-tile);
+  background-color: var(--popover);
+  text-align: center;
+  transition:
+    background-color var(--motion) var(--ease-out),
+    border-color var(--motion) var(--ease-out);
+}
+
+.drop-zone:hover,
+.drop-zone[data-drag-active="true"] {
+  border-color: var(--primary);
+  background-image: linear-gradient(
+    color-mix(in srgb, var(--primary) 8%, transparent),
+    color-mix(in srgb, var(--primary) 8%, transparent)
+  );
+}
+
+.drop-zone-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.625rem;
+  width: 100%;
+}
+
+.drop-zone[data-compact] {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 0.875rem;
+  padding: 0.75rem;
+  border-radius: 1.75rem;
+  text-align: left;
+}
+
+.drop-zone[data-compact] .drop-zone-actions {
+  flex-direction: row;
+}
+
+.drop-zone[data-compact] .drop-zone-actions > button {
+  flex: 1;
+}
+
+@media (min-width: 45rem) {
+  .drop-zone {
+    padding: 2.75rem 2rem 2.25rem;
+  }
+
+  .drop-zone-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+  }
+
+  .drop-zone[data-compact] {
+    flex-wrap: nowrap;
+    padding: 0.75rem 0.75rem 0.75rem 1.375rem;
+  }
+
+  .drop-zone[data-compact] .drop-zone-actions {
+    flex-wrap: nowrap;
+    margin-left: auto;
+  }
+
+  .drop-zone[data-compact] .drop-zone-actions > button {
+    flex: none;
+  }
+}
+
+/*
+ * A file over the window: the zone stretched over the whole page. The line
+ * becomes solid, 3px and the full product colour, and the ground a tint of the
+ * product colour over the blurred page. Nothing inside it takes the pointer, so the
+ * drop always lands on the layer itself.
+ */
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: color-mix(in srgb, var(--background) 72%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+}
+
+.drop-overlay * {
+  pointer-events: none;
+}
+
+.drop-overlay-frame {
+  position: absolute;
+  inset: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  border: 3px solid var(--primary);
+  border-radius: var(--radius-tile);
+  background: color-mix(in srgb, var(--primary-soft) 85%, transparent);
+  text-align: center;
 }
 /* A dialogue opens as one movement. The two surfaces keep their different jobs -
    the ground only darkens, the panel rises and settles onto it - but they take

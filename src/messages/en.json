@@ -42,8 +42,9 @@
     "more": "More languages are on the way. Switching changes the whole interface and keeps you on this page."
   },
   "workspace": {
-    "title": "Check your manuscript before you submit",
-    "lead": "Drop a PDF, .docx, .tex or .md. {brandName} reads the text, checks every reference against live scholarly databases and shows you what a reviewer will notice first. Your bibliography, your glossary file and the venue's requirements go on the document's own card.",
+    "title": "Check your manuscript <em>before</em> you submit",
+    "eyebrow": "Manuscript & reference checker",
+    "lead": "Write with any AI. {brandName} checks every reference against the real registries.",
     "storage": {
       "absentTitle": "This browser is not storing anything",
       "absentBody": "Your documents live in this tab only, so a reload loses them. A private window, or a browser with storage turned off, does this. Finish the check without reloading and download the result.",
@@ -76,14 +77,23 @@
     "backToBuffer": "Back to the buffer",
     "backToResults": "Back to the results",
     "dropzone": {
-      "title": "Drop your documents here",
-      "titleMore": "Drop more documents here",
+      "title": "Drop your documents <em>here</em>",
+      "titleMore": "Drop more <em>files</em>",
       "choose": "Choose files",
       "reading": "Reading…",
+      "pasteFirst": "No file? Paste your text",
       "paste": "Paste text",
+      "noSignUp": "No sign-up needed",
+      "sample": "Try with a sample",
+      "sampleLoading": "Loading the sample…",
+      "sampleFailed": "The sample could not be loaded. Check the connection and try again.",
+      "promiseLive": "Every reference is looked up in live scholarly databases.",
+      "promiseStored": "Your text is not stored after the check.",
+      "overlayTitle": "Drop to <em>add</em>",
       "orPaste": "or press",
       "pasteShortcut": "Ctrl+V",
-      "formats": "PDF · DOCX · TEX · BIB · GLS · MD · TXT",
+      "pasteShortcutApple": "⌘V",
+      "formats": "PDF · DOCX · TEX · BIB · GLS · MD · TXT · ZIP",
       "limits": "up to <v>{maxSizeMb} MB</v> each, <v>{maxDocuments}</v> texts in all, counting the ones your checks read"
     },
     "about": {

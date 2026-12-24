@@ -1,4 +1,4 @@
-import { type Transition } from "motion/react";
+import { cubicBezier, type Transition } from "motion/react";
 
 /**
  * JavaScript mirrors of the CSS motion tokens in `tokens.css`. Motion expects
@@ -20,7 +20,16 @@ export const motionTransition = {
 } satisfies Readonly<Record<string, Transition>>;
 
 export const motionMs = {
+  slow: 200,
   morph: 260,
+} as const;
+
+/**
+ * The same curves as functions of progress, for a movement that has to be
+ * computed frame by frame because one of its ends is itself moving.
+ */
+export const motionEase = {
+  out: cubicBezier(...easeOut),
 } as const;
 
 export const motionEasing = {

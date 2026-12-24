@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
 import { ColumnsIcon, SearchIcon } from "lucide-react";
 import {
@@ -14,11 +15,13 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Collapse } from "@/components/motion/collapse";
+import { FIRST_SCREEN_SLOTS } from "@/components/shell/first-screen";
 import { MotionProvider } from "@/components/motion/motion-provider";
 import { ZoneBoundary } from "@/components/shell/zone-boundary";
 import {
   cancelJob,
   getEntitlements,
+  getSampleFile,
   isTerminal,
   retryModule,
   startApiSource,
@@ -55,6 +58,7 @@ import {
 import { BufferList } from "./buffer-list";
 import { OtherTabCurtain } from "./other-tab";
 import { StorageNotice } from "./storage-notice";
+import { ZoneDock } from "./zone-dock";
 
 /*
  * The two modes of the working screen, fetched when one is entered. Neither is
@@ -125,6 +129,24 @@ export default function Workspace() {
   );
 }
 
+/**
+ * The two cells of the first screen that the page left for this screen to fill,
+ * found once the screen is in the page. A page without them - none today - gets
+ * the zone in the flow of the screen instead, and no mode buttons.
+ */
+function useFirstScreenSlots(): {
+  readonly zone: HTMLElement | null;
+  readonly modes: HTMLElement | null;
+} {
+  // This screen is drawn in the browser only, after the page around it is in
+  // place, so the cells are there to be found on the first render.
+  const [slots] = React.useState(() => ({
+    zone: document.getElementById(FIRST_SCREEN_SLOTS.zone),
+    modes: document.getElementById(FIRST_SCREEN_SLOTS.modes),
+  }));
+  return slots;
+}
+
 function WorkspaceBody() {
   const t = useTranslations("workspace");
   const offline = useTranslations("workspace.offline");
@@ -158,6 +180,10 @@ function WorkspaceBody() {
   const setPasteText = useIntakeDraftStore((state) => state.setText);
   const queries = useQueryClient();
   const setEntitlements = useEntitlementsStore((state) => state.set);
+  const slots = useFirstScreenSlots();
+  // What the zone is drawn into, moved whole between its two places.
+  const [zoneHost] = React.useState(() => document.createElement("div"));
+  const screen = React.useRef<HTMLDivElement | null>(null);
 
   /*
    * Who is signed in, asked before anything else happens on this screen. The
@@ -214,7 +240,9 @@ function WorkspaceBody() {
    * What is under way is the latest job alone. Checks added from the results
    * run beside findings that are already final, so the progress, the cancel
    * and a failure of the whole run all belong to that job, and the findings of
-   * the jobs before it stay on screen through all three.
+   * the jobs before it stay on screen through all three. A finished check that
+   * is being run again over what it left open is not a run in this sense: its
+   * card says so itself, and the results stay the screen.
    */
   const running = latest !== null && !isTerminal(latest.state);
   const starting = handle !== null && latest === null && !gone;
@@ -286,6 +314,69 @@ function WorkspaceBody() {
     closeOverlay();
   };
 
+  const empty = documents.length === 0;
+
+  /*
+   * The first document has arrived and the zone has come to rest above it, so
+   * the focus goes to that document: the control that brought it in has either
+   * left with the first screen or moved, and the next thing to do is about the
+   * document. A dialogue that is still open keeps the focus it holds.
+   */
+  const focusFirstDocument = () => {
+    if (document.querySelector('[role="dialog"], [role="alertdialog"]') !== null) return;
+    screen.current
+      ?.querySelector<HTMLElement>('[data-testid="document-card"] button')
+      ?.focus({ preventScroll: true });
+  };
+
+  const intakeZone = (
+    <ZoneBoundary zone="intake">
+      <DropZone
+        onFiles={(files) => void intake.addFiles(files)}
+        onPaste={() => setPasting(true)}
+        onSample={async () => {
+          await intake.addFiles([await getSampleFile(locale)]);
+        }}
+        refusals={intake.refusals}
+        busy={intake.busy}
+        compact={!empty}
+      />
+    </ZoneBoundary>
+  );
+
+  /*
+   * The two modes stand under the lead while the buffer is empty, and they
+   * leave with the rest of the first screen: once a manuscript is here, a
+   * control that replaces the working area reads as a threat to it. Bringing a
+   * text in stays inside the zone, where all three ways of doing it live. Kept
+   * in the page while the first screen folds away, and out of reach the whole
+   * time, so the fold is one movement and nobody tabs into it.
+   */
+  const modeEntries = (
+    <div id="mode-entries" className="flex flex-wrap gap-2.5" inert={!empty}>
+      <Button
+        type="button"
+        variant="tonal"
+        className="h-13 flex-1 gap-2.5 pr-[1.375rem] pl-[1.125rem] text-base [--control-h:3.25rem] nav:flex-none [&_svg]:size-5"
+        data-testid="enter-scout"
+        onClick={() => setMode("scout")}
+      >
+        <SearchIcon aria-hidden="true" />
+        {t("modes.scout")}
+      </Button>
+      <Button
+        type="button"
+        variant="tonal"
+        className="h-13 flex-1 gap-2.5 pr-[1.375rem] pl-[1.125rem] text-base [--control-h:3.25rem] nav:flex-none [&_svg]:size-5"
+        data-testid="enter-diff"
+        onClick={() => setMode("diff")}
+      >
+        <ColumnsIcon aria-hidden="true" />
+        {t("modes.diff")}
+      </Button>
+    </div>
+  );
+
   if (!restored) return null;
 
   // The tab that does not hold the right to write shows the curtain in place of
@@ -296,6 +387,7 @@ function WorkspaceBody() {
   return (
     <IntakeProvider value={intake}>
       <div
+        ref={screen}
         data-workspace-screen
         data-workspace-state={
           mode !== "buffer"
@@ -323,50 +415,18 @@ function WorkspaceBody() {
 
         {mode === "buffer" && handle === null ? (
           <>
-            <ZoneBoundary zone="intake">
-              <div className="mt-6">
-                {/* The two modes stand above the zone while the buffer is
-                    empty, and they leave with the same movement the zone
-                    shrinks by: once a manuscript is here, a control that
-                    replaces the working area reads as a threat to it. Bringing
-                    a text in stays inside the zone, where all three ways of
-                    doing it live. */}
-                <Collapse open={documents.length === 0} id="mode-entries">
-                  <div className="mb-2.5 flex gap-2.5 nav:justify-end">
-                    <Button
-                      type="button"
-                      variant="outlined"
-                      size="sm"
-                      className="flex-1 nav:flex-none"
-                      data-testid="enter-scout"
-                      onClick={() => setMode("scout")}
-                    >
-                      <SearchIcon aria-hidden="true" />
-                      {t("modes.scout")}
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="outlined"
-                      size="sm"
-                      className="flex-1 nav:flex-none"
-                      data-testid="enter-diff"
-                      onClick={() => setMode("diff")}
-                    >
-                      <ColumnsIcon aria-hidden="true" />
-                      {t("modes.diff")}
-                    </Button>
-                  </div>
-                </Collapse>
-
-                <DropZone
-                  onFiles={(files) => void intake.addFiles(files)}
-                  onPaste={() => setPasting(true)}
-                  refusals={intake.refusals}
-                  busy={intake.busy}
-                  compact={documents.length > 0}
-                />
-              </div>
-            </ZoneBoundary>
+            {/* On the empty first screen the zone stands in the right-hand
+                column and the mode buttons under the lead; once a document is
+                here the zone travels to the strip above the list, and the
+                buttons leave with the rest of the first screen. */}
+            {createPortal(intakeZone, zoneHost)}
+            <ZoneDock
+              host={zoneHost}
+              column={slots.zone}
+              place={empty && slots.zone !== null ? "column" : "strip"}
+              onArrived={focusFirstDocument}
+            />
+            {slots.modes === null ? null : createPortal(modeEntries, slots.modes)}
 
             <Collapse open={documents.length > 0}>
               {/* The list of documents and the button that sends them fail

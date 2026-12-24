@@ -34,4 +34,5 @@ export {
   type ErrorCode,
 } from "./errors";
 export { isTerminal, nextPollDelayMs, terminalStates } from "./poll";
+export { getSampleFile, SAMPLE_NAME } from "./sample";
 export { apiSource, startApiSource } from "./source";

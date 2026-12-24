@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { PASTE_BUTTON } from "../support/intake";
+
 /**
  * The account page in a real browser.
  *
@@ -17,7 +19,7 @@ Dense retrieval is usually left to a frozen encoder.
 `;
 
 async function bringDocument(page: Page) {
-  await page.getByRole("button", { name: "Paste text" }).click();
+  await page.getByRole("button", { name: PASTE_BUTTON }).click();
   const overlay = page.getByRole("dialog");
   await overlay.getByRole("textbox").click();
   await page.keyboard.type(MANUSCRIPT);

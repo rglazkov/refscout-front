@@ -1,15 +1,17 @@
 import { getTranslations } from "next-intl/server";
 
 import { AboutChecks } from "@/components/marketing/about-checks";
+import { FIRST_SCREEN_SLOTS } from "@/components/shell/first-screen";
+import { preloadFont } from "@/components/shell/preload-font";
 import { WorkspaceMount } from "@/components/shell/workspace-mount";
 import { ZoneBoundary } from "@/components/shell/zone-boundary";
 import { site } from "@/lib/brand";
-import { type Locale } from "@/lib/i18n";
+import { richTags, type Locale } from "@/lib/i18n";
 import { JsonLd, softwareApplicationJsonLd } from "@/lib/seo/json-ld";
 
 /**
- * The workspace screen, and the landing page with it: the buffer on top and a
- * short text about the product below.
+ * The workspace screen, and the landing page with it: the first screen with the
+ * drop zone, the working screen under it, and what the product does below.
  *
  * The body of every page lives here rather than in `app/`, because each page
  * exists at two addresses - `/` for the default language and `/{locale}/` for
@@ -18,25 +20,45 @@ import { JsonLd, softwareApplicationJsonLd } from "@/lib/seo/json-ld";
  */
 export async function HomePage({ locale }: { readonly locale: Locale }) {
   const t = await getTranslations("workspace");
+  // The first heading carries its accent in italic, and it is the first thing
+  // on the screen: fetched only when the stylesheet is read, the italic would
+  // arrive a beat after the upright words around it.
+  preloadFont("literata-latin-opsz-italic");
 
   return (
-    <div className="home-workspace mx-auto max-w-6xl px-4 py-12">
+    <div className="home-workspace mx-auto max-w-6xl px-4 pt-4 pb-12 nav:pt-8">
       {/* What the address is, told to a crawler in its own vocabulary: the
           start page is the product, and the metadata beside it says only what
           the page is called. */}
       <JsonLd data={await softwareApplicationJsonLd(locale)} />
       <div className="workspace-empty-only">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-balance">
-            {t("title")}
-          </h1>
-          {/* The lead is the one paragraph that has to be read, so it keeps a
-              measure of its own rather than running the width of the workspace
-              column: past roughly sixty characters the eye loses the line it
-              came from on the way back. */}
-          <p className="mt-3 max-w-[58ch] text-pretty text-muted-foreground">
-            {t("lead", { brandName: site.name })}
-          </p>
+          {/* Two columns on a wide screen: the words on the left, the drop
+              zone on the right. The zone and the mode buttons are the working
+              screen's, which draws them into the two empty cells here. */}
+          <div className="first-screen">
+            {/* The heading and the lead are read rather than operated, so the
+                pair is set in the serif as one region. */}
+            <div className="first-head" data-region="reading">
+              <p className="mb-[1.125rem] font-mono text-2xs tracking-[0.08em] text-primary uppercase">
+                {t("eyebrow")}
+              </p>
+              <h1 className="text-3xl leading-[1.02] font-semibold tracking-display text-balance nav:text-4xl [&_em]:text-primary">
+                {t.rich("title", richTags)}
+              </h1>
+            </div>
+            {/* The lead keeps a measure of its own: past roughly sixty
+                characters the eye loses the line it came from on the way
+                back. */}
+            <p
+              className="first-lead text-lg leading-[1.55] text-pretty"
+              data-region="reading"
+            >
+              {t("lead", { brandName: site.name })}
+            </p>
+            <div className="first-zone" id={FIRST_SCREEN_SLOTS.zone} />
+            <div className="first-modes" id={FIRST_SCREEN_SLOTS.modes} />
+          </div>
         </div>
       </div>
 

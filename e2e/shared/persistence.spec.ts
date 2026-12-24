@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { PASTE_BUTTON } from "../support/intake";
 import { READING_MS } from "../support/reading";
 
 /**
@@ -45,7 +46,7 @@ async function correct(page: Page, name: string, text: string): Promise<void> {
 
 /** Types into the paste overlay and closes it without adding anything. */
 async function typeDraft(page: Page, text: string): Promise<void> {
-  await page.getByRole("button", { name: "Paste text" }).click();
+  await page.getByRole("button", { name: PASTE_BUTTON }).click();
   const overlay = page.getByRole("dialog");
   await overlay.getByRole("textbox").click();
   await page.keyboard.type(text);
@@ -76,7 +77,7 @@ test.describe("working with the buffer", () => {
     await drop(page, "paper.tex");
 
     await expect(page.getByTestId("document-card")).toHaveCount(1);
-    await page.getByRole("button", { name: "Paste text" }).click();
+    await page.getByRole("button", { name: PASTE_BUTTON }).click();
     await expect(page.getByRole("dialog")).toContainText("half a paragraph");
   });
 });
@@ -86,7 +87,7 @@ test.describe("overlays", () => {
     await page.goto("/");
     await typeDraft(page, "typed and not yet added");
 
-    await page.getByRole("button", { name: "Paste text" }).click();
+    await page.getByRole("button", { name: PASTE_BUTTON }).click();
     // "Done" closes the overlay; it does not confirm anything, and a draft that
     // vanished on closing would be text nobody can get back.
     await expect(page.getByRole("dialog")).toContainText("typed and not yet added");
@@ -146,7 +147,7 @@ test.describe("leaving the page and coming back", () => {
     );
     await page.getByRole("dialog").getByRole("button", { name: "Done" }).click();
 
-    await page.getByRole("button", { name: "Paste text" }).click();
+    await page.getByRole("button", { name: PASTE_BUTTON }).click();
     await expect(page.getByRole("dialog")).toContainText("a draft that must survive");
   });
 

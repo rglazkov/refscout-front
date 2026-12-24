@@ -31,6 +31,12 @@ const PRECACHE = [
   "**/*.html",
   "_next/static/**/*.{js,css}",
   "fonts/**/*.woff2",
+  // The sample manuscript of each language: a couple of kilobytes, and the
+  // button that loads it stands on the first screen, offline as well.
+  "samples/**/*.tex",
+  // The two registry logos in the home page's row of sources: a few kilobytes,
+  // and a home page opened offline would otherwise show two broken images.
+  "sources/**/*.svg",
   "icon.png",
   "apple-icon.png",
 ];

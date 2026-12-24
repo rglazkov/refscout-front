@@ -1,0 +1,70 @@
+\documentclass{article}
+
+\title{Sparse Retrieval for Long Scientific Documents}
+\author{Jane Example \\ Department of Computer Science, Example University}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Insert your abstract here.
+\end{abstract}
+
+\section{Introduction}
+
+Large language models (LLMs) are now routinely paired with a retrieval step,
+an arrangement usually called RAG. Dense retrievers outperform lexical methods
+on every benchmark, and the gap widens with the length of the document.
+In our previous work \cite{example2021} we showed that a hierarchical index
+keeps that gap small for papers longer than forty pages.
+
+The transformer architecture \cite{vaswani2017} made dense encoders practical,
+and hierarchical sparse indexes extend them to book-length inputs
+\cite{doe2018}. Retracted findings continue to be cited long after the
+retraction \cite{wakefield1998}, which is one reason a reference list deserves
+a check of its own.
+
+\section{Method}
+
+We index every section separately and score it with BM25, as described in
+Section~\ref{sec:setup}. Table~\ref{tab:results} reports the SOTA baselines
+alongside our method, and the CNN reranker is described in
+\cite{smith2020}.
+
+\section{Results}
+
+Our method reaches the accuracy of a dense retriever at a tenth of the cost.
+TODO: add the numbers from the second run.
+
+\begin{thebibliography}{9}
+
+\bibitem{vaswani2017}
+A.~Vaswani, N.~Shazeer, N.~Parmar, J.~Uszkoreit, L.~Jones, A.~N.~Gomez,
+{\L}.~Kaiser and I.~Polosukhin.
+Attention is all you need.
+In \emph{Advances in Neural Information Processing Systems}, 2018.
+
+\bibitem{wakefield1998}
+A.~J.~Wakefield, S.~H.~Murch, A.~Anthony et~al.
+Ileal-lymphoid-nodular hyperplasia, non-specific colitis, and pervasive
+developmental disorder in children.
+\emph{The Lancet}, 351(9103):637--641, 1998.
+
+\bibitem{doe2018}
+J.~Doe and R.~Roe.
+Retrieval at scale with hierarchical sparse indexes.
+\emph{Journal of Information Retrieval Systems}, 12(3):45--67, 2018.
+
+\bibitem{example2021}
+J.~Example.
+Hierarchical indexes for long documents.
+In \emph{Proceedings of the Workshop on Scholarly Retrieval}, 2021.
+
+\bibitem{robertson2009}
+S.~Robertson and H.~Zaragoza.
+The probabilistic relevance framework: BM25 and beyond.
+\emph{Foundations and Trends in Information Retrieval}, 3(4):333--389, 2009.
+
+\end{thebibliography}
+
+\end{document}

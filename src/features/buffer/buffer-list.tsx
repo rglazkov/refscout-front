@@ -5,7 +5,7 @@ import { ChevronDownIcon, ChevronRightIcon } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { m } from "motion/react";
 
-import { motionTransition } from "@/components/motion/transitions";
+import { motionMs, motionTransition } from "@/components/motion/transitions";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { cn } from "@/lib/cn";
@@ -36,7 +36,29 @@ export function BufferList() {
   // The list is a list of documents. What hangs off one - the bibliography, the
   // glossary file, the venue's requirements - is shown and removed on that
   // document's own card, and is not a row here.
-  const items = mainItems(all);
+  const present = mainItems(all);
+  /*
+   * The last document leaving folds the list away rather than taking it off the
+   * screen at once: the list closes on the same movement that brings the first
+   * screen back, so it keeps showing what it held until it is closed. What it
+   * holds by then is out of reach - the fold around it is inert - and it is
+   * let go as soon as the fold is over.
+   */
+  const [held, setHeld] = React.useState(all);
+  const [folding, setFolding] = React.useState(false);
+  const holding = mainItems(held).length > 0;
+  if (present.length > 0 && held !== all) setHeld(all);
+  if (present.length > 0 && folding) setFolding(false);
+  if (present.length === 0 && holding && !folding) setFolding(true);
+  React.useEffect(() => {
+    if (!folding) return;
+    const timer = window.setTimeout(() => {
+      setHeld([]);
+      setFolding(false);
+    }, motionMs.slow);
+    return () => window.clearTimeout(timer);
+  }, [folding]);
+  const items = present.length > 0 ? present : mainItems(held);
   const entitlements = useEntitlementsStore((state) => state.entitlements);
   const collapsed = useUiStore((state) => state.docListCollapsed);
   const setCollapsed = useUiStore((state) => state.setDocListCollapsed);

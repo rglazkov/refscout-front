@@ -2,13 +2,17 @@
 
 import * as React from "react";
 import { useDropzone } from "react-dropzone";
-import { TypeIcon, UploadIcon } from "lucide-react";
+import { CheckIcon, TypeIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { limits } from "@/lib/docs";
+import { richTags } from "@/lib/i18n";
+import { isApplePlatform } from "@/lib/keyboard";
 
+import { DropOverlay } from "./drop-overlay";
+import { ManuscriptIcon } from "./manuscript-icon";
 import { RefusalLine } from "./refusal-line";
 import { type RefusalNotice } from "./use-intake";
 
@@ -25,30 +29,41 @@ import { type RefusalNotice } from "./use-intake";
  * the label its library gives it, which is an English string in a product whose
  * every other word comes from the dictionary.
  *
- * On a narrow screen the zone becomes two large buttons, because drag and drop
- * does not exist on a phone.
+ * It has two shapes. On the empty first screen it is the largest object there:
+ * a column with the picture of a manuscript, every way of bringing a text in,
+ * the sample, and what the product promises about the text. Once a document is
+ * in the buffer it is a strip above the list, holding only the ways in, because
+ * the person has already found out what the rest says.
+ *
+ * While the zone is on screen the whole window takes a file as well: the layer
+ * that stretches over the page when a file is dragged in is the zone's own.
  */
 /** Every format the product reads. */
-const ACCEPTED = ".pdf,.docx,.txt,.md,.tex,.bib,.gls";
+const ACCEPTED = ".pdf,.docx,.txt,.md,.tex,.bib,.gls,.zip";
 
 export function DropZone({
   onFiles,
   onPaste,
+  onSample,
   refusals,
   busy,
   compact,
 }: {
   readonly onFiles: (files: readonly File[]) => void;
   readonly onPaste: () => void;
+  /** Puts the sample manuscript into the buffer; rejects when it cannot be fetched. */
+  readonly onSample: () => Promise<void>;
   readonly refusals: readonly RefusalNotice[];
   readonly busy: boolean;
   /**
-   * Once the buffer has a document the zone shrinks in place; it never
-   * leaves.
+   * Once the buffer has a document the zone becomes a strip above the list; it
+   * never leaves.
    */
   readonly compact: boolean;
 }) {
   const t = useTranslations("workspace.dropzone");
+  const zone = React.useRef<HTMLDivElement | null>(null);
+  const [sample, setSample] = React.useState<"idle" | "loading" | "failed">("idle");
 
   const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
     onDrop: (accepted: File[]) => onFiles(accepted),
@@ -56,19 +71,22 @@ export function DropZone({
     noKeyboard: true,
   });
 
+  const loadSample = () => {
+    setSample("loading");
+    onSample().then(
+      () => setSample("idle"),
+      () => setSample("failed"),
+    );
+  };
+
   return (
-    <div>
+    <div ref={zone}>
       <div
         {...getRootProps()}
         data-testid="drop-zone"
         data-drag-active={isDragActive}
-        className={cn(
-          "relative isolate flex flex-col items-center gap-3 overflow-hidden rounded-xl border-[1.5px] border-dashed border-input bg-[image:var(--surface-dropzone)] text-center transition-[padding,border-color,box-shadow] duration-[var(--motion-slow)] ease-[var(--ease-out)] before:absolute before:inset-0 before:-z-10 before:bg-primary-soft before:opacity-0 before:transition-opacity before:duration-[var(--motion-slow)] before:ease-[var(--ease-out)]",
-          compact ? "px-5 py-6" : "px-6 py-10",
-          // Fade a separate fill over the gradient. Swapping the background
-          // image itself is discrete and makes the drag feedback jump.
-          isDragActive && "border-primary before:opacity-100",
-        )}
+        data-compact={compact ? "" : undefined}
+        className="drop-zone"
       >
         <input
           {...getInputProps()}
@@ -78,60 +96,119 @@ export function DropZone({
           data-testid="file-input"
         />
 
-        <span
+        {/* The picture shrinks as the zone travels to the strip, on the clock
+            of the journey, so the zone arrives as one object rather than
+            swapping its picture on landing. */}
+        <ManuscriptIcon
           className={cn(
-            "grid place-items-center rounded-full bg-primary-soft text-primary transition-[width,height] duration-[var(--motion-slow)] ease-[var(--ease-out)]",
-            compact ? "size-9" : "size-11",
+            "transition-[width,height] duration-[var(--motion-slow)] ease-[var(--ease-out)]",
+            compact ? "size-9" : "size-[4.5rem] nav:size-[6.5rem]",
+          )}
+        />
+
+        <h2
+          className={cn(
+            "font-serif leading-[1.1] font-semibold tracking-display",
+            compact ? "text-xl" : "text-2xl",
           )}
         >
-          <UploadIcon className="size-5" aria-hidden="true" />
-        </span>
+          {compact ? t.rich("titleMore", richTags) : t.rich("title", richTags)}
+        </h2>
 
-        <h2 className="text-lg font-semibold">{compact ? t("titleMore") : t("title")}</h2>
+        {compact ? (
+          <p className="hidden font-mono text-2xs text-muted-foreground nav:block">
+            {t("formats")}
+          </p>
+        ) : null}
 
-        <div className="flex w-full flex-col items-center gap-2.5 nav:w-auto nav:flex-row nav:justify-center">
-          <Button type="button" className="w-full nav:w-auto" onClick={open}>
+        <div className="drop-zone-actions">
+          <Button type="button" size={compact ? "lg" : "xl"} onClick={open}>
             {busy ? t("reading") : t("choose")}
           </Button>
           {/* Inside the zone, beside "choose files": bringing a file, dropping
               one and typing the text in are three ways of doing the same thing,
-              and the zone is where the screen says so. */}
+              and the zone is where the screen says so. On the empty screen the
+              button speaks to somebody who came without a file; over a buffer
+              that already holds one, it is simply what it does. */}
           <Button
             type="button"
-            variant="outlinedOnCard"
-            className="w-full nav:w-auto"
+            variant="outlinedOnPopover"
+            size={compact ? "lg" : "xl"}
             onClick={onPaste}
           >
             <TypeIcon aria-hidden="true" />
-            {t("paste")}
+            {compact ? t("paste") : t("pasteFirst")}
           </Button>
-          <span className="hidden text-sm text-muted-foreground nav:inline">
-            {t("orPaste")}{" "}
-            <kbd className="rounded border bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">
-              {t("pasteShortcut")}
-            </kbd>
-          </span>
+          {compact ? (
+            <span className="hidden text-sm text-muted-foreground nav:inline">
+              {t("orPaste")} {/* The key the person's own keyboard pastes with. */}
+              <kbd className="rounded border bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">
+                {isApplePlatform() ? t("pasteShortcutApple") : t("pasteShortcut")}
+              </kbd>
+            </span>
+          ) : null}
         </div>
 
-        {/* Two lines and two roles, because the face follows the role of the
-            text. The formats are values - a closed list of tokens, scanned
-            rather than read - and they are monospaced. What follows is a
-            sentence addressed to a person, so it is set in the ordinary face,
-            and only the quantities inside it are monospaced: a whole sentence
-            in the monospaced face reads as the output of a program rather than
-            as something said to somebody. */}
-        <div className="flex flex-col items-center gap-1 text-xs text-muted-foreground">
-          {/* Balanced, because on a phone the row wraps and an unbalanced break
-              leaves the last format alone on a line of its own. */}
-          <p className="font-mono tracking-wide text-balance">{t("formats")}</p>
-          <p>
-            {t.rich("limits", {
-              maxSizeMb: Math.round(limits.maxFileBytes / (1024 * 1024)),
-              maxDocuments: limits.maxDocuments,
-              v: (chunks) => <span className="font-mono">{chunks}</span>,
-            })}
-          </p>
-        </div>
+        {compact ? null : (
+          <>
+            <p className="-mt-1.5 text-xs text-muted-foreground">{t("noSignUp")}</p>
+
+            {/* The sample goes into the buffer by the path a file takes, so
+                what the person sees next is the product as they will use it. */}
+            <Button
+              type="button"
+              variant="text"
+              className="text-primary"
+              disabled={sample === "loading"}
+              onClick={loadSample}
+              data-testid="try-sample"
+            >
+              {sample === "loading" ? t("sampleLoading") : t("sample")}
+            </Button>
+            {sample === "failed" ? (
+              <p role="alert" className="-mt-2 text-xs text-critical">
+                {t("sampleFailed")}
+              </p>
+            ) : null}
+
+            {/* Two lines and two roles, because the face follows the role of
+                the text. The formats are values - a closed list of tokens,
+                scanned rather than read - and they are monospaced. What follows
+                is a sentence addressed to a person, so it is set in the
+                ordinary face, and only the quantities inside it are monospaced:
+                a whole sentence in the monospaced face reads as the output of a
+                program rather than as something said to somebody. */}
+            <div className="flex flex-col items-center gap-1 text-xs text-muted-foreground">
+              {/* Balanced, because on a phone the row wraps and an unbalanced
+                  break leaves the last format alone on a line of its own. */}
+              <p className="font-mono tracking-wide text-balance">{t("formats")}</p>
+              <p>
+                {t.rich("limits", {
+                  maxSizeMb: Math.round(limits.maxFileBytes / (1024 * 1024)),
+                  maxDocuments: limits.maxDocuments,
+                  v: (chunks) => <span className="font-mono">{chunks}</span>,
+                })}
+              </p>
+            </div>
+
+            <ul className="flex flex-col items-center gap-1.5 text-xs text-muted-foreground">
+              <li className="flex items-start gap-2 text-left">
+                <CheckIcon
+                  aria-hidden="true"
+                  className="mt-px size-4 shrink-0 text-primary"
+                />
+                {t("promiseLive")}
+              </li>
+              <li className="flex items-start gap-2 text-left">
+                <CheckIcon
+                  aria-hidden="true"
+                  className="mt-px size-4 shrink-0 text-primary"
+                />
+                {t("promiseStored")}
+              </li>
+            </ul>
+          </>
+        )}
       </div>
 
       {refusals.length === 0 ? null : (
@@ -147,6 +224,8 @@ export function DropZone({
           ))}
         </ul>
       )}
+
+      <DropOverlay zone={zone} onFiles={onFiles} />
     </div>
   );
 }

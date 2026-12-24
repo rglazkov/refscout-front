@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { PASTE_BUTTON } from "../support/intake";
 import { READING_MS } from "../support/reading";
 
 /**
@@ -38,7 +39,7 @@ test.describe("bringing text in without a file", () => {
     page,
   }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "Paste text" }).click();
+    await page.getByRole("button", { name: PASTE_BUTTON }).click();
 
     const overlay = page.getByRole("dialog");
     await overlay.getByRole("textbox").click();
@@ -107,7 +108,7 @@ test.describe("the draft is not lost", () => {
     page,
   }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "Paste text" }).click();
+    await page.getByRole("button", { name: PASTE_BUTTON }).click();
     const overlay = page.getByRole("dialog");
     await overlay.getByRole("textbox").click();
     await page.keyboard.type("Half a paragraph, typed and not yet added.");
@@ -115,7 +116,7 @@ test.describe("the draft is not lost", () => {
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toHaveCount(0);
 
-    await page.getByRole("button", { name: "Paste text" }).click();
+    await page.getByRole("button", { name: PASTE_BUTTON }).click();
     const reopened = page.getByRole("dialog");
     await expect(reopened).toContainText("Half a paragraph");
     // And the syntax the person chose, which is part of what they typed. Read
@@ -130,7 +131,7 @@ test.describe("the draft is not lost", () => {
 
   test("dropping a file beside a draft leaves the draft alone", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "Paste text" }).click();
+    await page.getByRole("button", { name: PASTE_BUTTON }).click();
     await page.getByRole("dialog").getByRole("textbox").click();
     await page.keyboard.type("Typed, and not to be replaced by a file.");
     await page.keyboard.press("Escape");
@@ -146,7 +147,7 @@ test.describe("the draft is not lost", () => {
 
     // The two paths are independent: there is a document, and the draft is
     // still what it was.
-    await page.getByRole("button", { name: "Paste text" }).click();
+    await page.getByRole("button", { name: PASTE_BUTTON }).click();
     await expect(page.getByRole("dialog")).toContainText("not to be replaced by a file");
   });
 });
