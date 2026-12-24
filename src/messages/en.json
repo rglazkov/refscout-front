@@ -120,11 +120,6 @@
       "formats": "PDF · DOCX · TEX · BIB · GLS · MD · TXT · ZIP",
       "limits": "up to <v>{maxSizeMb} MB</v> each, <v>{maxDocuments}</v> texts in all, counting the ones your checks read"
     },
-    "about": {
-      "title": "What {brandName} checks",
-      "footnote": "Full Check runs every applicable check in one pass.",
-      "seeAll": "See all features"
-    },
     "modes": {
       "scout": "Scout",
       "diff": "DiffChecker"
@@ -133,6 +128,79 @@
       "label": "Previous check",
       "more": "+{count}",
       "open": "Open"
+    },
+    "example": {
+      "title": "What you get <em>back</em>",
+      "module": "BibCheck",
+      "counts": "{checked} references checked: {verified} verified, {retracted} retracted, {notFound} not found",
+      "retracted": "Retracted",
+      "retractedEntry": "Wakefield AJ et al. (1998). Ileal-lymphoid-nodular hyperplasia, non-specific colitis, and pervasive developmental disorder in children. <i>The Lancet</i> 351(9103), 637–641",
+      "retractedSource": "Checked in Crossref · retraction published {year}",
+      "retractedDoi": "10.1016/S0140-6736(97)11096-0",
+      "notFound": "Not found",
+      "notFoundEntries": "{count, plural, one {# entry is} other {# entries are}} in no registry",
+      "verified": "{count} entries verified"
+    },
+    "why": {
+      "title": "Why this <em>matters</em>",
+      "chatbotFigure": "1 in 5",
+      "chatbotBody": "references an AI chatbot wrote for simulated literature reviews pointed to papers that do not exist.",
+      "chatbotSource": "JMIR Mental Health, 2025",
+      "papersFigure": "1 in 277",
+      "papersBody": "papers indexed in PubMed in the first weeks of 2026 cited a paper that does not exist.",
+      "papersSource": "Retraction Watch, May 2026",
+      "liveTitle": "Verified against live databases, not AI memory",
+      "liveBody": "Scout searches scholarly indexes in real time, and only records found in those indexes appear in your results.",
+      "errorsTitle": "Bibliography errors stall peer review",
+      "errorsBody": "Duplicate entries, <mono>\\cite</mono> keys with no matching <mono>.bib</mono> entry and references nobody cites hold up a submission. BibCheck finds them before your reviewers do."
+    },
+    "tiles": {
+      "title": "One pass, <em>everything</em> a reviewer would catch",
+      "referenceTitle": "Reference <em>check</em>",
+      "referenceBody": "Every entry checked against live registries: real, wrong year, pages or authors, retracted, or not found.",
+      "referenceDemo": "…as shown in earlier work <hit>(Doe, 2018)</hit>, the effect holds across…",
+      "referenceFinding": "A retracted article is cited",
+      "referencePage": "p. 14",
+      "sourcesTitle": "Find <em>sources</em>",
+      "sourcesBody": "Search live scholarly databases by topic, with filters.",
+      "bibFigure": ".bib",
+      "bibTitle": "BibTeX <em>clean-up</em>",
+      "bibBody": "Duplicates, broken <mono>\\cite</mono> keys, unused entries, and a corrected .bib to download.",
+      "submitTitle": "Before you <em>submit</em>",
+      "submitBody": "Venue rules, anonymity for double-blind review, leftover template text, numbering.",
+      "glossaryTitle": "<em>Abbreviations</em>",
+      "glossaryBody": "Undefined acronyms found, and glossary entries written for you.",
+      "glossaryFigure": "CNN · RLHF<br></br>SOTA · BERT",
+      "diffTitle": "Compare <em>drafts</em>",
+      "diffBody": "See what changed between two versions of your text.",
+      "citeTitle": "<em>Cite</em>",
+      "citeBody": "Finds candidate sources for the claims in your text. Text written by the model is labelled “AI-written”.",
+      "citeBadge": "AI-assisted"
+    },
+    "checkedAgainst": {
+      "title": "Checked against",
+      "crossref": "Metadata from Crossref",
+      "arxiv": "arXiv",
+      "names": "OpenAlex · Semantic Scholar · Europe PMC · DOAJ · HAL · IETF",
+      "note": "Sources do not endorse {brandName}."
+    },
+    "assistant": {
+      "title": "Works in your <em>AI assistant</em>",
+      "body": "Use {brandName} inside Claude, ChatGPT, Cursor or VS Code: free, no account, no key.",
+      "link": "Set up MCP"
+    },
+    "differences": {
+      "title": "How {brandName} is <em>different</em>",
+      "noModelTitle": "No AI model in the reference check",
+      "noModelBody": "Every verdict links to the registry record, so you can show it to a supervisor or an editor.",
+      "latexTitle": "Made for LaTeX",
+      "latexBody": "<mono>.bib</mono> files, <mono>\\cite</mono> keys, acronyms and venue rules.",
+      "storageTitle": "No manuscript text stored",
+      "storageBody": "An EU company, based in Finland."
+    },
+    "blog": {
+      "title": "From the <em>blog</em>",
+      "all": "All posts"
     },
     "publisherCheck": {
       "title": "Before the publisher’s <em>check</em>",

@@ -401,6 +401,119 @@ body:has(.home-workspace):not(
 }
 
 /*
+ * The tiles under the first screen: one task each, of different sizes and
+ * shapes, every one a way to the page of its check. Under the pointer a tile
+ * changes the colour of its surface and nothing else.
+ */
+.tiles {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.75rem;
+  border-radius: 2rem;
+  background-color: var(--card);
+  color: var(--foreground);
+  transition: background-color var(--motion) var(--ease-out);
+}
+
+.tile p {
+  color: var(--muted-foreground);
+}
+
+.tile-a {
+  gap: 1.125rem;
+  border-radius: var(--radius-tile) var(--radius-tile) var(--radius-tile) 0.75rem;
+}
+
+.tile-arch {
+  padding-top: 4.5rem;
+  border-radius: 999px 999px 2rem 2rem;
+  background-color: var(--primary-soft);
+  color: var(--primary-soft-foreground);
+  text-align: center;
+}
+
+.tile-primary {
+  border-radius: 2rem 2rem 2rem 0.75rem;
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.tile-arch p,
+.tile-primary p {
+  color: inherit;
+}
+
+.tile-c {
+  gap: 1rem;
+  border-radius: 0.75rem var(--radius-tile) var(--radius-tile) var(--radius-tile);
+}
+
+.tile-cite {
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+/* A press answers on every screen; hover only where a pointer can rest. */
+.tile:active {
+  background-color: color-mix(in srgb, var(--primary) 9%, var(--card));
+}
+
+.tile-arch:active {
+  background-color: color-mix(in srgb, var(--primary) 18%, var(--primary-soft));
+}
+
+.tile-primary:active {
+  background-color: color-mix(in srgb, var(--foreground) 14%, var(--primary));
+}
+
+@media (hover: hover) {
+  .tile:hover {
+    background-color: color-mix(in srgb, var(--primary) 9%, var(--card));
+  }
+
+  .tile-arch:hover {
+    background-color: color-mix(in srgb, var(--primary) 18%, var(--primary-soft));
+  }
+
+  .tile-primary:hover {
+    background-color: color-mix(in srgb, var(--foreground) 14%, var(--primary));
+  }
+}
+
+@media (min-width: 45rem) {
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tile-c,
+  .tile-cite {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .tile-cite {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 60rem) {
+  .tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .tile-wide {
+    grid-column: span 2;
+  }
+}
+
+/*
  * The blog, laid out as a magazine. Everything below is drawn from the files of
  * the posts, so no rule may count on how many posts there are, how long a title
  * runs or whether a post has a cover of its own.

@@ -1,6 +1,13 @@
 import { getTranslations } from "next-intl/server";
 
-import { AboutChecks } from "@/components/marketing/about-checks";
+import { AssistantBlock } from "@/components/marketing/assistant-block";
+import { BlogStrip } from "@/components/marketing/blog-strip";
+import { CheckedAgainst } from "@/components/marketing/checked-against";
+import { Differences } from "@/components/marketing/differences";
+import { ExampleResult } from "@/components/marketing/example-result";
+import { SubmissionAndPricing } from "@/components/marketing/submission-and-pricing";
+import { TaskTiles } from "@/components/marketing/task-tiles";
+import { WhyItMatters } from "@/components/marketing/why-it-matters";
 import { FIRST_SCREEN_SLOTS } from "@/components/shell/first-screen";
 import { preloadFont } from "@/components/shell/preload-font";
 import { WorkspaceMount } from "@/components/shell/workspace-mount";
@@ -69,9 +76,21 @@ export async function HomePage({ locale }: { readonly locale: Locale }) {
         <WorkspaceMount />
       </ZoneBoundary>
 
+      {/* What the product is, for whoever arrived without a manuscript in
+          hand: what comes back, why it matters, what a pass finds, where the references are
+          looked up, how to use it from an assistant, how it differs, the newest posts, and what a reference
+          check costs. All of it is built once and sent as HTML; none of it
+          adds a script to the page. */}
       <div className="workspace-empty-only">
         <div>
-          <AboutChecks locale={locale} />
+          <ExampleResult />
+          <WhyItMatters />
+          <TaskTiles locale={locale} />
+          <CheckedAgainst />
+          <AssistantBlock locale={locale} />
+          <Differences />
+          <BlogStrip locale={locale} />
+          <SubmissionAndPricing locale={locale} />
         </div>
       </div>
     </div>
