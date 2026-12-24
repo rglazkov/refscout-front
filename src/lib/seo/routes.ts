@@ -2,7 +2,7 @@
  * The list of routes is the source both for the sitemap and for the check that
  * every page has metadata. A new page that never made it here turns CI red.
  */
-export type RouteId = "home" | "features" | "pricing" | "account" | "privacy";
+export type RouteId = "home" | "features" | "pricing" | "account" | "privacy" | "receipt";
 
 export type RouteDefinition = {
   readonly id: RouteId;
@@ -18,4 +18,9 @@ export const routes: readonly RouteDefinition[] = [
   { id: "pricing", path: "/pricing/", indexable: true },
   { id: "account", path: "/account/", indexable: false },
   { id: "privacy", path: "/privacy/", indexable: true },
+  // The page the QR code on a verification receipt leads to, with the signed
+  // token in the fragment. Each address is somebody's check, so none of it is
+  // for a search engine. The build also writes it as /check-report.html, the
+  // address the server signs into every receipt.
+  { id: "receipt", path: "/check-report/", indexable: false },
 ];

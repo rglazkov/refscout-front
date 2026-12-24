@@ -20,6 +20,10 @@
     "privacy": {
       "title": "Privacy — {brandName}",
       "description": "What {brandName} receives, what stays in your browser and what is stored."
+    },
+    "receipt": {
+      "title": "Verification receipt — {brandName}",
+      "description": "Confirms a verification receipt for a checked bibliography: its code, date and counts."
     }
   },
   "nav": {
@@ -620,7 +624,19 @@
       "sourcesAsked": "Sources asked",
       "showInText": "Open the editor here",
       "noText": "This entry is not in the text as it stands",
+      "doi": "DOI",
       "show": "{count, plural, one {Show {count, number} reference} other {Show {count, number} references}}",
+      "counts": {
+        "checked": "{count, plural, one {{number} reference checked} other {{number} references checked}}",
+        "checkedOf": "{number} of {total} references checked",
+        "verified": "{count, number} verified",
+        "mismatch": "{count, number} with different details",
+        "partial": "{count, number} not fully confirmed",
+        "retracted": "{count, number} retracted",
+        "notFound": "{count, number} not found",
+        "unchecked": "{count, number} could not be checked",
+        "unverifiable": "{count, number} cannot be checked automatically"
+      },
       "group": {
         "verified": "{count, plural, one {<n>{count, number}</n> reference verified} other {<n>{count, number}</n> references verified}}",
         "mismatch": "{count, plural, one {<n>{count, number}</n> reference with different details} other {<n>{count, number}</n> references with different details}}",
@@ -680,6 +696,17 @@
       "yours": "Yours",
       "registry": "In the registry",
       "belongsTo": "Belongs to: {title}"
+    },
+    "receipt": {
+      "title": "Verification receipt",
+      "checkedAt": "Checked",
+      "code": "Check code",
+      "download": "Download verification receipt",
+      "copyDois": "{count, plural, one {Copy the DOI} other {Copy all {count, number} DOIs}}",
+      "copied": "Copied",
+      "fileName": "verification-receipt-{code}",
+      "runningHead": "Verification receipt · {code}",
+      "pageNumbers": "page {page} of {total}"
     }
   },
   "findingGroup": {
@@ -1188,5 +1215,19 @@
       "messagePlaceholder": "The article is not retracted: the notice is about a different paper."
     },
     "wrongResult": "This result is wrong"
+  },
+  "receipt": {
+    "title": "Verification receipt",
+    "loading": "Checking the receipt…",
+    "genuine": "{brandName} issued this receipt with the code, date and counts below.",
+    "changed": "This link was altered after it was issued. Its data cannot be trusted.",
+    "noSignature": "This is not a link from a {brandName} verification receipt.",
+    "otherKey": "This receipt could not be confirmed: it is signed with a different key.",
+    "unknown": "This receipt could not be confirmed.",
+    "checkedAt": "Checked",
+    "code": "Check code",
+    "notChecked": "{count, plural, one {<n>{count, number}</n> reference was not checked} other {<n>{count, number}</n> references were not checked}}",
+    "noToken": "Open a receipt from its QR code.",
+    "retry": "Try again"
   }
 }

@@ -1,5 +1,7 @@
-import { cpSync, existsSync, readFileSync } from "node:fs";
+import { cpSync, existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+
+import { readDefaultLocale } from "./default-locale.mjs";
 
 /**
  * Puts the default language at the root of `out/`.
@@ -22,22 +24,8 @@ import { join } from "node:path";
  * otherwise look like a working site right up until the root 404s.
  */
 const OUT = "out";
-const ROUTING = "src/lib/i18n/routing.ts";
 
-/**
- * Read out of the source rather than repeated here: two places naming the
- * default language is two places to change, and the one that gets forgotten is
- * this one.
- */
-const source = readFileSync(ROUTING, "utf8");
-const found = /export const defaultLocale: Locale = "([a-z-]+)";/.exec(source);
-if (found === null) {
-  console.error(`Cannot read defaultLocale from ${ROUTING}.`);
-  console.error("If its declaration moved, this step has to follow it.");
-  process.exit(1);
-}
-
-const [, defaultLocale] = found;
+const defaultLocale = readDefaultLocale();
 const from = join(OUT, defaultLocale);
 
 if (!existsSync(from)) {
@@ -47,3 +35,40 @@ if (!existsSync(from)) {
 
 cpSync(from, OUT, { recursive: true });
 console.log(`Root: ${defaultLocale} copied to the top of ${OUT}/`);
+
+/**
+ * The receipt confirmation page under the file name the server signs into the
+ * QR code of every verification receipt. A printed receipt cannot be changed,
+ * so this address has to keep answering for as long as the paper exists, and a
+ * static host serves it only as a file of that exact name.
+ */
+const CHECK_REPORT = join(OUT, "check-report", "index.html");
+if (!existsSync(CHECK_REPORT)) {
+  console.error(
+    `The build produced no ${CHECK_REPORT}: receipts' QR codes would lead nowhere.`,
+  );
+  process.exit(1);
+}
+cpSync(CHECK_REPORT, join(OUT, "check-report.html"));
+console.log(`Receipts: ${CHECK_REPORT} copied to ${OUT}/check-report.html`);
+
+/**
+ * Every blog post under the file name it was first published with,
+ * /guides/{post}.html. Search engines and other people's pages link to those
+ * addresses, and a static host answers them only with a file of that name. The
+ * canonical link inside names the page's own address, so the two are one page
+ * to a search engine.
+ */
+const GUIDES = join(OUT, "guides");
+const posts = existsSync(GUIDES)
+  ? readdirSync(GUIDES, { withFileTypes: true })
+      .filter(
+        (entry) =>
+          entry.isDirectory() && existsSync(join(GUIDES, entry.name, "index.html")),
+      )
+      .map((entry) => entry.name)
+  : [];
+for (const post of posts) {
+  cpSync(join(GUIDES, post, "index.html"), join(GUIDES, `${post}.html`));
+}
+console.log(`Blog: ${posts.length} posts also written as ${GUIDES}/{post}.html`);

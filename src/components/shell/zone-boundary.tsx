@@ -31,6 +31,7 @@ type ZoneBoundaryProps = {
     | "diff"
     | "shell"
     | "account"
+    | "receipt"
     | "workspace";
   readonly children: React.ReactNode;
 };

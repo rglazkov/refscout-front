@@ -4,6 +4,8 @@ import mono from "../../public/fonts/pdf/jetbrains-mono-400.ttf";
 import serif from "../../public/fonts/pdf/literata-400.ttf";
 
 import { renderReportPdf, type FaceBytes, type PdfWording } from "@/lib/export/pdf";
+import { renderReceiptPdf } from "@/lib/export/pdf/receipt";
+import { type ReceiptDoc } from "@/lib/export/receipt";
 import { type ReportDoc } from "@/lib/export/report";
 
 import { readyReply, type WorkerCall, type WorkerReply } from "./protocol";
@@ -24,11 +26,21 @@ import { readyReply, type WorkerCall, type WorkerReply } from "./protocol";
  * reach the network at all; a font is a file we ship, so there is no reason for
  * it to arrive any other way.
  */
-export type ReportRequest = {
-  readonly doc: ReportDoc;
-  readonly wording: PdfWording;
-  readonly producer: string;
-};
+export type ReportRequest =
+  | {
+      readonly doc: ReportDoc;
+      readonly wording: PdfWording;
+      readonly producer: string;
+    }
+  | {
+      /**
+       * The verification receipt of one bibliography. It is drawn here because
+       * it is set in the same faces on the same paper as the report, and the
+       * faces are the heavy part of either.
+       */
+      readonly receipt: ReceiptDoc;
+      readonly producer: string;
+    };
 
 type Scope = {
   readonly addEventListener: (
@@ -47,12 +59,16 @@ const fonts: FaceBytes = { sans, bold, serif, mono };
 
 scope.addEventListener("message", (event) => {
   const { id, payload } = event.data;
-  void renderReportPdf({
-    doc: payload.doc,
-    fonts,
-    wording: payload.wording,
-    producer: payload.producer,
-  }).then(
+  const writing =
+    "receipt" in payload
+      ? renderReceiptPdf({ receipt: payload.receipt, fonts, producer: payload.producer })
+      : renderReportPdf({
+          doc: payload.doc,
+          fonts,
+          wording: payload.wording,
+          producer: payload.producer,
+        });
+  void writing.then(
     // Transferred rather than copied: the file is the whole point of the call
     // and there is no reason for two of it to exist.
     (bytes) => scope.postMessage({ id, type: "done", payload: bytes }, [bytes.buffer]),

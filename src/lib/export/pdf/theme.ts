@@ -56,6 +56,7 @@ export const colour = {
   accent: ink("--primary"),
   accentSoft: ink("--primary-soft"),
   paper: ink("--card"),
+  white: ink("--background"),
 } as const;
 
 /**
@@ -85,6 +86,19 @@ export const severity = {
     fill: ink("--muted"),
     border: ink("--border"),
   },
+} as const;
+
+/**
+ * The tone of a checked reference: the severity scale with a green end. A
+ * reference that was found is a result too, and on the receipt it is drawn in
+ * the colour the screen draws it in - the colour of "this is fine", which the
+ * findings report never needs because it lists only what is wrong.
+ */
+export const tone = {
+  ok: { edge: ink("--ok"), fill: ink("--ok-soft"), border: ink("--ok-border") },
+  critical: severity.critical,
+  warning: severity.warning,
+  muted: severity.info,
 } as const;
 
 /**

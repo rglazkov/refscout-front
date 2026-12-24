@@ -43,6 +43,7 @@ import {
 import { CiteOverlay } from "./cite-overlay";
 import { RanWith } from "./details";
 import { FindingsList } from "./findings-list";
+import { ReceiptActions, ReferenceCounts } from "./receipt";
 import { SeverityDots } from "./severity-dots";
 
 /**
@@ -234,6 +235,22 @@ export function CheckCard({
           reading, and only its own button folds it again. */}
         {body}
 
+        {references.length > 0 ? (
+          <ReferenceCounts
+            references={references}
+            {...(result?.verification === undefined
+              ? {}
+              : { total: result.verification.total })}
+          />
+        ) : null}
+        {result?.verification !== undefined && references.length > 0 ? (
+          <ReceiptActions
+            docId={docId}
+            module={module}
+            verification={result.verification}
+            references={references}
+          />
+        ) : null}
         {status.state !== "ok" ? null : asOverlay ? (
           <ClaimCoverage claims={result?.claims} />
         ) : (

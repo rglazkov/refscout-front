@@ -17,3 +17,10 @@ export {
 } from "./report";
 export { toBibtex } from "./bibtex";
 export { risFromRecords, toRis } from "./ris";
+export {
+  downloadReceipt,
+  type ReceiptDoc,
+  type ReceiptEntry,
+  type ReceiptSource,
+  type ReceiptTone,
+} from "./receipt";

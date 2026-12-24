@@ -1,4 +1,12 @@
-import { type PDFDocument, type PDFPage, type RGB } from "pdf-lib";
+import {
+  LineCapStyle,
+  PDFString,
+  type PDFDocument,
+  type PDFPage,
+  type RGB,
+} from "pdf-lib";
+
+import { logoShapes } from "@/lib/brand/logo-shapes";
 
 import { type Faces, type Run } from "./faces";
 import { type Role } from "./files";
@@ -263,6 +271,76 @@ export class Sheet {
       color: fill,
       ...(border === undefined ? {} : { borderColor: border, borderWidth }),
     });
+  }
+
+  /**
+   * A rectangle of ink placed by the caller: a run of dark modules of a QR
+   * code. Drawn as shapes rather than as an image, so the code is as sharp as
+   * the printer and costs no picture inside the file.
+   */
+  cells(x: number, top: number, width: number, height: number): void {
+    this.sheet.drawRectangle({ x, y: top - height, width, height, color: colour.text });
+  }
+
+  /**
+   * The product's mark, drawn from the same geometry as the one on the screen:
+   * the square in the ink of the accent and the brackets and the tick in the
+   * colour of the paper, so it prints as the mark and not as a picture of it.
+   */
+  mark(x: number, top: number, side: number, ground: RGB, lines: RGB): void {
+    const scale = side / logoShapes.grid;
+    const { tile } = logoShapes;
+    const r = tile.radius;
+    const k = r * 0.5523;
+    const w = tile.size;
+    const tilePath =
+      `M ${tile.x + r} ${tile.y} L ${tile.x + w - r} ${tile.y} ` +
+      `C ${tile.x + w - r + k} ${tile.y} ${tile.x + w} ${tile.y + r - k} ${tile.x + w} ${tile.y + r} ` +
+      `L ${tile.x + w} ${tile.y + w - r} ` +
+      `C ${tile.x + w} ${tile.y + w - r + k} ${tile.x + w - r + k} ${tile.y + w} ${tile.x + w - r} ${tile.y + w} ` +
+      `L ${tile.x + r} ${tile.y + w} ` +
+      `C ${tile.x + r - k} ${tile.y + w} ${tile.x} ${tile.y + w - r + k} ${tile.x} ${tile.y + w - r} ` +
+      `L ${tile.x} ${tile.y + r} ` +
+      `C ${tile.x} ${tile.y + r - k} ${tile.x + r - k} ${tile.y} ${tile.x + r} ${tile.y} Z`;
+    this.sheet.drawSvgPath(tilePath, { x, y: top, scale, color: ground });
+    for (const stroke of logoShapes.strokes) {
+      this.sheet.drawSvgPath(stroke.d, {
+        x,
+        y: top,
+        scale,
+        borderColor: lines,
+        borderWidth: stroke.width,
+        borderLineCap: LineCapStyle.Round,
+      });
+    }
+  }
+
+  /**
+   * Makes a stretch of a page open an address when it is pressed. The text is
+   * drawn as usual and this lays the live area over it, which is how a link
+   * exists in a PDF at all: the words and the place to press are two things.
+   */
+  link(
+    url: string,
+    area: {
+      readonly x: number;
+      readonly top: number;
+      readonly width: number;
+      readonly height: number;
+    },
+    on?: PDFPage,
+  ): void {
+    const context = this.document.context;
+    const annotation = context.register(
+      context.obj({
+        Type: "Annot",
+        Subtype: "Link",
+        Rect: [area.x, area.top - area.height, area.x + area.width, area.top],
+        Border: [0, 0, 0],
+        A: { Type: "Action", S: "URI", URI: PDFString.of(url) },
+      }),
+    );
+    (on ?? this.sheet).node.addAnnot(annotation);
   }
 
   /** How wide one line of spans is, for placing something beside it. */
