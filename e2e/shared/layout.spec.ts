@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { askBeforeNewCheck } from "../support/new-check";
+
 /**
  * Four measurements of the working screen that nothing else would notice going
  * wrong.
@@ -27,14 +29,7 @@ async function drop(page: Page): Promise<void> {
 }
 
 test("a dialogue keeps its answers inside itself", async ({ page }) => {
-  await page.goto("/");
-  await drop(page);
-  await page.getByTestId("run").click();
-  await expect(page.getByTestId("results-totals")).toBeVisible({ timeout: 15_000 });
-
-  await page.getByRole("button", { name: "New check" }).click();
-  const dialog = page.getByTestId("new-check-confirm");
-  await expect(dialog).toBeVisible();
+  const dialog = await askBeforeNewCheck(page);
 
   const fits = await dialog.evaluate((panel) => {
     const outer = panel.getBoundingClientRect();
@@ -113,7 +108,7 @@ test("the screen does not open with a hand's width under the header", async ({
   page,
 }) => {
   await page.goto("/");
-  await expect(page.locator("[data-workspace-screen]")).toBeVisible();
+  await expect(page.getByTestId("drop-zone")).toBeVisible();
   await drop(page);
   await page.getByTestId("run").click();
   await expect(page.getByTestId("results-totals")).toBeVisible({ timeout: 15_000 });

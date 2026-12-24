@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import { askBeforeNewCheck } from "../support/new-check";
 import { READING_MS } from "../support/reading";
 
 /**
@@ -125,34 +126,17 @@ test("the line numbers are cells, and the one being edited is lit", async ({ pag
 
 test("a stacked dialogue gives every button the same width", async ({ page }) => {
   /*
-   * On a narrow panel the answers stack, and what is offered beside them stacks
-   * with them. A short button among full-width ones does not read as a third
-   * choice - it reads as something left over.
+   * On a narrow panel the answers stack. A short button among full-width ones
+   * does not read as one of the answers - it reads as something left over.
    */
-  await page.goto("/");
-  await page.getByTestId("file-input").setInputFiles({
-    name: "paper.tex",
-    mimeType: "text/plain",
-    buffer: Buffer.from(MANUSCRIPT, "utf8"),
-  });
-  // The card appears before its text does and fills in as the worker reads it,
-  // so the measurement waits for the finished card.
-  await expect(page.getByTestId("document-card")).toContainText("characters", {
-    timeout: READING_MS,
-  });
-  await page.getByTestId("run").click();
-  await expect(page.getByTestId("results-totals")).toBeVisible({ timeout: 15_000 });
-
-  await page.getByRole("button", { name: "New check" }).click();
-  const dialog = page.getByTestId("new-check-confirm");
-  await expect(dialog).toBeVisible();
+  const dialog = await askBeforeNewCheck(page);
 
   const widths = await dialog.evaluate((panel) =>
-    [...panel.querySelectorAll<HTMLElement>("button")].map((button) =>
-      Math.round(button.getBoundingClientRect().width),
-    ),
+    [...panel.querySelectorAll<HTMLElement>("button")]
+      .filter((button) => (button.textContent ?? "").trim() !== "")
+      .map((button) => Math.round(button.getBoundingClientRect().width)),
   );
-  expect(widths.length).toBe(3);
+  expect(widths.length).toBe(2);
   expect(new Set(widths).size).toBe(1);
 });
 
@@ -180,6 +164,21 @@ test("a check card lands on the height it flew to", async ({ page }) => {
 
   const opening = page.getByRole("button", { name: /Open \(/ }).first();
   await expect(opening).toBeVisible();
+
+  /*
+   * A row names its place once the place has been found in the text, which
+   * happens in a worker after the results are on screen, and on this width that
+   * is one more line in the row. The card is opened and folded once so that the
+   * places are known: what is measured below is the flight, and a line arriving
+   * in the middle of it would be measured as part of it.
+   */
+  await opening.click();
+  const card = page.getByTestId("check-card").first();
+  await expect(card.getByText("3 places")).toBeVisible({ timeout: READING_MS });
+  await card.getByRole("button", { name: "Close" }).click();
+  await expect(card.getByTestId("finding-rows")).toHaveCount(0);
+  // Landed: a card still in flight is outside the page's own layout.
+  await expect(card).not.toHaveCSS("position", "fixed");
   await opening.scrollIntoViewIfNeeded();
 
   const flight = await opening.evaluate(async (button: HTMLElement) => {

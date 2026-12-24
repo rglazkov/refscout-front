@@ -21,8 +21,19 @@ export type StoredBody = {
   readonly module: ModuleId;
   /** The address it was fetched from, so a retry's body is not taken for it. */
   readonly ref: string;
+  /**
+   * The attempt it answered. An address can stay the same across a retry, so
+   * the address alone does not say whose findings these are. A body written
+   * before this was recorded is known by the attempt it names itself.
+   */
+  readonly attempt?: number;
   readonly body: ModuleResult;
 };
+
+/** Which attempt a stored body belongs to. */
+export function attemptOf(entry: StoredBody): number {
+  return entry.attempt ?? entry.body.attempt;
+}
 
 export function writeBody(entry: StoredBody): Promise<void> {
   return commit((stores) => {

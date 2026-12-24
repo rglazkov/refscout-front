@@ -55,6 +55,12 @@ export const DRAFT_KEY = "draft";
 export const VIEW_KEY = "view";
 export const MARKS_KEY = "marks";
 export const MANUAL_KEY = "manual";
+/**
+ * The check "New check" set aside: which documents belong to it, and the jobs,
+ * marks and places that belonged to the results. Its documents stay under their
+ * own keys; this record is the mark that says they are not the current check.
+ */
+export const SHELF_KEY = "previous";
 
 /** Which kind of record a key names, for the pass made at start-up. */
 export function kindOf(key: string): string {

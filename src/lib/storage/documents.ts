@@ -9,6 +9,7 @@ import {
 import { documentKey, journalKey, journalPrefix } from "./records";
 import { requestPersistence } from "./persist";
 import { type StoredRecord } from "./db";
+import { isShelvedKey } from "./shelf";
 import { commit } from "./writer";
 
 /**
@@ -67,6 +68,13 @@ type Head = {
 
 const contents = new Map<string, DocContent>();
 const heads = new Map<string, Head>();
+
+/**
+ * The documents of the previous check, held apart from the current ones. The
+ * registry does not see them - its keys are the documents of the check on
+ * screen - and opening the previous check puts them back.
+ */
+const shelvedContents = new Map<string, { content: DocContent; head: Head }>();
 
 function headOf(docId: string): Head {
   let head = heads.get(docId);
@@ -179,13 +187,14 @@ export const indexedDbDocuments = {
     contents.clear();
     heads.clear();
     void commit((stores) => {
-      // Everything, and not only the documents: "Clear all", "New check" and
-      // signing out all mean the same thing, and a result or a mark outliving
-      // the text it was made about describes a manuscript nothing on screen can
-      // reach any more.
-      stores.documents.clear();
-      stores.session.clear();
-      stores.results.clear();
+      // Everything of the check on screen, and not only the documents: a result
+      // or a mark outliving the text it was made about describes a manuscript
+      // nothing on screen can reach any more. The previous check is not on
+      // screen and stays; signing out and "Delete saved documents" empty the
+      // stores whole and take it too.
+      stores.documents.clearExcept(isShelvedKey);
+      stores.session.clearExcept(isShelvedKey);
+      stores.results.clearExcept(isShelvedKey);
     });
   },
 
@@ -213,6 +222,10 @@ export function flushJournals(): void {
  */
 export function seedDocuments(
   restored: ReadonlyMap<string, { readonly content: DocContent; readonly head: Head }>,
+  shelvedRestored: ReadonlyMap<
+    string,
+    { readonly content: DocContent; readonly head: Head }
+  > = new Map(),
 ): void {
   contents.clear();
   heads.clear();
@@ -220,6 +233,39 @@ export function seedDocuments(
     contents.set(docId, entry.content);
     heads.set(docId, { ...entry.head });
   }
+  shelvedContents.clear();
+  for (const [docId, entry] of shelvedRestored) {
+    shelvedContents.set(docId, { content: entry.content, head: { ...entry.head } });
+  }
+}
+
+/**
+ * Moves these documents out of the registry and into the previous check, in the
+ * memory of the tab only: their records stay in the database where they are.
+ */
+export function shelveDocuments(docIds: readonly string[]): void {
+  shelvedContents.clear();
+  for (const docId of docIds) {
+    const content = contents.get(docId);
+    if (content === undefined) continue;
+    shelvedContents.set(docId, { content, head: { ...headOf(docId) } });
+    contents.delete(docId);
+    heads.delete(docId);
+  }
+}
+
+/** Puts the documents of the previous check back into the registry. */
+export function unshelveDocuments(): void {
+  for (const [docId, entry] of shelvedContents) {
+    contents.set(docId, entry.content);
+    heads.set(docId, { ...entry.head });
+  }
+  shelvedContents.clear();
+}
+
+/** Forgets the previous check's documents in the memory of the tab. */
+export function dropShelvedDocuments(): void {
+  shelvedContents.clear();
 }
 
 /** The revision of a document as this tab has it. Read by the tests. */

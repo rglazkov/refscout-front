@@ -10,5 +10,6 @@ export {
 export { useEntitlementsStore } from "./entitlements";
 export { useIntakeDraftStore } from "./intake-draft";
 export { acceptedKey, fixedKey, useJobStore, type JobHandle } from "./job";
+export { usePreviousStore, type PreviousCheck } from "./previous";
 export { useReportStore } from "./report";
 export { useUiStore, type OverlayTarget, type WorkspaceMode } from "./ui";

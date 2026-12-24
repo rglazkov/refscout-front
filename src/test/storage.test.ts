@@ -8,6 +8,11 @@ import {
   clearStores,
   closeDatabase,
   commit,
+  forgetCards,
+  setShelvedDocIds,
+  shelve,
+  unshelve,
+  writeBody,
   guardWrites,
   hydrate,
   indexedDbDocuments,
@@ -247,6 +252,124 @@ describe("the session and the results", () => {
     const restored = await hydrate();
     expect(restored.documents).toEqual([]);
     expect(restored.job).toBeNull();
+  });
+});
+
+describe("the previous check", () => {
+  const shelfOf = (docIds: readonly string[]) => ({
+    at: Date.now(),
+    docIds,
+    job: { jobId: "j1", jobToken: "t1" },
+    earlier: [],
+    marks: { fixed: { "d1:bibcheck:i1": true as const }, ignored: {}, accepted: {} },
+    manual: [],
+  });
+
+  async function finishedCheck(docId: string): Promise<void> {
+    indexedDbDocuments.put(docId, content);
+    await writeCards([card(docId)]);
+    await writeJob({ jobId: "j1", jobToken: "t1" });
+    await writeBody({
+      docId,
+      module: "bibcheck",
+      ref: `/r/${docId}`,
+      body: { module: "bibcheck", docId } as never,
+    });
+    await settled();
+  }
+
+  beforeEach(() => {
+    setShelvedDocIds([]);
+  });
+
+  it("moves aside without copying the text, and survives the buffer being emptied", async () => {
+    await finishedCheck("d1");
+
+    void shelve(shelfOf(["d1"]), [], ["bibcheck"]);
+    // What "New check" does next: the buffer and the job empty.
+    void forgetCards(["d1"]);
+    indexedDbDocuments.clear();
+    await writeJob(null);
+    await settled();
+
+    const docs = await readAll("documents");
+    expect(docs.filter((row) => row.key.startsWith("doc:"))).toHaveLength(1);
+
+    const restored = await hydrate();
+    // Not the check on screen...
+    expect(restored.documents).toEqual([]);
+    expect(restored.cards).toEqual([]);
+    expect(restored.job).toBeNull();
+    expect(restored.bodies).toEqual([]);
+    // ...but the previous one, whole.
+    expect(restored.previous?.shelf.docIds).toEqual(["d1"]);
+    expect(restored.previous?.documents.map((doc) => doc.content.text)).toEqual([
+      content.text,
+    ]);
+    expect(restored.previous?.cards).toHaveLength(1);
+    expect(restored.previous?.bodies).toHaveLength(1);
+    expect(restored.previous?.shelf.job).toMatchObject({ jobId: "j1" });
+  });
+
+  it("comes back as the current check when it is opened", async () => {
+    await finishedCheck("d1");
+    const shelf = shelfOf(["d1"]);
+    void shelve(shelf, [], ["bibcheck"]);
+    indexedDbDocuments.clear();
+    await settled();
+
+    await unshelve(shelf);
+
+    const restored = await hydrate();
+    expect(restored.previous).toBeNull();
+    expect(restored.documents.map((doc) => doc.docId)).toEqual(["d1"]);
+    expect(restored.cards).toHaveLength(1);
+    expect(restored.job).toMatchObject({ jobId: "j1", jobToken: "t1" });
+    expect(restored.marks?.fixed).toEqual({ "d1:bibcheck:i1": true });
+    expect(restored.bodies).toHaveLength(1);
+  });
+
+  it("deletes the check already in the slot when the next one is set aside", async () => {
+    await finishedCheck("d1");
+    void shelve(shelfOf(["d1"]), [], ["bibcheck"]);
+    indexedDbDocuments.clear();
+    await settled();
+
+    await finishedCheck("d2");
+    void shelve(shelfOf(["d2"]), ["d1"], ["bibcheck"]);
+    indexedDbDocuments.clear();
+    await settled();
+
+    const docs = await readAll("documents");
+    expect(docs.some((row) => row.key.includes("d1"))).toBe(false);
+    const results = await readAll("results");
+    expect(results.some((row) => row.key.includes("d1"))).toBe(false);
+
+    const restored = await hydrate();
+    expect(restored.previous?.shelf.docIds).toEqual(["d2"]);
+  });
+
+  it("goes whole once none of its documents has been touched inside the period", async () => {
+    const old = Date.now() - (KEEP_DAYS + 1) * 24 * 60 * 60 * 1000;
+    await commit((stores) => {
+      stores.documents.put({ key: "doc:d1", docId: "d1", text: "x", at: old });
+      stores.session.put({ key: "previous", ...shelfOf(["d1"]) });
+    });
+
+    const restored = await hydrate();
+    expect(restored.previous).toBeNull();
+    expect(restored.shelfStale).toBe(true);
+    expect(restored.stale).toEqual(["d1"]);
+  });
+
+  it("is emptied with everything else when the stores are cleared", async () => {
+    await finishedCheck("d1");
+    void shelve(shelfOf(["d1"]), [], ["bibcheck"]);
+    await clearStores();
+
+    const restored = await hydrate();
+    expect(restored.previous).toBeNull();
+    expect(await readAll("documents")).toEqual([]);
   });
 });
 

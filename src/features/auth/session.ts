@@ -1,4 +1,5 @@
 import { ApiError, setCsrfToken } from "@/lib/api";
+import { forgetPrevious } from "@/lib/boot";
 import { clearStores } from "@/lib/storage";
 import { breadcrumb, clearCollected } from "@/lib/telemetry";
 import {
@@ -34,6 +35,9 @@ export function isSessionFailure(error: unknown): boolean {
  * who signs in has brought their documents with them and would find them gone.
  */
 export function clearEverything(clearQueries: () => void): void {
+  // The previous check goes with the rest: signing out leaves nothing of the
+  // person's work in this browser, the check set aside included.
+  forgetPrevious();
   // Clearing the buffer clears the text registry with it: the extracted text is
   // the only copy of the document in existence, and it lives there.
   useBufferStore.getState().clear();

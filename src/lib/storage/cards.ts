@@ -1,6 +1,7 @@
 import { type BufferItem } from "@/lib/domain";
 
 import { cardKey } from "./records";
+import { shelvedDocIds } from "./shelf";
 import { commit } from "./writer";
 
 /**
@@ -22,8 +23,14 @@ export function writeCards(items: readonly BufferItem[]): Promise<void> {
   }, "cards");
 }
 
-/** Removes the cards of documents that are no longer in the buffer. */
-export function forgetCards(docIds: readonly string[]): Promise<void> {
+/**
+ * Removes the cards of documents that are no longer in the buffer. A document
+ * that left the buffer because "New check" set its check aside keeps its card:
+ * the card is how the previous check comes back.
+ */
+export function forgetCards(gone: readonly string[]): Promise<void> {
+  const shelved = shelvedDocIds();
+  const docIds = gone.filter((docId) => !shelved.has(docId));
   if (docIds.length === 0) return Promise.resolve();
   return commit((stores) => {
     for (const docId of docIds) stores.documents.delete(cardKey(docId));

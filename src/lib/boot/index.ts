@@ -8,6 +8,7 @@
  * because the order between them matters and because a screen is the wrong
  * place to decide when an application starts.
  */
-export { restoredBodies, restoreSession } from "./restore";
+export { forgetPrevious, openPrevious, setCurrentCheckAside } from "./previous";
+export { bodyCacheKey, restoredBodies, restoreSession } from "./restore";
 export { watchState } from "./subscribe";
 export { useRestoredSession } from "./use-restored";

@@ -40,6 +40,8 @@ export type WriteTarget = {
    */
   readonly deleteUnder: (prefix: string) => void;
   readonly clear: () => void;
+  /** Everything but the records whose keys `keep` answers yes for. */
+  readonly clearExcept: (keep: (key: string) => boolean) => void;
 };
 
 /**
@@ -133,6 +135,21 @@ export function commit(
                 // by one, which is the first key that cannot be under it.
                 void store.delete(IDBKeyRange.bound(prefix, `${prefix}￿`, false, false)),
               clear: () => void store.clear(),
+              // A walk over the store inside the same transaction. Awaiting
+              // the store's own requests keeps the transaction open, so the
+              // walk commits with everything else the write did.
+              clearExcept: (keep: (key: string) => boolean) =>
+                void (async () => {
+                  let cursor = await store.openCursor();
+                  while (cursor !== null) {
+                    if (typeof cursor.key !== "string" || !keep(cursor.key)) {
+                      await cursor.delete();
+                    }
+                    cursor = await cursor.continue();
+                  }
+                  // A failed walk aborts the transaction, and the abort is
+                  // what `tx.done` below reports.
+                })().catch(() => undefined),
             },
           ];
         }),

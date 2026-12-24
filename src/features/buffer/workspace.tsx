@@ -27,10 +27,11 @@ import {
   startApiSource,
 } from "@/lib/api";
 import { forgetPlaces } from "@/lib/anchor";
-import { useRestoredSession } from "@/lib/boot";
+import { setCurrentCheckAside, useRestoredSession } from "@/lib/boot";
 import { useOnline } from "@/lib/offline";
 import { useTabRole } from "@/lib/tabs";
-import { type ModuleId } from "@/lib/domain";
+import { type ModuleId, type ModuleResult } from "@/lib/domain";
+import { type StoredBody } from "@/lib/storage";
 import { SessionNotice } from "@/features/auth/session-notice";
 import { ReportProblemButton } from "@/features/feedback/report-problem";
 import { useSession } from "@/features/auth/use-session";
@@ -57,6 +58,7 @@ import {
 
 import { BufferList } from "./buffer-list";
 import { OtherTabCurtain } from "./other-tab";
+import { PreviousCheckRow } from "./previous-check";
 import { StorageNotice } from "./storage-notice";
 import { ZoneDock } from "./zone-dock";
 
@@ -306,6 +308,9 @@ function WorkspaceBody() {
   });
 
   const newCheck = () => {
+    // The finished check is set aside before the buffer empties, so that what
+    // the emptying leaves behind is exactly the check that was marked.
+    setCurrentCheckAside(bodiesInHand(queries));
     clearBuffer();
     resetJob();
     // The places go with the findings they belonged to: a place kept past the
@@ -374,6 +379,7 @@ function WorkspaceBody() {
         <ColumnsIcon aria-hidden="true" />
         {t("modes.diff")}
       </Button>
+      <PreviousCheckRow />
     </div>
   );
 
@@ -573,4 +579,29 @@ function WorkspaceBody() {
       </div>
     </IntakeProvider>
   );
+}
+
+/**
+ * The bodies the screen holds, under the addresses they came from. Setting a
+ * check aside keeps them with it, so that opening it again shows its findings
+ * without fetching them, in a browser that is not saving as well.
+ */
+function bodiesInHand(queries: QueryClient): readonly StoredBody[] {
+  return queries
+    .getQueriesData<ModuleResult | null>({ queryKey: ["job-result"] })
+    .flatMap(([key, body]) => {
+      const [, , docId, module, ref, attempt] = key;
+      // An address a retry has replaced gave back nothing, and there is nothing
+      // of it to keep.
+      if (
+        body === undefined ||
+        body === null ||
+        typeof docId !== "string" ||
+        typeof ref !== "string" ||
+        typeof attempt !== "number"
+      ) {
+        return [];
+      }
+      return [{ docId, module: module as ModuleId, ref, attempt, body }];
+    });
 }

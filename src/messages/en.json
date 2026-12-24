@@ -104,6 +104,11 @@
     "modes": {
       "scout": "Scout",
       "diff": "DiffChecker"
+    },
+    "previous": {
+      "label": "Previous check",
+      "more": "+{count}",
+      "open": "Open"
     }
   },
   "intake": {
@@ -535,8 +540,9 @@
     },
     "newCheck": "New check",
     "newCheckTitle": "Start a new check",
-    "newCheckConfirm": "This destroys the documents, your edits and these results, and there is nowhere to get them back from. Download what you need first.",
-    "newCheckYes": "Clear and start over",
+    "newCheckConfirm": "This check moves to Previous check, and you can open it again from the first screen. The previous check from {date} — {names} — is deleted from this browser. To keep anything from it, open it and download first.",
+    "newCheckMore": "+{count}",
+    "newCheckYes": "Delete it and start a new check",
     "cancel": "Keep everything",
     "open": "Open ({count})",
     "close": "Close",

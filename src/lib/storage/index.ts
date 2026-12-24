@@ -34,10 +34,13 @@ export {
   type WriteTarget,
 } from "./writer";
 export {
+  dropShelvedDocuments,
   flushJournals,
   indexedDbDocuments,
   revisionOf,
   seedDocuments,
+  shelveDocuments,
+  unshelveDocuments,
   type DocumentRecord,
   type JournalRecord,
 } from "./documents";
@@ -56,6 +59,7 @@ export {
   type StoredView,
 } from "./session";
 export {
+  attemptOf,
   writeBody,
   writeManualPlaces,
   writeMarks,
@@ -65,4 +69,18 @@ export {
 export { useStorageMode } from "./use-storage";
 export { persistenceGranted, reportPressure, requestPersistence } from "./persist";
 export { abandoned, KEEP_DAYS, sweep } from "./sweep";
-export { hydrate, replay, type Restored, type RestoredDocument } from "./hydrate";
+export {
+  hydrate,
+  replay,
+  type Restored,
+  type RestoredDocument,
+  type RestoredShelf,
+} from "./hydrate";
+export {
+  dropShelf,
+  setShelvedDocIds,
+  shelve,
+  shelvedDocIds,
+  unshelve,
+  type StoredShelf,
+} from "./shelf";

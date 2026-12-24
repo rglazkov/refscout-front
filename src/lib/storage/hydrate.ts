@@ -23,10 +23,12 @@ import {
   JOB_KEY,
   MANUAL_KEY,
   MARKS_KEY,
+  SHELF_KEY,
   VIEW_KEY,
   docIdOf,
   kindOf,
 } from "./records";
+import { setShelvedDocIds, type StoredShelf } from "./shelf";
 import { abandoned } from "./sweep";
 import { readAll } from "./writer";
 
@@ -73,6 +75,22 @@ export type Restored = {
    * which is the one place the period is acted on.
    */
   readonly stale: readonly string[];
+  /**
+   * The check "New check" set aside, with everything read about its documents.
+   * None of it is in the fields above: those are the check on screen.
+   */
+  readonly previous: RestoredShelf | null;
+  /** Whether a previous check was found and is past the keeping period. */
+  readonly shelfStale: boolean;
+};
+
+export type RestoredShelf = {
+  readonly shelf: StoredShelf;
+  readonly documents: readonly RestoredDocument[];
+  readonly cards: readonly unknown[];
+  readonly snapshots: ReadonlyMap<string, StoredSnapshot>;
+  readonly edits: ReadonlyMap<string, StoredRegions>;
+  readonly bodies: readonly StoredBody[];
 };
 
 const empty: Restored = {
@@ -89,6 +107,8 @@ const empty: Restored = {
   marks: null,
   manual: [],
   stale: [],
+  previous: null,
+  shelfStale: false,
 };
 
 /**
@@ -138,20 +158,39 @@ export async function hydrate(): Promise<Restored> {
 
   if (migrationDiscarded()) announceDiscarded();
 
+  const shelfRow = sessionRows.find((row) => row.key === SHELF_KEY) as
+    (StoredShelf & { readonly key: string }) | undefined;
+  const shelvedIds = new Set(shelfRow?.docIds ?? []);
+
   const stale = new Set(
     abandoned(documentRows as unknown as readonly DocumentRecord[], Date.now()),
   );
+  // The previous check is kept or swept as one: a check missing some of its
+  // documents is not the check that was set aside. It goes once none of its
+  // documents has been touched inside the keeping period.
+  const shelfStale =
+    shelfRow !== undefined && [...shelvedIds].every((docId) => stale.has(docId));
+  for (const docId of shelvedIds) {
+    if (shelfStale) stale.add(docId);
+    else stale.delete(docId);
+  }
+  setShelvedDocIds(shelfStale ? [] : [...shelvedIds]);
 
   const docs = new Map<string, DocumentRecord>();
   const journals = new Map<string, JournalRecord[]>();
   const cards: unknown[] = [];
+  const shelvedCards: unknown[] = [];
 
   for (const row of documentRows) {
     const kind = kindOf(row.key);
     if (stale.has((row as { docId?: string }).docId ?? "")) continue;
     if (kind === "doc") docs.set((row as DocumentRecord).docId, row as DocumentRecord);
-    else if (kind === "card") cards.push((row as unknown as { item: unknown }).item);
-    else if (kind === "log") {
+    else if (kind === "card") {
+      const docId = (row as { docId?: string }).docId ?? "";
+      (shelvedIds.has(docId) ? shelvedCards : cards).push(
+        (row as unknown as { item: unknown }).item,
+      );
+    } else if (kind === "log") {
       const entry = row as JournalRecord;
       const list = journals.get(entry.docId) ?? [];
       list.push(entry);
@@ -160,13 +199,14 @@ export async function hydrate(): Promise<Restored> {
   }
 
   const documents: RestoredDocument[] = [];
+  const shelvedDocuments: RestoredDocument[] = [];
   for (const [docId, record] of docs) {
     const journal = (journals.get(docId) ?? [])
       .filter((entry) => entry.revision > record.snapshotRevision)
       .sort((left, right) => left.seq - right.seq);
     const text = replay(record.text, journal);
     const last = journal.at(-1);
-    documents.push({
+    (shelvedIds.has(docId) ? shelvedDocuments : documents).push({
       docId,
       content: {
         text,
@@ -249,6 +289,10 @@ export async function hydrate(): Promise<Restored> {
     }
   }
 
+  const current = <V>(map: ReadonlyMap<string, V>, shelvedSide: boolean) =>
+    new Map([...map].filter(([docId]) => shelvedIds.has(docId) === shelvedSide));
+  const freshBodies = bodies.filter((body) => !stale.has(body.docId));
+
   return {
     documents,
     cards,
@@ -257,12 +301,24 @@ export async function hydrate(): Promise<Restored> {
     intent,
     draft,
     view,
-    snapshots,
-    edits,
-    bodies: bodies.filter((body) => !stale.has(body.docId)),
+    snapshots: current(snapshots, false),
+    edits: current(edits, false),
+    bodies: freshBodies.filter((body) => !shelvedIds.has(body.docId)),
     marks,
     manual,
     stale: [...stale],
+    shelfStale,
+    previous:
+      shelfRow === undefined || shelfStale
+        ? null
+        : {
+            shelf: shelfRow,
+            documents: shelvedDocuments,
+            cards: shelvedCards,
+            snapshots: current(snapshots, true),
+            edits: current(edits, true),
+            bodies: freshBodies.filter((body) => shelvedIds.has(body.docId)),
+          },
   };
 }
 

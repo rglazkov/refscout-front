@@ -19,7 +19,8 @@ import {
   resultKey,
 } from "@/lib/domain";
 import { documentCounts, jobCounts } from "@/lib/normalize";
-import { useBufferStore, useUiStore } from "@/stores";
+import { documentNames } from "@/features/buffer/previous-check";
+import { useBufferStore, usePreviousStore, useUiStore } from "@/stores";
 
 import { CheckCard } from "./check-card";
 import { DownloadReportButton } from "./download-report";
@@ -32,8 +33,9 @@ import { DownloadReportButton } from "./download-report";
  *
  * Two ways on from here. "Add checks" runs the checks that have not read a
  * document yet, as a job of its own, and its findings join these: nothing found
- * so far leaves the screen. "New check" starts over with an empty buffer, and
- * it is the one that destroys, so it asks first.
+ * so far leaves the screen. "New check" starts over with an empty buffer and
+ * sets this check aside as the previous check; it destroys only the check that
+ * was set aside before, and asks first when there is one.
  */
 export function ResultsScreen({
   job,
@@ -56,6 +58,7 @@ export function ResultsScreen({
   const format = useFormatter();
   const now = useNow();
   const [confirming, setConfirming] = React.useState(false);
+  const previous = usePreviousStore((state) => state.previous);
 
   const totals = jobCounts(job);
   // A text a check read without being run on it - a bibliography, a glossary
@@ -168,7 +171,12 @@ export function ResultsScreen({
                 <Button
                   type="button"
                   data-testid="new-check"
-                  onClick={() => setConfirming(true)}
+                  onClick={() => {
+                    // An empty slot has nothing to delete, so the button works
+                    // at once; the question is about the check already in it.
+                    if (previous === null) onNewCheck();
+                    else setConfirming(true);
+                  }}
                 >
                   <RotateCcwIcon aria-hidden="true" />
                   {t("newCheck")}
@@ -177,29 +185,32 @@ export function ResultsScreen({
             </div>
           </div>
 
-          {/* It destroys the documents, the edits and everything stored, and
-              there is nowhere to get them back from. So it asks before the
-              clearing rather than reporting the loss after it, and it asks in a
-              dialogue: a strip at the end of the page is answerable by
-              scrolling past it. The report is offered inside the question,
-              where it is still worth taking. */}
+          {/* This check moves to the slot, and the one already there is
+              deleted with nowhere to get it back from. So it asks before the
+              deleting rather than reporting the loss after it, in a dialogue: a
+              strip at the end of the page is answerable by scrolling past it.
+              The question names the check it deletes, by its documents and its
+              date, and says how to keep something from it first. */}
           <ConfirmDialog
-            open={confirming}
+            open={confirming && previous !== null}
             onOpenChange={setConfirming}
             title={t("newCheckTitle")}
-            body={t("newCheckConfirm")}
+            body={
+              previous === null
+                ? ""
+                : t("newCheckConfirm", {
+                    date: format.dateTime(new Date(previous.at), {
+                      day: "numeric",
+                      month: "short",
+                    }),
+                    names: documentNames(previous.names, (count) =>
+                      t("newCheckMore", { count }),
+                    ),
+                  })
+            }
             confirmLabel={t("newCheckYes")}
             cancelLabel={t("cancel")}
             testId="new-check-confirm"
-            // Full width beside the answers when they stack, so that the three
-            // read as three answers and not as two and an afterthought.
-            extra={
-              <DownloadReportButton
-                job={job}
-                variant="outlined"
-                className="w-full sm:w-auto"
-              />
-            }
             onConfirm={onNewCheck}
           />
         </div>

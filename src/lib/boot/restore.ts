@@ -6,8 +6,10 @@ import {
   type ModuleId,
   moduleIds,
   resultKey,
+  upgradeStoredOptions,
 } from "@/lib/domain";
 import {
+  dropShelf,
   hydrate,
   indexedDbDocuments,
   seedDocuments,
@@ -17,6 +19,8 @@ import {
 import { restoreEdits, restoreSnapshot, installAdapter } from "@/lib/docs";
 import { restoreManualPlaces } from "@/lib/anchor";
 import { useBufferStore, useIntakeDraftStore, useJobStore, useUiStore } from "@/stores";
+
+import { holdPrevious } from "./previous";
 
 /**
  * Putting the work back where it was.
@@ -34,6 +38,11 @@ let bodies: readonly StoredBody[] = [];
 
 export function restoredBodies(): readonly StoredBody[] {
   return bodies;
+}
+
+/** Replaces them, when the previous check is opened and its bodies come back. */
+export function setRestoredBodies(next: readonly StoredBody[]): void {
+  bodies = next;
 }
 
 /** Once per tab: a second run would put a stale copy over live work. */
@@ -59,20 +68,67 @@ async function run(): Promise<void> {
   for (const document of restored.documents) {
     contents.set(document.docId, { content: document.content, head: document.head });
   }
-  seedDocuments(contents);
+  const shelvedContents = new Map<
+    string,
+    {
+      readonly content: DocContent;
+      readonly head: { revision: number; seq: number; chars: number; entries: number };
+    }
+  >();
+  for (const document of restored.previous?.documents ?? []) {
+    shelvedContents.set(document.docId, {
+      content: document.content,
+      head: document.head,
+    });
+  }
+  seedDocuments(contents, shelvedContents);
 
   // What nobody has touched inside the keeping period goes now, before any of
   // it is drawn: a card removed a moment after it appeared reads as a fault.
+  // A previous check past the period goes whole, its mark with it.
   void sweep(restored.stale, moduleIds);
+  if (restored.shelfStale) void dropShelf([], moduleIds);
+
+  const previous = restored.previous;
+  holdPrevious(
+    previous === null
+      ? null
+      : {
+          shelf: previous.shelf,
+          cards: previous.cards
+            .filter(
+              (item): item is BufferItem => item !== null && typeof item === "object",
+            )
+            .map(upgrade)
+            .map(settle),
+          snapshots: new Map(
+            [...previous.snapshots].map(([docId, snapshot]) => [
+              docId,
+              {
+                textSha256: snapshot.textSha256,
+                ...(snapshot.docSha256 === undefined
+                  ? {}
+                  : { docSha256: snapshot.docSha256 }),
+                cpLength: snapshot.cpLength,
+                astral:
+                  snapshot.astral === null ? null : Uint32Array.from(snapshot.astral),
+              },
+            ]),
+          ),
+          edits: previous.edits,
+          bodies: previous.bodies,
+        },
+  );
 
   const items = restored.cards.filter(
     (item): item is BufferItem => item !== null && typeof item === "object",
   );
-  useBufferStore.setState({ items: items.map(settle) });
+  useBufferStore.setState({ items: items.map(upgrade).map(settle) });
 
   for (const [docId, snapshot] of restored.snapshots) {
     restoreSnapshot(docId, {
       textSha256: snapshot.textSha256,
+      ...(snapshot.docSha256 === undefined ? {} : { docSha256: snapshot.docSha256 }),
       cpLength: snapshot.cpLength,
       astral: snapshot.astral === null ? null : Uint32Array.from(snapshot.astral),
     });
@@ -100,6 +156,15 @@ async function run(): Promise<void> {
 }
 
 /**
+ * A card written by an earlier build, in the shape this one reads. The settings
+ * on it are choices the person made, so they are carried across a change in
+ * their shape rather than reset to the defaults.
+ */
+function upgrade(item: BufferItem): BufferItem {
+  return { ...item, options: upgradeStoredOptions(item.options) };
+}
+
+/**
  * A card that was in the middle of being read when the tab went away.
  *
  * The worker died with the tab and the handle to the file went with it - a
@@ -119,14 +184,19 @@ function settle(item: BufferItem): BufferItem {
   };
 }
 
-/** The key a restored body is put back into the job cache under. */
+/**
+ * The key a body is held in the job cache under. The attempt is part of it: a
+ * retry can answer at the address the attempt before it had, and what is there
+ * then is another result.
+ */
 export function bodyCacheKey(
   jobId: string,
   docId: string,
   module: ModuleId,
   ref: string,
+  attempt: number,
 ): readonly unknown[] {
-  return ["job-result", jobId, docId, module, ref];
+  return ["job-result", jobId, docId, module, ref, attempt];
 }
 
 export { resultKey };
