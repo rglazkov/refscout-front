@@ -140,6 +140,14 @@ export const eventCodes = [
   "LOCKS_UNAVAILABLE",
   /** What a person sent from the report form. */
   "USER_REPORT",
+  /**
+   * What a person sent from the report form opened on one finding, saying the
+   * check got it wrong. The path names the finding: its module, its code and
+   * the identifier the server gave it - `WRONG_RESULT:bibcheck.RETRACTED_ENTRY.iss_42`.
+   * All three are the server's own enumerations and identifiers; nothing in the
+   * path comes out of the manuscript.
+   */
+  "WRONG_RESULT",
 ] as const;
 
 export type EventCodeKind = (typeof eventCodes)[number];
@@ -206,6 +214,20 @@ export type Breadcrumb = {
 export type UserReport = {
   readonly message: string;
   readonly excerpt?: string;
+  /** A BibCheck entry the person says was checked wrongly, so the check can be repeated. */
+  readonly reference?: ReportedReference;
+};
+
+/**
+ * A bibliography entry as the check's own record names it: the title and DOI
+ * the result carried, and the address of the record the sources matched. It
+ * goes in a report only from a row the person pressed "This result is wrong"
+ * on, and only while its line in the form stays ticked.
+ */
+export type ReportedReference = {
+  readonly title?: string;
+  readonly doi?: string;
+  readonly url?: string;
 };
 
 export type Viewport = { readonly w: number; readonly h: number };

@@ -963,7 +963,16 @@
       "localeAndTheme": "language · theme",
       "viewport": "window",
       "events": "recent events",
-      "requestId": "request id"
-    }
+      "requestId": "request id",
+      "finding": "finding",
+      "reference": "reference"
+    },
+    "wrong": {
+      "title": "This result is wrong",
+      "lead": "Tell us what the check got wrong. We attach which finding it was and what the application was doing - and nothing from your documents.",
+      "messageLabel": "What is wrong with this result?",
+      "messagePlaceholder": "The article is not retracted: the notice is about a different paper."
+    },
+    "wrongResult": "This result is wrong"
   }
 }

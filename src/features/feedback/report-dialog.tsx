@@ -66,6 +66,8 @@ function opened(): Filled {
       viewport: true,
       events: true,
       requestId: true,
+      finding: true,
+      reference: true,
     },
     excerpt: selection?.toString().trim() ?? "",
     attachExcerpt: false,
@@ -90,6 +92,8 @@ export function ReportDialog() {
   const t = useTranslations("feedback");
   const open = useReportStore((state) => state.open);
   const requestId = useReportStore((state) => state.requestId);
+  const finding = useReportStore((state) => state.finding);
+  const reference = useReportStore((state) => state.reference);
   const close = useReportStore((state) => state.closeReport);
 
   const [filled, setFilled] = React.useState<Filled | null>(null);
@@ -143,6 +147,33 @@ export function ReportDialog() {
                   value: requestId,
                 },
               ]),
+          // The finding a "This result is wrong" was pressed on, named as the
+          // server names it: the module, the code and the identifier.
+          ...(finding === null
+            ? []
+            : [
+                {
+                  key: "finding" as const,
+                  label: t("row.finding"),
+                  value: `${finding.module} · ${finding.code} · ${finding.issueId}`,
+                },
+              ]),
+          // The entry the disputed result is about, as the check's record names it.
+          ...(reference === null
+            ? []
+            : [
+                {
+                  key: "reference" as const,
+                  label: t("row.reference"),
+                  value: [
+                    reference.title,
+                    reference.doi === undefined ? undefined : `doi:${reference.doi}`,
+                    reference.url,
+                  ]
+                    .filter((part) => part !== undefined)
+                    .join(" · "),
+                },
+              ]),
         ];
 
   async function send(): Promise<void> {
@@ -154,6 +185,8 @@ export function ReportDialog() {
         ? { excerpt: filled.excerpt }
         : {}),
       ...(requestId === null ? {} : { requestId }),
+      ...(finding === null ? {} : { finding }),
+      ...(reference === null ? {} : { reference }),
       parts: filled.parts,
     });
     change({ sending: false, failed: reportId === null, sent: reportId });
@@ -168,18 +201,26 @@ export function ReportDialog() {
     >
       <DialogContent className="sm:max-w-xl" data-testid="report-dialog">
         <DialogHeader>
-          <DialogTitle className="text-base">{t("title")}</DialogTitle>
-          <DialogDescription>{t("lead")}</DialogDescription>
+          {/* Opened on a finding, the form says what it is for: a verdict the
+              person disputes rather than a fault of the application. */}
+          <DialogTitle>{finding === null ? t("title") : t("wrong.title")}</DialogTitle>
+          <DialogDescription>
+            {finding === null ? t("lead") : t("wrong.lead")}
+          </DialogDescription>
         </DialogHeader>
 
         {filled === null ? null : filled.sent === null ? (
           <>
             <label className="flex flex-col gap-2 text-sm font-medium">
-              {t("messageLabel")}
+              {finding === null ? t("messageLabel") : t("wrong.messageLabel")}
               <Textarea
                 value={filled.message}
                 rows={3}
-                placeholder={t("messagePlaceholder")}
+                placeholder={
+                  finding === null
+                    ? t("messagePlaceholder")
+                    : t("wrong.messagePlaceholder")
+                }
                 data-testid="report-message"
                 onChange={(event) => change({ message: event.target.value })}
               />
@@ -197,7 +238,7 @@ export function ReportDialog() {
                   <li key={row.key} className="border-b last:border-b-0">
                     <label className="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm">
                       <Checkbox
-                        checked={filled.parts[row.key]}
+                        checked={filled.parts[row.key] === true}
                         data-testid={`report-part-${row.key}`}
                         onCheckedChange={(checked) =>
                           change({

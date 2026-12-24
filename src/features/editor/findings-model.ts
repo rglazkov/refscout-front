@@ -50,6 +50,12 @@ export type PanelFinding = {
   /** What the module offers to put in the text, and at which of its places. */
   readonly replacement?: { readonly value: string; readonly at: number };
   readonly copy?: string;
+  /**
+   * The request that brought the result this finding is in. A person who says
+   * the finding is wrong sends it along, and it is the line support finds the
+   * answer by in the server's own log.
+   */
+  readonly requestId?: string;
 };
 
 function issueOf(result: ModuleResult, issueId: string): Issue | undefined {
@@ -125,6 +131,7 @@ export function panelFindings(
         ? {}
         : { replacement: { value: replace.value, at: replace.anchorIndex } }),
       ...(copy === undefined ? {} : { copy: copy.value }),
+      ...(result?.requestId === undefined ? {} : { requestId: result.requestId }),
     });
   }
 

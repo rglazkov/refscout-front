@@ -2,6 +2,8 @@
 
 import { create } from "zustand";
 
+import type { ReportedFinding, ReportedReference } from "@/lib/telemetry";
+
 /**
  * Whether the report form is open, and what it was opened about.
  *
@@ -20,13 +22,35 @@ import { create } from "zustand";
 export type ReportState = {
   readonly open: boolean;
   readonly requestId: string | null;
-  readonly openReport: (requestId?: string) => void;
+  /**
+   * The finding the form was opened on, when somebody pressed "This result is
+   * wrong" under one. It travels from the button for the same reason the
+   * request does: the person is pointing at it, and asking them to describe
+   * which finding they mean would be asking for what we already hold.
+   */
+  readonly finding: ReportedFinding | null;
+  /** The bibliography entry the disputed result is about, as the check named it. */
+  readonly reference: ReportedReference | null;
+  readonly openReport: (
+    requestId?: string,
+    finding?: ReportedFinding,
+    reference?: ReportedReference,
+  ) => void;
   readonly closeReport: () => void;
 };
 
 export const useReportStore = create<ReportState>()((set) => ({
   open: false,
   requestId: null,
-  openReport: (requestId) => set({ open: true, requestId: requestId ?? null }),
-  closeReport: () => set({ open: false, requestId: null }),
+  finding: null,
+  reference: null,
+  openReport: (requestId, finding, reference) =>
+    set({
+      open: true,
+      requestId: requestId ?? null,
+      finding: finding ?? null,
+      reference: reference ?? null,
+    }),
+  closeReport: () =>
+    set({ open: false, requestId: null, finding: null, reference: null }),
 }));

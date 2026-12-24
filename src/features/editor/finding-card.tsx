@@ -21,6 +21,7 @@ import { type PageSpan, type Place } from "@/lib/domain";
 import { useWording } from "@/lib/i18n";
 import { useJobStore } from "@/stores";
 
+import { WrongResultButton } from "@/features/feedback/wrong-result";
 import { EvidenceList } from "@/features/results/details/evidence";
 
 import {
@@ -348,6 +349,12 @@ export function FindingCard({
             <BanIcon aria-hidden="true" />
             {results("ignore")}
           </Button>
+          <WrongResultButton
+            module={finding.module}
+            code={finding.code}
+            issueId={finding.issueId}
+            {...(finding.requestId === undefined ? {} : { requestId: finding.requestId })}
+          />
 
           {/* Pointing at it by hand. Nothing changes until it is confirmed, and
               what changes then is where the finding points - never what the

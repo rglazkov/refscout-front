@@ -22,6 +22,7 @@ import {
   flushNow,
   install,
   peekEvents,
+  reportCode,
   sendReport,
   setCollectionRefused,
   track,
@@ -226,6 +227,7 @@ describe("sending", () => {
         viewport: true,
         events: true,
         requestId: true,
+        finding: true,
       },
     });
     expect(reportId).toBe("rep_switch");
@@ -316,6 +318,7 @@ describe("a report somebody wrote", () => {
     viewport: true,
     events: true,
     requestId: true,
+    finding: true,
   };
 
   it("carries the events of the session with it", async () => {
@@ -377,6 +380,49 @@ describe("a report somebody wrote", () => {
   });
 });
 
+describe("a report that a result is wrong", () => {
+  const everything = {
+    release: true,
+    route: true,
+    localeAndTheme: true,
+    viewport: true,
+    events: true,
+    requestId: true,
+    finding: true,
+  };
+  const finding = { module: "bibcheck", code: "RETRACTED_ENTRY", issueId: "iss_42" };
+
+  it("names the finding by its module, code and identifier", async () => {
+    await sendReport({
+      message: "the notice is about a different paper",
+      requestId: "req_8f3c19ba",
+      finding,
+      parts: everything,
+    });
+
+    const report = sent().find((event) => event.kind === "user_report");
+    expect(report?.code).toBe("WRONG_RESULT:bibcheck.RETRACTED_ENTRY.iss_42");
+    expect(report?.requestId).toBe("req_8f3c19ba");
+    expect(report?.report?.message).toContain("different paper");
+  });
+
+  it("goes as a plain report when the person unticks the finding", async () => {
+    await sendReport({
+      message: "never mind which one",
+      finding,
+      parts: { ...everything, finding: false },
+    });
+
+    const report = sent().find((event) => event.kind === "user_report");
+    expect(report?.code).toBe("USER_REPORT");
+    expect(JSON.stringify(report)).not.toContain("iss_42");
+  });
+
+  it("is a plain report when it was not opened on a finding", () => {
+    expect(reportCode(undefined)).toBe("USER_REPORT");
+  });
+});
+
 describe("nothing of a document reaches the wire", () => {
   it("sends no substring of the text, the file name or the password", async () => {
     install();
@@ -408,6 +454,7 @@ describe("nothing of a document reaches the wire", () => {
         viewport: true,
         events: true,
         requestId: true,
+        finding: true,
       },
     });
 

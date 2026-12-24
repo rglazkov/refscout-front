@@ -9,6 +9,7 @@ import {
   type EventCode,
   type EventContext,
   type EventKind,
+  type ReportedReference,
   type UserReport,
 } from "./events";
 import { RELEASE, locale, route, theme, viewport } from "./environment";
@@ -31,6 +32,7 @@ export {
   type EventCode,
   type EventContext,
   type EventKind,
+  type ReportedReference,
   type UserReport,
 } from "./events";
 export { RELEASE } from "./environment";
@@ -358,13 +360,38 @@ export type ReportParts = {
   readonly viewport: boolean;
   readonly events: boolean;
   readonly requestId: boolean;
+  /** Which finding the report is about, when it was opened on one. */
+  readonly finding: boolean;
+  /** The entry the disputed result is about, when it was opened on one. */
+  readonly reference?: boolean;
 };
+
+/**
+ * The finding a report was opened on, named the way the server names it: the
+ * module, the finding's code and its identifier. None of the three holds any
+ * of the manuscript - not the entry, not the DOI, not the sentence - so the
+ * report says which verdict is disputed without carrying what it was about.
+ */
+export type ReportedFinding = {
+  readonly module: string;
+  readonly code: string;
+  readonly issueId: string;
+};
+
+/** The code a report travels under: plain, or naming the finding it disputes. */
+export function reportCode(finding: ReportedFinding | undefined): EventCode {
+  return finding === undefined
+    ? "USER_REPORT"
+    : `WRONG_RESULT:${finding.module}.${finding.code}.${finding.issueId}`;
+}
 
 export type ReportInput = {
   readonly message: string;
   /** Attached only when the person selected it and confirmed; absent by default. */
   readonly excerpt?: string;
   readonly requestId?: string;
+  readonly finding?: ReportedFinding;
+  readonly reference?: ReportedReference;
   readonly parts: ReportParts;
 };
 
@@ -382,6 +409,9 @@ export async function sendReport(input: ReportInput): Promise<string | null> {
     ...(input.excerpt === undefined || input.excerpt === ""
       ? {}
       : { excerpt: input.excerpt }),
+    ...(input.reference !== undefined && input.parts.reference === true
+      ? { reference: input.reference }
+      : {}),
   };
 
   const summary = input.parts.events ? pending : [];
@@ -390,7 +420,9 @@ export async function sendReport(input: ReportInput): Promise<string | null> {
     id: newId(),
     ts: now(),
     kind: "user_report",
-    code: "USER_REPORT",
+    // An unticked finding leaves the report a plain one, like every other row
+    // the person took out.
+    code: reportCode(input.parts.finding ? input.finding : undefined),
     fingerprint: `user_report|${newId()}`,
     count: 1,
     // An unticked row is sent empty. The receiver reads a blank as "the person
