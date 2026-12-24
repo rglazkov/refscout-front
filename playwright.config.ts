@@ -92,7 +92,7 @@ export default defineConfig({
     {
       name: "desktop",
       use: { ...devices["Desktop Chrome"] },
-      testIgnore: /e2e[\\/](mobile|firefox|snapshots)[\\/]/,
+      testIgnore: /e2e[\\/](mobile|firefox|snapshots|speed)[\\/]/,
     },
     /*
      * The second engine, and it earns its place: the one defect this milestone
@@ -168,7 +168,7 @@ export default defineConfig({
     {
       name: "mobile",
       use: { ...devices["Pixel 7"] },
-      testIgnore: /e2e[\\/](desktop|firefox|snapshots)[\\/]/,
+      testIgnore: /e2e[\\/](desktop|firefox|snapshots|speed)[\\/]/,
     },
     /*
      * The flow with motion turned off, as somebody who asked their system for

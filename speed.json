@@ -1,0 +1,11 @@
+{
+  "comment": "How long the first screen takes to be ready for a file, in milliseconds, on a processor slowed four times and with a delay on every request. `opening` holds what was measured on each kind of machine, and `npm run speed:update` records it again. `ceilingMs` is a promise to the person opening the page: it holds everywhere, and it is only changed by hand.",
+  "ceilingMs": 6000,
+  "headroomPercent": 30,
+  "opening": {
+    "win32": {
+      "measuredAt": "2026-12-24",
+      "ms": 4480
+    }
+  }
+}

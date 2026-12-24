@@ -208,7 +208,7 @@ and the browser lane - what to run before opening a pull request.
 | Command                   | What it does                                                                              |
 | ------------------------- | ----------------------------------------------------------------------------------------- |
 | `npm run check`           | Formatting, lint, types, the tests, and the contract against its generated output         |
-| `npm run verify`          | `build` plus e2e: everything there is                                                     |
+| `npm run verify`          | `build`, e2e, and then how long the page takes to open: everything there is               |
 | `npm run dev`             | Development                                                                               |
 | `npm run build`           | Runs `check` first, then the static build into `out/`, the headers and the bundle budgets |
 | `npm start`               | Serves the built static output (without headers - for a quick look)                       |
@@ -218,6 +218,8 @@ and the browser lane - what to run before opening a pull request.
 | `npx playwright test`     | e2e: theme without a flash, CSP violations, headers - desktop and mobile                  |
 | `npm run size`            | The bundle budgets on their own; `npm run build` already runs this                        |
 | `npm run size:update`     | Re-records those sizes after a change that legitimately grew a page                       |
+| `npm run speed`           | How long the first screen takes to open, on its own; `verify` already runs this           |
+| `npm run speed:update`    | Re-records that time after a change that legitimately slowed it, on an idle machine       |
 | `npm run contract`        | Regenerates the wire types, zod schemas and mocks from the contract                       |
 | `npm run post -- "Title"` | Starts a blog post from the template                                                      |
 | `npm run fonts`           | Re-vendors the fonts from upstream; never runs during a build                             |
@@ -226,7 +228,7 @@ and the browser lane - what to run before opening a pull request.
 | `npm run workers:build`   | Builds the workers from `src/workers` into `public/workers`                               |
 | `npm run probe:workers`   | Serves a page that starts a worker, to check a browser the lane cannot                    |
 
-`typecheck`, `lint`, `test`, `playwright test`, `size` and `contract` are the
+`typecheck`, `lint`, `test`, `playwright test`, `size`, `speed` and `contract` are the
 parts the two commands above are made of. They stay because a failing step is
 quicker to iterate on its own - not because there is an order to remember.
 
@@ -678,6 +680,32 @@ Nothing in the contract has been confirmed by the other side yet, so expect it
 to move. It costs little when it does: no application code names a wire type -
 the linter and the architecture test see to that - so a renamed schema reaches
 exactly one hand-written file, `src/test/contract.test.ts`.
+
+## How long the first screen may take to open
+
+`speed.json` holds how long a first visit waits until the drop zone can take a
+file, and **`npm run verify` measures it last**, after the browser lane and with
+nothing beside it. It is the median of seven openings with nothing cached, in
+Chromium, on a processor slowed four times and with 150 ms added to every
+request. A series over the limit is measured again, up to three times, and the
+quickest counts: a busy machine can only add to the time, so a page that really
+became slower is over the limit in all three. The number is for comparing the page with itself: it is not the time a
+visitor's own phone would show.
+
+Two limits stand over it, and they answer different questions:
+
+- **the recorded time plus `headroomPercent`** catches one change that slowed the
+  page. Machines differ, so each kind has a number of its own - `win32`, `ci` -
+  and `npm run speed:update` records it again, by a person and on an idle
+  machine. A kind nobody has recorded yet prints its time and is held by the
+  ceiling alone;
+- **`ceilingMs`** catches a page that slows down a little with every recording.
+  It holds on every machine, `speed:update` refuses to record a time over it, and
+  it is only changed by hand.
+
+The connection is not made narrower, because the local server sends files
+uncompressed and the time would be of bytes nobody downloads. What a page weighs
+is the next section.
 
 ## What a page is allowed to weigh
 
