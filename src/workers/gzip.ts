@@ -28,9 +28,7 @@ export async function compress(json: string): Promise<CompressResult> {
   const raw = new TextEncoder().encode(json);
   if (raw.byteLength < COMPRESS_ABOVE_BYTES) return { bytes: raw, compressed: false };
 
-  const stream = new Blob([raw as BlobPart])
-    .stream()
-    .pipeThrough(new CompressionStream("gzip"));
+  const stream = new Blob([raw]).stream().pipeThrough(new CompressionStream("gzip"));
   const chunks: Uint8Array[] = [];
   let length = 0;
   const reader = stream.getReader();

@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import {
@@ -80,8 +80,8 @@ beforeEach(() => {
 });
 
 describe("the conversion between the two units", () => {
-  it("gives back the offset that went in, on any text", () => {
-    fc.assert(
+  it("gives back the offset that went in, on any text", async () => {
+    await fc.assert(
       fc.property(text, (document) => {
         const index = astralIndex(document);
         const cpLength = document.length - (index?.length ?? 0);
@@ -93,14 +93,14 @@ describe("the conversion between the two units", () => {
     );
   });
 
-  it("never lands inside a character", () => {
+  it("never lands inside a character", async () => {
     /*
      * The other direction collapses rather than round-trips, and it has to: a
      * position inside a surrogate pair is not a code point at all. What it must
      * never do is hand back a position that splits a character, because a
      * highlight starting there is drawn over half of one.
      */
-    fc.assert(
+    await fc.assert(
       fc.property(text, (document) => {
         const index = astralIndex(document);
         const cpLength = document.length - (index?.length ?? 0);
@@ -116,8 +116,8 @@ describe("the conversion between the two units", () => {
 });
 
 describe("a place under any sequence of edits", () => {
-  it("stays inside the document", () => {
-    fc.assert(
+  it("stays inside the document", async () => {
+    await fc.assert(
       fc.property(
         text.chain((document) => fc.tuple(fc.constant(document), edits(document))),
         fc.nat(),
@@ -133,7 +133,7 @@ describe("a place under any sequence of edits", () => {
     );
   });
 
-  it("still brackets the same words after a sequence of edits around it", () => {
+  it("still brackets the same words after a sequence of edits around it", async () => {
     /*
      * The invariant the whole accumulator exists for, and the one examples do
      * not catch: whatever is typed above and below a fragment, and however many
@@ -143,7 +143,7 @@ describe("a place under any sequence of edits", () => {
      * it has an answer of its own.
      */
     const marked = "the words this finding is about";
-    fc.assert(
+    await fc.assert(
       fc.property(
         text,
         text,
@@ -186,14 +186,14 @@ describe("a place under any sequence of edits", () => {
     );
   });
 
-  it("moves by exactly the length of what was inserted above it", () => {
+  it("moves by exactly the length of what was inserted above it", async () => {
     /*
      * Equality, not "the highlight is still on the screen". The whole class of
      * defects this guards against is the one that moves a place by a character
      * or two per emoji above it, and a test that only asked whether something
      * was still highlighted would pass through every one of them.
      */
-    fc.assert(
+    await fc.assert(
       fc.property(text, text, fc.nat(), (head, inserted, tail) => {
         clearEdits();
         const at = head.length + (tail % 5);
@@ -220,8 +220,8 @@ describe("a finding stays on the words it was put on", () => {
    */
   const marked = "the marked fragment of this document";
 
-  it("through any sequence of edits above and below it", () => {
-    fc.assert(
+  it("through any sequence of edits above and below it", async () => {
+    await fc.assert(
       fc.property(text, text, (head, tail) => {
         clearEdits();
         clearSnapshots();

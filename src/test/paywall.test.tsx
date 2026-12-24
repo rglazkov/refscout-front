@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import * as React from "react";
+import type * as React from "react";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";

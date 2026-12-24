@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { EditorState } from "@codemirror/state";
 import { CompletionContext } from "@codemirror/autocomplete";
-import { foldable } from "@codemirror/language";
+import { ensureSyntaxTree, foldable } from "@codemirror/language";
 
 import { bibtexCompletion, loadBibtexExtension } from "../features/editor/bibtex-support";
 import {
@@ -149,10 +149,16 @@ describe("BibTeX folding and autocompletion", () => {
     ].join("\n");
 
     const bibtexExt = await loadBibtexExtension();
-    const state = EditorState.create({
+    const created = EditorState.create({
       doc,
       extensions: [bibtexExt],
     });
+    // A new state is given twenty milliseconds to read its text, and an editor
+    // on screen reads the rest in the background. There is no editor here, and
+    // on a busy machine twenty milliseconds pass before the reading starts, so
+    // it is finished by hand and the state takes the finished tree.
+    ensureSyntaxTree(created, doc.length, 10_000);
+    const state = created.update({}).state;
 
     const entryLine = state.doc.line(1);
     const fold = foldable(state, entryLine.from, entryLine.to);
