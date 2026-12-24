@@ -3,6 +3,21 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
+  plugins: [
+    /*
+     * A citation style and a CSL locale are imported as their text, the way the
+     * worker builder reads them, so the formatter is tested with the same files
+     * it ships with.
+     */
+    {
+      name: "csl-as-text",
+      transform(code, id) {
+        return /\.(csl|xml)$/.test(id)
+          ? { code: `export default ${JSON.stringify(code)};`, map: null }
+          : null;
+      },
+    },
+  ],
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },

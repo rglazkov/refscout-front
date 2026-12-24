@@ -4,7 +4,9 @@ import {
   parseDocument,
   readBibliography,
   readStructure,
+  writeBibliography,
   writeDocx,
+  type BibliographyRequest,
   type ParseRequest,
   type Parsed,
   type Reading,
@@ -12,6 +14,7 @@ import {
 
 import {
   assembleCall,
+  bibliographyCall,
   citationsCall,
   type parseCall,
   readCall,
@@ -28,10 +31,10 @@ import {
  * what comes back, so that the work can be run and tested without a worker at
  * all while still never running outside one in the product.
  *
- * Four calls rather than four workers. Reading a Word file and writing one back
+ * Five calls rather than five workers. Reading a Word file and writing one back
  * need the same kind of library and much of the same weight; a bibliography is
  * read again the moment it is edited, and read a second way when it is written
- * out in another format - both by citation-js. Splitting those across workers
+ * out in another format or set in a citation style - all by citation-js. Splitting those across workers
  * would mean shipping the same code twice and starting a second script to do
  * half of one job.
  *
@@ -44,9 +47,11 @@ type Work =
   | { readonly type: typeof parseCall; readonly payload: ParseRequest }
   | { readonly type: typeof readCall; readonly payload: ReadRequest }
   | { readonly type: typeof assembleCall; readonly payload: AssembleRequest }
-  | { readonly type: typeof citationsCall; readonly payload: CitationsRequest };
+  | { readonly type: typeof citationsCall; readonly payload: CitationsRequest }
+  | { readonly type: typeof bibliographyCall; readonly payload: BibliographyRequest };
 
-type Answer = Parsed | Reading | Uint8Array<ArrayBuffer> | readonly CitationRecord[];
+type Answer =
+  Parsed | Reading | Uint8Array<ArrayBuffer> | readonly CitationRecord[] | string;
 
 type Scope = {
   readonly addEventListener: (
@@ -84,6 +89,11 @@ scope.addEventListener("message", (event) => {
 
   if (event.data.type === assembleCall) {
     void writeDocx(event.data.payload.text).then(done, failed);
+    return;
+  }
+
+  if (event.data.type === bibliographyCall) {
+    void writeBibliography(event.data.payload).then(done, failed);
     return;
   }
 

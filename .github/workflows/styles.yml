@@ -1,0 +1,84 @@
+# The citation styles live in this repository and the build reads them off the
+# disk, so a bibliography set in a style never depends on GitHub being up, and a
+# style changed upstream never changes what a person downloads without review.
+#
+# Keeping them current is this job's work instead. It runs weekly, fetches the
+# published files, regenerates the snapshots of every style's output and opens a
+# pull request when anything moved - so a change in how a style sets a reference
+# is read as a diff of reference lists before it ships.
+#
+# It needs Settings -> Actions -> General -> "Allow GitHub Actions to create and
+# approve pull requests", like the fonts job.
+name: styles
+
+on:
+  schedule:
+    - cron: "0 5 * * 2"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      - name: Fetch the published styles and locale
+        run: npm run csl
+
+      - name: Has anything moved
+        id: moved
+        run: |
+          if git diff --quiet -- src/lib/parse/csl; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Citation styles are already current." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # The snapshots are what a reviewer reads: the same reference list set in
+      # each style, before and after. They are regenerated here so the pull
+      # request carries them, and the build then runs every check over the
+      # result, because a pull request opened by a workflow starts no others.
+      - name: Regenerate the style snapshots and build
+        if: steps.moved.outputs.changed == 'true'
+        run: |
+          npx vitest run src/test/styles.test.ts -u
+          npm run build
+          npm run size
+
+      - name: Open a pull request
+        if: steps.moved.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          branch="styles/$(date -u +%Y-%m-%d-%H%M)"
+          gh label create dependencies --color ededed --force >/dev/null 2>&1 || true
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add src/lib/parse/csl src/test/__snapshots__/styles.test.ts.snap
+          git commit -m "Update the vendored citation styles"
+          git push --set-upstream origin "$branch"
+
+          gh pr create \
+            --title "Update the vendored citation styles" \
+            --label dependencies \
+            --body "$(printf '%s\n' \
+              "The Citation Style Language project has published new versions of" \
+              "the styles in \`src/lib/parse/csl\`, fetched by \`npm run csl\`." \
+              "" \
+              "\`src/test/__snapshots__/styles.test.ts.snap\` holds the same" \
+              "reference list set in every style: its diff is how each style now" \
+              "sets a reference. The build and the bundle budgets ran on this" \
+              "branch before the pull request was opened.")"

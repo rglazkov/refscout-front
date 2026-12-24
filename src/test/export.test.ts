@@ -12,6 +12,29 @@ import { AWKWARD_BIB, NESTED_MARKDOWN, TEX_WITH_INPUT } from "./corpus";
  * and both the main check and a comparison read it from there - which is why
  * this suite asks the rule directly rather than through either screen.
  */
+
+/**
+ * What a bibliography is offered as: the file itself, its entries as RIS and as
+ * CSL-JSON, the list set in each of the five styles as Word and as plain text,
+ * and the same characters as plain text.
+ */
+const BIB_FORMATS = [
+  "bib",
+  "ris",
+  "json",
+  "apa.docx",
+  "apa.txt",
+  "ieee.docx",
+  "ieee.txt",
+  "vancouver.docx",
+  "vancouver.txt",
+  "chicago.docx",
+  "chicago.txt",
+  "mla.docx",
+  "mla.txt",
+  "txt",
+] as const;
+
 describe("the format a document comes back in", () => {
   it.each([
     ["docx", "docx"],
@@ -138,7 +161,7 @@ describe("the formats a document may be saved as", () => {
     ["md", ["md", "docx", "txt"]],
     ["tex", ["tex", "txt"]],
     ["gls", ["gls", "txt"]],
-    ["bib", ["bib", "ris", "txt"]],
+    ["bib", BIB_FORMATS],
     ["pdf", ["txt"]],
     ["txt", ["txt"]],
   ] as const)("a %s is offered as %j", (format, offered) => {
@@ -156,17 +179,22 @@ describe("the formats a document may be saved as", () => {
     expect(downloadFormatsOf("tex")).not.toContain("docx");
     expect(downloadFormatsOf("bib")).not.toContain("docx");
     expect(downloadFormatsOf("docx")).not.toContain("tex");
-    // And RIS is offered where there are entries to read, and nowhere else.
+    // And RIS, CSL-JSON and the styles are offered where there are entries to
+    // read, and nowhere else.
     for (const format of sourceFormats) {
       if (format === "bib") continue;
       expect(downloadFormatsOf(format)).not.toContain("ris");
+      expect(downloadFormatsOf(format)).not.toContain("json");
+      expect(downloadFormatsOf(format).some((target) => target.includes("."))).toBe(
+        false,
+      );
     }
   });
 
   it("reads the text itself when there was never a file", () => {
     // Pasted text has no format to go back to, so what it turned out to be is
     // the only thing there is to read.
-    expect(downloadFormatsOf("typed", "bibtex")).toEqual(["bib", "ris", "txt"]);
+    expect(downloadFormatsOf("typed", "bibtex")).toEqual(BIB_FORMATS);
     expect(downloadFormatsOf("typed", "latex")).toEqual(["tex", "txt"]);
     expect(downloadFormatsOf("typed", "markdown")).toEqual(["md", "docx", "txt"]);
     expect(downloadFormatsOf("typed", "unknown")).toEqual(["txt"]);

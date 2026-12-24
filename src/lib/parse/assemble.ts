@@ -68,7 +68,19 @@ function escapeHtml(value: string): string {
  * and no path opens from somebody else's text to markup on a page.
  */
 export async function assembleDocx(text: string): Promise<Uint8Array<ArrayBuffer>> {
-  const html = markdown().render(text);
+  return assembleDocxFromHtml(markdown().render(text));
+}
+
+/**
+ * The bytes of a `.docx` out of a body of HTML. Two kinds of text reach it: a
+ * Word document that became markdown, and a bibliography a citation style has
+ * set, whose italics and small capitals are part of what the style asked for.
+ * Either way the HTML is a string that goes straight into the assembler and
+ * never into a DOM.
+ */
+export async function assembleDocxFromHtml(
+  html: string,
+): Promise<Uint8Array<ArrayBuffer>> {
   let built: unknown;
   try {
     // No document options are given, and that is the decision rather than an

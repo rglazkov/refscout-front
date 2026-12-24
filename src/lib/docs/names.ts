@@ -1,4 +1,11 @@
-import { isTextFormat, type DetectedKind, type SourceFormat } from "@/lib/domain";
+import {
+  citationStyles,
+  isTextFormat,
+  styledExtensions,
+  styledTarget,
+  type DetectedKind,
+  type SourceFormat,
+} from "@/lib/domain";
 
 /**
  * A document's name arrives from someone else's file system and ends up in the
@@ -87,7 +94,8 @@ function typedExtensionOf(detected: DetectedKind): string {
 
 /**
  * Every extension this document may be handed back under, the one the rule
- * chose standing first.
+ * chose standing first. A list set in a citation style is named by its style
+ * and its file, `apa.docx`.
  *
  * The list is worked out from what the text *is*, and that is the whole of its
  * design. A fixed list of every format the product knows would offer to save a
@@ -100,8 +108,8 @@ function typedExtensionOf(detected: DetectedKind): string {
  * So only three kinds of entry are ever in the list, and each of them is true.
  * The format it came in, always first and labelled as such. A format the
  * product genuinely converts to: `.docx` from markdown, which is built in a
- * worker, and `.ris` from a bibliography, which is read by citation-js and
- * written out again. And `.txt`, which is not a conversion at all but the same
+ * worker, and from a bibliography `.ris`, CSL-JSON and the list set in a
+ * citation style, all read by citation-js and written out again. And `.txt`, which is not a conversion at all but the same
  * characters under the plainest extension there is - offered because a tool
  * downstream sometimes asks for one, and honest because nothing about the text
  * is claimed by it.
@@ -124,8 +132,16 @@ export function downloadFormatsOf(
   if (native === "md") offered.push("docx");
   // A bibliography is the one text whose entries the product reads apart from
   // the characters they are written in, so it is the one that can be written
-  // out in another bibliographic format.
-  if (native === "bib") offered.push("ris");
+  // out in another bibliographic format - RIS, CSL-JSON - and set in a citation
+  // style, each style as Word or as plain text.
+  if (native === "bib") {
+    offered.push("ris", "json");
+    for (const style of citationStyles) {
+      for (const extension of styledExtensions) {
+        offered.push(styledTarget(style, extension));
+      }
+    }
+  }
 
   if (native !== "txt") offered.push("txt");
   return offered;

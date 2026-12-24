@@ -1,5 +1,11 @@
 import { sha256Hex } from "@/lib/docs/units";
-import { isTextFormat, type CitationRecord, type SourceFormat } from "@/lib/domain";
+import {
+  isTextFormat,
+  type CitationRecord,
+  type CitationStyle,
+  type SourceFormat,
+  type StyledExtension,
+} from "@/lib/domain";
 
 import { ParseFailure } from "./failure";
 import { measure } from "./quality";
@@ -124,6 +130,32 @@ export async function readBibliography(text: string): Promise<readonly CitationR
   const { readCitations } = await import("./bib");
   return readCitations(text);
 }
+
+/**
+ * A bibliography in another shape: set in a citation style as Word or plain
+ * text, or handed over as CSL-JSON. The engine and the style files are reached
+ * from here so that they arrive with the press that asked for them - a person
+ * who never chooses a style never downloads citeproc.
+ */
+export async function writeBibliography(
+  request: BibliographyRequest,
+): Promise<string | Uint8Array<ArrayBuffer>> {
+  const { cslJson, formatBibliography } = await import("./styles");
+  if (request.style === null) return cslJson(request.text);
+  return formatBibliography(request.text, request.style, request.extension);
+}
+
+/**
+ * What a bibliography is to become. No style means CSL-JSON, which is the
+ * entries themselves rather than a list set from them.
+ */
+export type BibliographyRequest =
+  | { readonly text: string; readonly style: null; readonly extension: "json" }
+  | {
+      readonly text: string;
+      readonly style: CitationStyle;
+      readonly extension: StyledExtension;
+    };
 
 /**
  * A Word file, written back out of the markdown it became. The one format the

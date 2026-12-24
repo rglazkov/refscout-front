@@ -6,6 +6,7 @@
 import { type ResolveRequest, type ResolveResult } from "@/lib/anchor/resolve";
 import { type CitationRecord } from "@/lib/domain";
 import { type DiffResult } from "@/lib/diff/text";
+import { type BibliographyRequest } from "@/lib/parse";
 import { type Reading } from "@/lib/parse/reading";
 import { type ParseRequest, type Parsed, type PdfResources } from "@/lib/parse/types";
 import { publicPath } from "@/lib/public-path";
@@ -15,6 +16,7 @@ import { type DiffRequest } from "./diff.worker";
 import { type CompressRequest, type CompressResult } from "./gzip";
 import {
   assembleCall,
+  bibliographyCall,
   citationsCall,
   compressCall,
   diffCall,
@@ -268,6 +270,25 @@ export function readBibliographyOf(
     options,
   );
 }
+
+/**
+ * Sets a bibliography in a citation style, or writes its entries out as
+ * CSL-JSON, and hands back the file's contents - bytes for Word, text for the
+ * rest. It goes to the parsers' pool because citation-js is already there; the
+ * style engine and the one style file asked for arrive with the call.
+ */
+export function writeBibliographyFile(
+  request: BibliographyRequest,
+  options: RunOptions = {},
+): Promise<string | Uint8Array<ArrayBuffer>> {
+  return parser.ask<BibliographyRequest, string | Uint8Array<ArrayBuffer>>(
+    bibliographyCall,
+    request,
+    options,
+  );
+}
+
+export { type BibliographyRequest };
 
 /**
  * Compares two texts in a worker. The whole of the comparison happens there:

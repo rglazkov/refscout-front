@@ -90,6 +90,8 @@ const dynamicKeys: readonly RegExp[] = [
   /^access\.(description|reason)\./,
   // The three sign-in providers, read from the list of them.
   /^account\.provider\./,
+  // The citation styles of the download menu, read from the list of them.
+  /^download\.styles\.(names|editions)\./,
   // States read from a value rather than written out: the extraction state of a
   // document, the state of a venue fetch, the state of a job, a severity, a
   // reason a document is not taking part, a settings choice, a syntax.

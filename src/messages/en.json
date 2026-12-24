@@ -334,7 +334,27 @@
       "gls": "LaTeX glossary",
       "bib": "BibTeX",
       "ris": "for Zotero, Mendeley, EndNote",
+      "json": "CSL-JSON",
       "txt": "plain text"
+    },
+    "styles": {
+      "title": "Formatted list",
+      "names": {
+        "apa": "APA",
+        "ieee": "IEEE",
+        "vancouver": "Vancouver",
+        "chicago": "Chicago",
+        "mla": "MLA"
+      },
+      "editions": {
+        "apa": "7th edition",
+        "ieee": "2023 guide",
+        "vancouver": "NLM",
+        "chicago": "18th edition",
+        "mla": "9th edition"
+      },
+      "save": "{style} as .{extension}",
+      "note": "A formatted list is text set from your entries, so a reference manager will not read it back — for that, take .ris or CSL-JSON."
     },
     "notes": {
       "ris": "The entries are read and written out again in the other format's fields, so this file is your bibliography rather than your file."

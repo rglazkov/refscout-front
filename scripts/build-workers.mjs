@@ -64,8 +64,12 @@ const define = { global: "globalThis" };
  * exactly the thing the box exists to keep out - and it costs nothing to avoid,
  * because the bytes are the same bytes either way and the worker is already
  * fetched once and kept.
+ *
+ * The citation styles and their locale are built in the same way, as text: a
+ * style file is an XML document the formatter reads, and it reaches the worker
+ * inside a chunk of its own, loaded when that style is chosen.
  */
-const loader = { ".ttf": "binary" };
+const loader = { ".ttf": "binary", ".csl": "text", ".xml": "text" };
 
 rmSync(outdir, { recursive: true, force: true });
 

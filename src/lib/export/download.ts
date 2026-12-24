@@ -1,6 +1,7 @@
 import { docRegistry, downloadName } from "@/lib/docs";
 import { type Eol } from "@/lib/docs/canonical";
-import { assembleDocxFile, readBibliographyOf } from "@/workers";
+import { readStyledTarget } from "@/lib/domain";
+import { assembleDocxFile, readBibliographyOf, writeBibliographyFile } from "@/workers";
 
 import { toRis } from "./ris";
 
@@ -39,6 +40,7 @@ export function download(content: BlobPart, fileName: string, mediaType: string)
 const MEDIA_TYPES: Readonly<Record<string, string>> = {
   bib: "application/x-bibtex;charset=utf-8",
   ris: "application/x-research-info-systems;charset=utf-8",
+  json: "application/vnd.citationstyles.csl+json;charset=utf-8",
   tex: "application/x-tex;charset=utf-8",
   gls: "application/x-tex;charset=utf-8",
   md: "text/markdown;charset=utf-8",
@@ -63,9 +65,11 @@ export type FileForm = { readonly hadBom: boolean; readonly eol: Eol };
  *
  * Three ways out of it, and only two of them make anything. `.docx` is a
  * container and is built: the markdown goes to the worker and comes back as
- * bytes. `.ris` is a conversion and is written: the bibliography goes to the
+ * bytes. A bibliography's conversions are written: for `.ris` it goes to the
  * same worker, comes back as entries with their fields, and is written out
- * again in the other format's tags.
+ * again in the other format's tags; for CSL-JSON and for a list set in a
+ * citation style the worker writes the whole file, because the style engine
+ * lives there.
  *
  * Everything else is already text and is written as it stands, because printing
  * a `.tex` back through a library would hand its author a correct file with a
@@ -77,12 +81,44 @@ export async function saveDocument(input: {
   readonly text: string;
   readonly documentName: string;
   readonly suffix?: string;
+  /** An extension, or a citation style and the file it is set into: `apa.docx`. */
   readonly extension: string;
   /** Absent for a text that never came from a file, which has no form to restore. */
   readonly form?: FileForm;
 }): Promise<void> {
+  const styled = readStyledTarget(input.extension);
+  if (styled !== null) {
+    // The style is in the name, so two lists set from one bibliography do not
+    // overwrite each other in the downloads folder.
+    const contents = await writeBibliographyFile({
+      text: input.text,
+      style: styled.style,
+      extension: styled.extension,
+    });
+    download(
+      contents,
+      downloadName(
+        input.documentName,
+        `${input.suffix ?? ""}-${styled.style}`,
+        styled.extension,
+      ),
+      mediaTypeFor(styled.extension),
+    );
+    return;
+  }
+
   const fileName = downloadName(input.documentName, input.suffix ?? "", input.extension);
   const mediaType = mediaTypeFor(input.extension);
+
+  if (input.extension === "json") {
+    const contents = await writeBibliographyFile({
+      text: input.text,
+      style: null,
+      extension: "json",
+    });
+    download(contents, fileName, mediaType);
+    return;
+  }
 
   if (input.extension === "docx") {
     const bytes = await assembleDocxFile({ text: input.text });

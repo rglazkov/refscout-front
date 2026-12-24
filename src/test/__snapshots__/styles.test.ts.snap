@@ -1,0 +1,36 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`a bibliography set in a citation style > apa as plain text 1`] = `
+"Knuth, D. E. (1984). Literate Programming. Addison-Wesley.
+Smith, J., Müller, J., & van der Berg, A. (2020). Ligatures ﬁt “quotes” — measured at 10 nm with α and β. Nature, 580(7802), 123–130. https://doi.org/10.1038/s41586-020-2012-7
+王小明. (2021). Learning from small samples. Proceedings of the 38th International Conference on Machine Learning, 1–9.
+"
+`;
+
+exports[`a bibliography set in a citation style > chicago as plain text 1`] = `
+"Knuth, Donald E. Literate Programming. Addison-Wesley, 1984.
+Smith, John, Jörg Müller, and Anna van der Berg. “Ligatures ﬁt ‘Quotes’ — Measured at 10 Nm with α and β.” Nature 580, no. 7802 (2020): 123–30. https://doi.org/10.1038/s41586-020-2012-7.
+王小明. “Learning from Small Samples.” Proceedings of the 38th International Conference on Machine Learning, 2021, 1–9.
+"
+`;
+
+exports[`a bibliography set in a citation style > ieee as plain text 1`] = `
+"[1] J. Smith, J. Müller, and A. van der Berg, “Ligatures ﬁt ‘quotes’ — measured at 10 nm with α and β,” Nature, vol. 580, no. 7802, pp. 123–130, 2020, doi: 10.1038/s41586-020-2012-7.
+[2] D. E. Knuth, Literate Programming. Reading, MA: Addison-Wesley, 1984.
+[3] 王小明, “Learning from small samples,” in Proceedings of the 38th International Conference on Machine Learning, 2021, pp. 1–9.
+"
+`;
+
+exports[`a bibliography set in a citation style > mla as plain text 1`] = `
+"Knuth, Donald E. Literate Programming. Addison-Wesley, 1984.
+Smith, John, et al. “Ligatures ﬁt ‘Quotes’ — Measured at 10 Nm with α and β.” Nature, vol. 580, no. 7802, 2020, pp. 123–30, https://doi.org/10.1038/s41586-020-2012-7.
+王小明. “Learning from Small Samples.” Proceedings of the 38th International Conference on Machine Learning, 2021, pp. 1–9.
+"
+`;
+
+exports[`a bibliography set in a citation style > vancouver as plain text 1`] = `
+"1. Smith J, Müller J, van der Berg A. Ligatures ﬁt “quotes” — measured at 10 nm with α and β. Nature. 2020;580(7802):123–30. doi:10.1038/s41586-020-2012-7
+2. Knuth DE. Literate Programming. Reading, MA: Addison-Wesley; 1984.
+3. 王小明. Learning from small samples. In: Proceedings of the 38th International Conference on Machine Learning. 2021. p. 1–9.
+"
+`;

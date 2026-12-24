@@ -150,18 +150,88 @@ function closingBrace(text: string, opening: number): number {
  * missing from their manuscript.
  */
 export function readCitations(text: string): readonly CitationRecord[] {
-  let items: readonly CslItem[];
+  return (readCslItems(text) as readonly CslItem[]).map(citation);
+}
+
+/**
+ * The entries as CSL - the shape a citation style is applied to, and the shape
+ * a reference manager imports as CSL-JSON. Returned as citation-js gave them,
+ * because both of those want every field it read and not only the ones the
+ * product names.
+ */
+export function readCslItems(text: string): readonly Record<string, unknown>[] {
+  const guarded = guardSpaces(text);
+  let items: readonly Record<string, unknown>[];
   try {
-    items = plugins.input.chain(text, {
+    items = plugins.input.chain(guarded.text, {
       forceType: "@biblatex/text",
       // The graph is citation-js's record of which format the entry came
       // through, for turning it back into that format. Nothing here goes back.
       generateGraph: false,
-    }) as readonly CslItem[];
+    }) as readonly Record<string, unknown>[];
   } catch {
     throw new ParseFailure("BIB_CONVERT_FAILED");
   }
-  return items.map(citation);
+  return items.map((item) => guarded.restore(item) as Record<string, unknown>);
+}
+
+/**
+ * The spaces BibTeX does not know and the person typed on purpose.
+ *
+ * The reader treats everything a regular expression calls whitespace as the
+ * space between two words and folds it into one ASCII space - which is right
+ * for line breaks and runs of spaces inside a field, and wrong for a
+ * non-breaking space before a unit, a narrow space in a number or a thin space
+ * in an initial. Those are characters of the entry, and a typography check
+ * reads exactly them. So each is swapped for a private character the reader
+ * passes through as a letter, and swapped back in what it returns.
+ *
+ * The private characters come from a plane no text uses. A file that does use
+ * them is read without the guard, because a swap that cannot be undone
+ * unambiguously is worse than the space it protects.
+ */
+const GUARDED_SPACE = /[\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]/gu;
+const GUARD_BASE = 0xf0000;
+const GUARD_RANGE = /[\u{f0000}-\u{f00ff}]/u;
+
+function guardSpaces(text: string): {
+  readonly text: string;
+  readonly restore: (value: unknown) => unknown;
+} {
+  if (GUARD_RANGE.test(text) || !GUARDED_SPACE.test(text)) {
+    return { text, restore: (value) => value };
+  }
+  GUARDED_SPACE.lastIndex = 0;
+
+  const toGuard = new Map<string, string>();
+  const guarded = text.replace(GUARDED_SPACE, (space) => {
+    let mark = toGuard.get(space);
+    if (mark === undefined) {
+      mark = String.fromCodePoint(GUARD_BASE + toGuard.size);
+      toGuard.set(space, mark);
+    }
+    return mark;
+  });
+
+  // An address field comes back percent-encoded, so the encoded mark is put
+  // back as the encoded space.
+  const pairs = [...toGuard].flatMap(([space, mark]) => [
+    [mark, space],
+    [encodeURIComponent(mark), encodeURIComponent(space)],
+  ]);
+  const restoreText = (value: string): string =>
+    pairs.reduce((out, [from = "", to = ""]) => out.split(from).join(to), value);
+  const restore = (value: unknown): unknown => {
+    if (typeof value === "string") return restoreText(value);
+    if (Array.isArray(value)) return value.map(restore);
+    if (typeof value === "object" && value !== null) {
+      return Object.fromEntries(
+        Object.entries(value).map(([key, inner]) => [key, restore(inner)]),
+      );
+    }
+    return value;
+  };
+  return { text: guarded, restore };
 }
 
 /**

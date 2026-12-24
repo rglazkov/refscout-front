@@ -61,9 +61,10 @@ declare module "@turbodocx/html-to-docx/dist/html-to-docx.browser.esm.js" {
 }
 
 /**
- * citation-js, which ships no types. Two things are used of it and both are its
- * input chain, so those are what is declared and a call to anything else is a
- * type error rather than `any`.
+ * citation-js, which ships no types. Three things are used of it: its input
+ * chain, its output formatter, and the registers its CSL plugin keeps styles and
+ * locales in. Those are what is declared, and a call to anything else is a type
+ * error rather than `any`.
  *
  * `chainLink` stops at the entries a BibTeX file holds, before they are
  * converted into anything: it is what answers "where are the entries and what
@@ -87,11 +88,60 @@ declare module "@citation-js/core" {
         },
       ) => unknown;
     };
+    readonly output: {
+      /**
+       * `bibliography` is the CSL plugin's formatter: it sets the entries in the
+       * named style and hands back one string, or one string per entry.
+       */
+      readonly format: (
+        name: "bibliography",
+        data: readonly Record<string, unknown>[],
+        options: {
+          readonly template: string;
+          readonly lang: string;
+          readonly format: "html" | "text";
+          readonly asEntryArray?: boolean;
+        },
+      ) => unknown;
+    };
+    readonly config: {
+      readonly get: (plugin: "@csl") => {
+        readonly styles: CslRegister;
+        readonly locales: CslRegister;
+      };
+    };
+  };
+
+  /** A named store of CSL files; adding under a name that exists replaces it. */
+  type CslRegister = {
+    readonly add: (name: string, xml: string) => void;
+    readonly has: (name: string) => boolean;
   };
 }
 
 /** The BibTeX reader for citation-js. Imported for its effect: it registers itself. */
 declare module "@citation-js/plugin-bibtex";
+
+/**
+ * The CSL formatter for citation-js, which brings the citeproc engine with it.
+ * Imported for its effect: it registers itself.
+ */
+declare module "@citation-js/plugin-csl";
+
+/**
+ * A citation style or a CSL locale, imported as its text. The files are kept in
+ * the repository as the style authors publish them, and the worker builder reads
+ * them as strings, so the worker that formats a bibliography never fetches one.
+ */
+declare module "*.csl" {
+  const xml: string;
+  export default xml;
+}
+
+declare module "*.xml" {
+  const xml: string;
+  export default xml;
+}
 
 /**
  * A font file, imported for its bytes.

@@ -23,6 +23,7 @@
     "contract:check": "node scripts/check-contract.mjs",
     "contract:extract": "node scripts/extract-contract.mjs",
     "fonts": "node scripts/sync-fonts.mjs",
+    "csl": "node scripts/sync-csl.mjs",
     "brand:assets": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/generate-brand-assets.mjs",
     "pdfjs:assets": "node scripts/copy-pdfjs-assets.mjs",
     "workers:build": "node scripts/build-workers.mjs",

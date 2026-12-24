@@ -148,9 +148,12 @@ describe("the workers", () => {
       for (const specifier of file.imports) {
         if (heavy.some((library) => specifier.startsWith(library))) {
           // The modules themselves are the leaves that `import()` reaches: one
-          // per format on the way in, the assembler on the way out, and the
-          // tokeniser the preview fetches when a markdown document is opened.
-          if (/^src\/lib\/parse\/(pdf|docx|bib|latex|assemble)\.ts$/.test(file.path)) {
+          // per format on the way in, the assembler and the citation styles on
+          // the way out, and the tokeniser the preview fetches when a markdown
+          // document is opened.
+          if (
+            /^src\/lib\/parse\/(pdf|docx|bib|latex|assemble|styles)\.ts$/.test(file.path)
+          ) {
             continue;
           }
           if (file.path === "src/features/editor/markdown.ts") continue;

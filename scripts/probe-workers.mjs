@@ -61,7 +61,7 @@ try {
   });
   steps.push("starts");
 
-  const ask = (payload) => new Promise((resolve, reject) => {
+  const ask = (payload, type = "parse") => new Promise((resolve, reject) => {
     const id = String(Math.random());
     const listen = (event) => {
       if (event.data.id !== id) return;
@@ -70,13 +70,20 @@ try {
     };
     worker.addEventListener("message", listen);
     setTimeout(() => reject(new Error("no answer in 40s")), 40000);
-    worker.postMessage({ id, type: "parse", payload });
+    worker.postMessage({ id, type, payload });
   });
 
   const text = await ask({ bytes: new TextEncoder().encode("plain text"), format: "txt" });
   steps.push("reads text (" + text.extracted.text + ")");
   const pdf = await ask({ bytes: bytesOf("${pdf}"), format: "pdf" });
   steps.push("reads PDF (" + pdf.pageCount + " page, " + pdf.extracted.text.trim().slice(0, 24) + ")");
+  // A bibliography set in a citation style: the style engine and the style file
+  // are chunks of their own, fetched by the worker when the style is asked for.
+  const bib = "@article{a, author={Smith, John}, title={Ten\\u00a0nm}, journal={Nature}, year={2020}}";
+  const apa = await ask({ text: bib, style: "apa", extension: "txt" }, "bibliography");
+  steps.push("sets APA (" + apa.trim() + ")");
+  const word = await ask({ text: bib, style: "chicago", extension: "docx" }, "bibliography");
+  steps.push("writes Chicago as Word (" + word.byteLength + " bytes)");
   say("OK — " + steps.join(", "));
 } catch (cause) {
   say("FAILED after [" + steps.join(", ") + "]: " + cause.message);

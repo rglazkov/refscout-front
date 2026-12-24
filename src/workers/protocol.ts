@@ -40,10 +40,10 @@ export type WorkerReply<R = unknown> =
 export const readyReply: WorkerReply<never> = { id: "", type: "ready" };
 
 /**
- * The names of the calls a document worker answers. Four, because the ways out
+ * The names of the calls a document worker answers. Five, because the ways out
  * of a format belong with the way in: a Word file is read and written by the
- * same libraries, and a bibliography is read for its places and read again for
- * its fields by one library. A second worker for either way out would ship it
+ * same libraries, and a bibliography is read for its places, read again for its
+ * fields and set in a citation style by one library. A second worker for either way out would ship it
  * twice.
  */
 export const parseCall = "parse" as const;
@@ -69,6 +69,14 @@ export const assembleCall = "assemble" as const;
 export const citationsCall = "citations" as const;
 
 export type CitationsRequest = { readonly text: string };
+
+/**
+ * Setting a bibliography in a citation style, or writing its entries out as
+ * CSL-JSON. It is the same worker again because it is the same library: the
+ * entries are read by citation-js, which is already here, and only the style
+ * engine arrives with the call.
+ */
+export const bibliographyCall = "bibliography" as const;
 
 export type ReadRequest = {
   readonly text: string;

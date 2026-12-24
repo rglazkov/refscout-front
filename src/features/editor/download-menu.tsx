@@ -7,6 +7,13 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/cn";
+import {
+  citationStyles,
+  readStyledTarget,
+  styledExtensions,
+  styledTarget,
+  type CitationStyle,
+} from "@/lib/domain";
 
 /**
  * Taking the text away as a file, and choosing what kind of file.
@@ -100,6 +107,15 @@ export function DownloadMenu({
   };
 
   const first = formats[0] ?? "txt";
+  // A list set in a citation style is a row of its own in a section of its
+  // own: five styles each saved two ways would otherwise be ten rows looking
+  // like ten formats, when they are five choices of how the list reads.
+  const plain = formats.filter((format) => readStyledTarget(format) === null);
+  const styles = citationStyles.filter((style) =>
+    styledExtensions.some((extension) =>
+      formats.includes(styledTarget(style, extension)),
+    ),
+  );
 
   if (inactive || formats.length < 2) {
     return (
@@ -140,9 +156,16 @@ export function DownloadMenu({
           />
         </Download>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-auto min-w-64 p-1.5">
+      {/* A set width rather than the width of the longest line: the sentences
+          under the list would otherwise stretch the panel past the edge of a
+          phone, taking the style buttons with it. It never outgrows the room
+          beside the button, and scrolls when a short screen cannot hold it. */}
+      <PopoverContent
+        align="end"
+        className="max-h-(--radix-popover-content-available-height) w-80 max-w-(--radix-popover-content-available-width) overflow-y-auto p-1.5"
+      >
         <ul aria-label={t("menuLabel")}>
-          {formats.map((extension, index) => (
+          {plain.map((extension, index) => (
             <li key={extension}>
               <button
                 type="button"
@@ -174,6 +197,9 @@ export function DownloadMenu({
             session. It is said only where the file that comes out is not the
             person's document at all - a bibliography written out in another
             format's fields - and a list holds at most one of these. */}
+        {styles.length === 0 ? null : (
+          <StyleRows styles={styles} formats={formats} saving={saving} onSave={save} />
+        )}
         {formats.filter(hasNote).map((extension) => (
           <p
             key={extension}
@@ -200,6 +226,73 @@ const NOTED = new Set(["ris"]);
 
 function hasNote(extension: string): boolean {
   return NOTED.has(extension);
+}
+
+/**
+ * The bibliography set in a citation style: one row per style, the style's
+ * name and the edition its file follows, and the two files the list can be
+ * saved as. The sentence under the rows says what a set list is - text, which
+ * a reference manager will not read back - at the moment somebody is choosing
+ * one.
+ */
+function StyleRows({
+  styles,
+  formats,
+  saving,
+  onSave,
+}: {
+  readonly styles: readonly CitationStyle[];
+  readonly formats: readonly string[];
+  readonly saving: string | null;
+  readonly onSave: (target: string) => void;
+}) {
+  const t = useTranslations("download.styles");
+  const headingId = React.useId();
+
+  return (
+    <section aria-labelledby={headingId} className="mt-1.5 border-t pt-1.5">
+      <h3 id={headingId} className="px-2 pt-1 pb-1.5 text-xs font-semibold">
+        {t("title")}
+      </h3>
+      <ul>
+        {styles.map((style) => (
+          <li key={style} className="flex items-center gap-2 px-2 py-1">
+            <span className="text-sm font-medium">{t(`names.${style}`)}</span>
+            <span className="text-xs text-muted-foreground">
+              {t(`editions.${style}`)}
+            </span>
+            <span className="ms-auto flex gap-1 ps-3">
+              {styledExtensions
+                .map((extension) => ({
+                  extension,
+                  target: styledTarget(style, extension),
+                }))
+                .filter(({ target }) => formats.includes(target))
+                .map(({ extension, target }) => (
+                  <Button
+                    key={target}
+                    type="button"
+                    size="xs"
+                    variant="outlinedOnPopover"
+                    data-testid={`download-as-${target}`}
+                    aria-label={t("save", { style: t(`names.${style}`), extension })}
+                    aria-busy={saving === target}
+                    onClick={() => onSave(target)}
+                  >
+                    {saving === target ? (
+                      <LoaderIcon className="animate-spin" aria-hidden="true" />
+                    ) : null}
+                    {/* An extension is an identifier, so it is mono. */}
+                    <span className="font-mono">.{extension}</span>
+                  </Button>
+                ))}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="border-t px-2 pt-2 pb-1 text-xs text-muted-foreground">{t("note")}</p>
+    </section>
+  );
 }
 
 /**
