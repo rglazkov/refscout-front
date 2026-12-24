@@ -11,8 +11,9 @@ import { motionTransition } from "@/components/motion/transitions";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ZoneBoundary } from "@/components/shell/zone-boundary";
+import { checkIds } from "@/features/checks";
 import { cn } from "@/lib/cn";
-import { type BufferItem, moduleIds } from "@/lib/domain";
+import { type BufferItem } from "@/lib/domain";
 import { useIntakeApi } from "@/features/intake/intake-context";
 import { DocumentPlan } from "@/features/plan/document-plan";
 import { lockOf } from "@/features/plan/compute";
@@ -149,7 +150,7 @@ export function DocumentCard({
             >
               {t("checkFor")}
             </span>
-            {moduleIds.map((module) => (
+            {checkIds().map((module) => (
               <CheckToggle
                 key={module}
                 module={module}

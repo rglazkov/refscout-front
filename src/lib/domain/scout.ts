@@ -17,6 +17,10 @@ export const sourceIds = [
   "datacite",
   "unpaywall",
   "europepmc",
+  "openlibrary",
+  "dblp",
+  "hal",
+  "ietf",
 ] as const;
 
 export type SourceId = (typeof sourceIds)[number];

@@ -198,7 +198,8 @@ describe("connecting a module is its codes and one renderer", () => {
    * the shared code would mean the next one has to be named there too, and the
    * screen would slowly become four screens sharing a file.
    *
-   * The place a module may be named is its own renderer of details, and the
+   * The place a module may be named is its own renderer in `modules/`, the
+   * shared renderer of details, and the
    * card's decision to open Cite over the page instead of in the grid - which
    * is not about the shape of Cite's findings but about the shape of its
    * screen, a claim with its candidates being a screenful.
@@ -209,6 +210,7 @@ describe("connecting a module is its codes and one renderer", () => {
         (file.path.startsWith("src/features/results/") ||
           file.path.startsWith("src/lib/normalize/")) &&
         !file.path.startsWith("src/features/results/details/") &&
+        !file.path.startsWith("src/features/results/modules/") &&
         !file.path.startsWith("src/features/results/cite-overlay"),
     );
     const named = /"(bibcheck|glossary|presubmit)"/;

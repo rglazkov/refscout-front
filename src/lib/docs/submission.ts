@@ -2,6 +2,7 @@ import {
   type BufferItem,
   type SubmitDocument,
   type SubmitJobRequest,
+  sendableVenue,
 } from "@/lib/domain";
 
 import { astralIndex } from "@/lib/anchor/units";
@@ -90,8 +91,9 @@ export async function buildSubmission(
       textSha256,
       cpLength,
       // A venue whose requirements never arrived is not a venue for the check:
-      // what PreSubmit reads is the text, and there is none.
-      ...(item.venue?.docId === undefined ? {} : { venue: item.venue }),
+      // what PreSubmit reads is the text, and there is none. A profile from the
+      // list carries no text at all - the server has read that venue already.
+      ...(sendableVenue(item.venue) === undefined ? {} : { venue: item.venue }),
       ...(content.meta === undefined ? {} : { meta: content.meta }),
     });
   }
@@ -141,7 +143,11 @@ async function hashOf(request: SubmitJobRequest): Promise<string> {
     (document) =>
       `${document.docId}:${document.textSha256}:${[...document.checks].sort().join(",")}` +
       `:${[...(document.uses ?? [])].sort().join(",")}` +
-      `:${JSON.stringify(document.options)}`,
+      `:${JSON.stringify(document.options)}` +
+      // A profile from the list travels as an id and no text, so choosing
+      // another venue for the same manuscript changes nothing else here; it is
+      // a different check all the same, and has to be a different key.
+      `:${document.venue?.kind ?? ""}:${document.venue?.venueId ?? document.venue?.docId ?? ""}`,
   );
   return sha256Hex([...parts, request.locale].join("|"));
 }

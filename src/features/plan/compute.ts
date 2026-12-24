@@ -1,3 +1,4 @@
+import { checkOf } from "@/features/checks";
 import { withCompanions } from "@/lib/docs";
 import {
   type BufferItem,
@@ -73,15 +74,13 @@ export function hasText(item: BufferItem): boolean {
 }
 
 /**
- * The two checks that read a second text. BibCheck reads the bibliography the
- * manuscript cites; Glossary reads a glossary file that already exists. Both
- * are brought in on the card, and both are optional: without them the check
- * still runs and does less.
+ * Whether a check reads a second text, as its record says. BibCheck reads the
+ * bibliography the manuscript cites; Glossary reads a glossary file that
+ * already exists. Both are brought in on the card, and both are optional:
+ * without them the check still runs and does less.
  */
-export type CompanionModule = "bibcheck" | "glossary";
-
-export function wantsCompanion(module: string): module is CompanionModule {
-  return module === "bibcheck" || module === "glossary";
+export function wantsCompanion(module: ModuleId): boolean {
+  return checkOf(module)?.readsCompanion === true;
 }
 
 /**
@@ -94,7 +93,7 @@ export function wantsCompanion(module: string): module is CompanionModule {
 export function incompleteOf(
   item: BufferItem,
   all: readonly BufferItem[],
-): readonly CompanionModule[] {
+): readonly ModuleId[] {
   if (!hasText(item)) return [];
   return item.checks.filter(wantsCompanion).filter((module) => {
     const companionId = item.companions[module];

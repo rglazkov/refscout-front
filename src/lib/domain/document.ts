@@ -1,6 +1,6 @@
 import { type DetectedKind, type DocRole, type ModuleId, type SourceFormat } from "./ids";
 import { type DocOffset } from "./offsets";
-import { type CheckOptions } from "./options";
+import { type CheckOptions, type PresubmitCheck } from "./options";
 
 /**
  * How far extraction got. Only the first three occur on text formats; the rest
@@ -76,16 +76,32 @@ export type ExtractFailureCode = (typeof extractFailureCodes)[number];
 /** Numbers only, for the same reason telemetry carries numbers only. */
 export type ExtractFailureParams = Readonly<Record<string, number>>;
 
-/** Where the requirements for a document's venue came from. */
-export type VenueKind = "url" | "text" | "file";
+/**
+ * Where the requirements for a document's venue came from. `known` is a profile
+ * from the list the server keeps: the server has already read that venue's
+ * rules, so no text of requirements travels with it. The other three bring the
+ * requirements in as a text of their own.
+ */
+export type VenueKind = "known" | "url" | "text" | "file";
 
 export type VenueFetchState =
   "loading" | "ready" | "failed" | "timeout" | "not-requirements";
 
 export type VenueRef = {
   readonly kind: VenueKind;
-  /** What the person entered: an address, a file name, or "pasted". */
+  /**
+   * What the person chose or entered: the profile's name, an address, a file
+   * name, or "pasted".
+   */
   readonly source: string;
+  /** The profile chosen from the list; present exactly when `kind` is `known`. */
+  readonly venueId?: string;
+  /**
+   * The sub-checks only this venue has, copied from its profile when it is
+   * chosen. They are kept on the card rather than looked up in the list again,
+   * so a document restored without a network still sends what was set.
+   */
+  readonly adds?: readonly PresubmitCheck[];
   /**
    * The attachment carrying the requirements as text. All three ways end in
    * one: a page fetched from an address is read into the browser exactly as a

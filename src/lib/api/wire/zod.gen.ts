@@ -79,7 +79,11 @@ export const zSourceId = z.enum([
     'core',
     'datacite',
     'unpaywall',
-    'europepmc'
+    'europepmc',
+    'openlibrary',
+    'dblp',
+    'hal',
+    'ietf'
 ]);
 
 /**
@@ -142,22 +146,39 @@ export const zDocMeta = z.object({
 });
 
 /**
- * The venue this document targets. There are three ways to bring the requirements in - a
- * file, pasted text, or an address the server fetches for the client - and all three end
- * in the same place: the requirements are a document of this job, named here through
- * `docId`. `kind` records which way was used and `source` what the person
- * entered, both for the report rather than for the checking.
+ * The venue this document targets. A known venue is named by its profile through
+ * `venueId`. The other three ways bring the requirements in - a file, pasted text, or an
+ * address the server fetches for the client - and all three end in the same place: the
+ * requirements are a document of this job, named here through `docId`. `kind` records
+ * which way was used and `source` what the person chose or entered, both for the report
+ * rather than for the checking.
  *
  */
 export const zVenueRef = z.object({
     kind: z.enum([
+        'known',
         'url',
         'text',
         'file'
     ]),
+    venueId: z.string().optional(),
     source: z.string(),
-    docId: z.uuid()
+    docId: z.uuid().optional()
 });
+
+/**
+ * A PreSubmit sub-check. The set is fixed and extended by agreement, like `SourceId`.
+ *
+ */
+export const zPresubmitCheck = z.enum([
+    'structure',
+    'venue-compliance',
+    'bibliography',
+    'double-blind',
+    'citation-style',
+    'publication-quality',
+    'neurips-checklist'
+]);
 
 /**
  * A settings snapshot for all four modules, sent in full with every document so that a
@@ -189,11 +210,12 @@ export const zCheckOptions = z.object({
         domain: z.string().optional()
     }),
     presubmit: z.object({
-        anonymity: z.boolean()
+        checks: z.array(zPresubmitCheck)
     }),
     cite: z.object({
         source: z.enum(['document', 'excerpt']),
         excerpt: z.string().optional(),
+        field: z.string().optional(),
         maxPerClaim: z.int().gte(1),
         instructions: z.string().optional()
     })
@@ -220,7 +242,8 @@ export const zSubmitJobRequest = z.object({
 });
 
 export const zRetryRequest = z.object({
-    docIds: z.array(z.uuid()).optional()
+    docIds: z.array(z.uuid()).optional(),
+    referenceIds: z.array(z.string()).min(1).optional()
 });
 
 export const zStage = z.object({
@@ -291,6 +314,106 @@ export const zArtifact = z.object({
     ]),
     labelKey: zDictionaryKey,
     content: z.string()
+});
+
+/**
+ * Cite: how many sentences were checked for claims, of how many the document has. The card
+ * states both numbers when they differ.
+ *
+ */
+export const zClaimCoverage = z.object({
+    checked: z.int().gte(0),
+    total: z.int().gte(0)
+});
+
+/**
+ * What the sources established about one entry. `verified`: a source holds the work and
+ * the entry agrees with its record. `mismatch`: a source holds the work and the entry
+ * differs from its record. `partial`: the entry could not be fully confirmed - the match
+ * with a similar work is uncertain, or not every field was compared. `retracted`: the work
+ * has been retracted. `not-found`: every source asked answered and none holds the work.
+ * `unchecked`: none of the sources that answered holds the work, and at least one did not
+ * answer. `unverifiable`: the entry names something the sources do not register.
+ *
+ */
+export const zReferenceVerdict = z.enum([
+    'verified',
+    'mismatch',
+    'partial',
+    'retracted',
+    'not-found',
+    'unchecked',
+    'unverifiable'
+]);
+
+/**
+ * What one source answered about one entry. `failed`: the source did not answer.
+ *
+ */
+export const zSourceCheckStatus = z.enum([
+    'found',
+    'not-found',
+    'failed'
+]);
+
+/**
+ * A difference that is expected, such as a preprint cited with the year after the one its
+ * record holds. The row reads as a note rather than as a problem.
+ *
+ */
+export const zReferenceNote = z.object({
+    key: zDictionaryKey,
+    params: zParams.optional()
+});
+
+/**
+ * `evidence`: `closest` holds the abstract's sentences nearest the citing sentence.
+ * `no_overlap`: the abstract shares no significant words with it. `no_abstract`: the
+ * registry holds no abstract. `no_doi`: the entry has no DOI. `not_in_bib`: the key is
+ * not in the bibliography. `lookup_failed`: the registry did not answer.
+ *
+ */
+export const zCitationEvidenceStatus = z.enum([
+    'evidence',
+    'no_overlap',
+    'no_abstract',
+    'no_doi',
+    'not_in_bib',
+    'lookup_failed'
+]);
+
+export const zAbstractSentence = z.object({
+    sentence: z.string(),
+    position: z.int().gte(1)
+});
+
+export const zCheckSummaryRequest = z.object({
+    token: z.string()
+});
+
+/**
+ * `genuine`: this server signed the token. `changed`: the token was altered after signing.
+ * `no_signature`: the token carries no signature of this server. `other_key`: the token is
+ * signed with a key this server does not hold.
+ *
+ */
+export const zCheckSummaryStatus = z.enum([
+    'genuine',
+    'changed',
+    'no_signature',
+    'other_key'
+]);
+
+export const zCheckSummary = z.object({
+    status: z.union([
+        zCheckSummaryStatus,
+        z.string()
+    ]),
+    code: z.string().optional(),
+    checkedAt: z.iso.datetime().optional(),
+    total: z.int().gte(0).optional(),
+    counts: z.record(z.string(), z.int().gte(0)).optional(),
+    notChecked: z.int().gte(1).optional()
 });
 
 /**
@@ -395,6 +518,11 @@ export const zAnchor = z.union([
     zAnchorUnknown
 ]);
 
+export const zUnreadReference = z.object({
+    position: z.int().gte(1),
+    anchor: zAnchor.optional()
+});
+
 /**
  * A fact whose kind this schema version does not define.
  */
@@ -406,6 +534,62 @@ export const zEvidenceUnknown = z.object({
  * Rendered with rel="noopener noreferrer".
  */
 export const zHttpUrl = z.url().regex(/^https?:\/\//);
+
+export const zSourceCheck = z.object({
+    source: z.union([
+        zSourceId,
+        z.string()
+    ]),
+    status: z.union([
+        zSourceCheckStatus,
+        z.string()
+    ]),
+    url: zHttpUrl.optional()
+});
+
+export const zVerificationRecord = z.object({
+    referenceId: z.string(),
+    position: z.int().gte(1),
+    anchor: zAnchor.optional(),
+    key: z.string().optional(),
+    title: z.string().optional(),
+    verdict: z.union([
+        zReferenceVerdict,
+        z.string()
+    ]),
+    note: zReferenceNote.optional(),
+    notCompared: z.array(z.string()).optional(),
+    doi: z.string().optional(),
+    openAccessUrl: zHttpUrl.optional(),
+    sources: z.array(zSourceCheck),
+    issueIds: z.array(z.string()).optional()
+});
+
+/**
+ * BibCheck: the record of the check - one row per entry the sources were asked about -
+ * and what the verification receipt takes from the server. The client builds the receipt
+ * from this and its own copy of the bibliography.
+ *
+ */
+export const zVerification = z.object({
+    code: z.string(),
+    checkedAt: z.iso.datetime(),
+    total: z.int().gte(0),
+    checked: z.int().gte(0),
+    verifyUrl: zHttpUrl.optional(),
+    records: z.array(zVerificationRecord)
+});
+
+export const zCitationEvidence = z.object({
+    key: z.string(),
+    anchor: zAnchor,
+    status: z.union([
+        zCitationEvidenceStatus,
+        z.string()
+    ]),
+    closest: z.array(zAbstractSentence).optional(),
+    sourceUrl: zHttpUrl.optional()
+});
 
 export const zEvidenceDoi = z.object({
     kind: z.literal('doi'),
@@ -443,6 +627,19 @@ export const zEvidenceSource = z.object({
 });
 
 /**
+ * One field where an entry and the registry's record disagree. An empty string means
+ * the value is unknown on that side.
+ *
+ */
+export const zEvidenceDifference = z.object({
+    kind: z.literal('difference'),
+    field: z.string(),
+    yours: z.string(),
+    registry: z.string(),
+    belongsTo: z.string().optional()
+});
+
+/**
  * Tagged by `kind`. A fact of a kind this schema version does not define parses and the
  * card passes over it, showing the rest.
  *
@@ -454,6 +651,7 @@ export const zEvidence = z.union([
     zEvidenceNumber,
     zEvidenceText,
     zEvidenceSource,
+    zEvidenceDifference,
     zEvidenceUnknown
 ]);
 
@@ -569,7 +767,11 @@ export const zModuleResult = z.object({
     offsetUnit: zOffsetUnit,
     texts: z.array(zTextRef).min(1),
     issues: z.array(zIssue),
-    artifacts: z.array(zArtifact).optional()
+    artifacts: z.array(zArtifact).optional(),
+    verification: zVerification.optional(),
+    unreadReferences: z.array(zUnreadReference).optional(),
+    citations: z.array(zCitationEvidence).optional(),
+    claims: zClaimCoverage.optional()
 });
 
 export const zModuleEntitlement = z.object({
@@ -614,6 +816,7 @@ export const zScoutRequest = z.object({
         z.literal(50),
         z.literal(100)
     ]),
+    verifyDoi: z.boolean(),
     locale: z.string().optional()
 });
 
@@ -631,6 +834,16 @@ export const zScoutResponse = z.object({
 export const zScoutFeedbackRequest = z.object({
     resultId: z.string(),
     vote: z.enum(['up', 'down'])
+});
+
+export const zVenueListResponse = z.object({
+    venues: z.array(z.object({
+        venueId: z.string(),
+        name: z.string(),
+        pageLimit: z.int().gte(1).optional(),
+        checkedAt: z.iso.date().optional(),
+        adds: z.array(zPresubmitCheck).optional()
+    }))
 });
 
 export const zVenueFetchRequest = z.object({
@@ -651,13 +864,25 @@ export const zBreadcrumb = z.object({
 });
 
 /**
+ * The BibCheck entry a report says was checked wrongly, as `verification` gives it, so
+ * that the check can be repeated.
+ *
+ */
+export const zReportedReference = z.object({
+    title: z.string().optional(),
+    doi: z.string().optional(),
+    url: zHttpUrl.optional()
+});
+
+/**
  * Present on an event of kind `user_report`. The client shows the complete contents of the
  * report before it is sent.
  *
  */
 export const zUserReport = z.object({
     message: z.string(),
-    excerpt: z.string().optional()
+    excerpt: z.string().optional(),
+    reference: zReportedReference.optional()
 });
 
 export const zClientEvent = z.object({
@@ -723,26 +948,6 @@ export const zUser = z.object({
 export const zSessionResponse = z.object({
     user: zUser.nullable(),
     csrfToken: z.string()
-});
-
-export const zRegisterRequest = z.object({
-    email: z.email(),
-    password: z.string(),
-    locale: z.string()
-});
-
-export const zLoginRequest = z.object({
-    email: z.email(),
-    password: z.string()
-});
-
-export const zForgotPasswordRequest = z.object({
-    email: z.email()
-});
-
-export const zResetPasswordRequest = z.object({
-    token: z.string(),
-    password: z.string()
 });
 
 export const zCheckoutRequest = z.object({
@@ -882,6 +1087,17 @@ export const zStreamJobEventsPath = z.object({
  */
 export const zStreamJobEventsResponse = z.string();
 
+export const zCheckReportSummaryBody = zCheckSummaryRequest;
+
+export const zCheckReportSummaryHeaders = z.object({
+    'X-Request-Id': z.string().optional()
+});
+
+/**
+ * What the token states.
+ */
+export const zCheckReportSummaryResponse = zCheckSummary;
+
 export const zGetEntitlementsHeaders = z.object({
     'X-Request-Id': z.string().optional()
 });
@@ -908,6 +1124,15 @@ export const zScoutFeedbackBody = zScoutFeedbackRequest;
  * Recorded.
  */
 export const zScoutFeedbackResponse = z.void();
+
+export const zListVenuesHeaders = z.object({
+    'X-Request-Id': z.string().optional()
+});
+
+/**
+ * Every venue profile the server knows.
+ */
+export const zListVenuesResponse = zVenueListResponse;
 
 export const zFetchVenueRequirementsBody = zVenueFetchRequest;
 
@@ -942,38 +1167,10 @@ export const zReportCspViolationResponse = z.void();
  */
 export const zGetSessionResponse = zSessionResponse;
 
-export const zRegisterBody = zRegisterRequest;
-
-/**
- * The account was created and the session cookie set.
- */
-export const zRegisterResponse = z.void();
-
-export const zLoginBody = zLoginRequest;
-
-/**
- * Signed in; the session cookie is set.
- */
-export const zLoginResponse = z.void();
-
 /**
  * Signed out; the cookie is cleared.
  */
 export const zLogoutResponse = z.void();
-
-export const zForgotPasswordBody = zForgotPasswordRequest;
-
-/**
- * Accepted.
- */
-export const zForgotPasswordResponse = z.void();
-
-export const zResetPasswordBody = zResetPasswordRequest;
-
-/**
- * The password was set.
- */
-export const zResetPasswordResponse = z.void();
 
 export const zStartOauthPath = z.object({
     provider: z.enum([

@@ -1,5 +1,5 @@
 import { type VenueRef } from "./document";
-import { type CheckOptions } from "./options";
+import { type CheckOptions, type PresubmitCheck } from "./options";
 import {
   type Counts,
   type DocRole,
@@ -108,10 +108,10 @@ export type Job = {
 export type RunIntent = {
   readonly key: string;
   /**
-   * SHA-256 of a short string of docId:textSha256 pairs plus the modules and
-   * options. Not the same hash as `textSha256`: that one is about one document
-   * and travels to the server, this one is about the whole submission and
-   * travels nowhere.
+   * SHA-256 of a short string of docId:textSha256 pairs plus the modules, the
+   * options and each document's venue. Not the same hash as `textSha256`:
+   * that one is about one document and travels to the server, this one is
+   * about the whole submission and travels nowhere.
    */
   readonly payloadHash: string;
   /** Guards the double click: the mutation's `isPending` updates too late. */
@@ -133,6 +133,21 @@ export type Entitlements = {
   readonly access: boolean;
   readonly periodEndsAt?: string;
   readonly modules: Readonly<Record<ModuleId, ModuleEntitlement>>;
+};
+
+/**
+ * A venue the server keeps a profile of: its requirements are already read, so
+ * choosing it is choosing a name. The page limit and the date the profile was
+ * last compared with the venue's own rules are shown on its row, because they
+ * are what tells a person whether the profile is the one they mean. A profile
+ * written for a submission system rather than for one venue has neither.
+ */
+export type VenueProfile = {
+  readonly venueId: string;
+  readonly name: string;
+  readonly pageLimit?: number;
+  readonly checkedAt?: string;
+  readonly adds?: readonly PresubmitCheck[];
 };
 
 export type VenueRequirements = {

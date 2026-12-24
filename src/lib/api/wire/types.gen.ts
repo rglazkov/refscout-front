@@ -97,7 +97,11 @@ export const SourceId = {
     CORE: 'core',
     DATACITE: 'datacite',
     UNPAYWALL: 'unpaywall',
-    EUROPEPMC: 'europepmc'
+    EUROPEPMC: 'europepmc',
+    OPENLIBRARY: 'openlibrary',
+    DBLP: 'dblp',
+    HAL: 'hal',
+    IETF: 'ietf'
 } as const;
 
 /**
@@ -174,26 +178,35 @@ export type DocMeta = {
 };
 
 /**
- * The venue this document targets. There are three ways to bring the requirements in - a
- * file, pasted text, or an address the server fetches for the client - and all three end
- * in the same place: the requirements are a document of this job, named here through
- * `docId`. `kind` records which way was used and `source` what the person
- * entered, both for the report rather than for the checking.
+ * The venue this document targets. A known venue is named by its profile through
+ * `venueId`. The other three ways bring the requirements in - a file, pasted text, or an
+ * address the server fetches for the client - and all three end in the same place: the
+ * requirements are a document of this job, named here through `docId`. `kind` records
+ * which way was used and `source` what the person chose or entered, both for the report
+ * rather than for the checking.
  *
  */
 export type VenueRef = {
-    kind: 'url' | 'text' | 'file';
+    kind: 'known' | 'url' | 'text' | 'file';
     /**
-     * What the user entered - an address, a file name, or "pasted".
+     * The profile from `GET /venues`; present exactly when `kind` is `known`. An id the
+     * server does not know is `400 VENUE_UNKNOWN`.
+     *
+     */
+    venueId?: string;
+    /**
+     * What the user chose or entered - a profile name, an address, a file name, or
+     * "pasted".
+     *
      */
     source: string;
     /**
-     * The document in this job carrying `role: venue-requirements` and `checks: []`.
-     * A venue whose requirements never arrived is not sent at all, so this is always
-     * present.
+     * The document in this job carrying `role: venue-requirements` and `checks: []`;
+     * present exactly when `kind` is not `known`. A venue whose requirements never
+     * arrived is not sent at all.
      *
      */
-    docId: string;
+    docId?: string;
 };
 
 export type SubmitDocument = {
@@ -236,7 +249,10 @@ export type SubmitDocument = {
      */
     options: CheckOptions;
     /**
-     * The content, verbatim.
+     * The content, verbatim. Inside a BibTeX entry the fields `file`, `owner`, `groups`,
+     * `comment`, `abstract`, `annote` and `bdsk-file-N`, and the blocks that begin
+     * `@Comment{jabref-meta`, arrive as spaces of the same length.
+     *
      */
     text: string;
     /**
@@ -280,11 +296,11 @@ export type CheckOptions = {
     };
     presubmit: {
         /**
-         * The double-blind check: names, affiliations, acknowledgements and
-         * self-identifying references that a blind review must not see.
+         * The sub-checks to run. `venue-compliance` is sent only when the document has a
+         * venue, and a sub-check from a profile's `adds` only with that profile.
          *
          */
-        anonymity: boolean;
+        checks: Array<PresubmitCheck>;
     };
     cite: {
         /**
@@ -299,10 +315,36 @@ export type CheckOptions = {
          *
          */
         excerpt?: string;
+        /**
+         * The subject area the manuscript is written in, in the user's words; it steers
+         * the search for candidates.
+         *
+         */
+        field?: string;
         maxPerClaim: number;
         instructions?: string;
     };
 };
+
+/**
+ * A PreSubmit sub-check. The set is fixed and extended by agreement, like `SourceId`.
+ *
+ */
+export const PresubmitCheck = {
+    STRUCTURE: 'structure',
+    VENUE_COMPLIANCE: 'venue-compliance',
+    BIBLIOGRAPHY: 'bibliography',
+    DOUBLE_BLIND: 'double-blind',
+    CITATION_STYLE: 'citation-style',
+    PUBLICATION_QUALITY: 'publication-quality',
+    NEURIPS_CHECKLIST: 'neurips-checklist'
+} as const;
+
+/**
+ * A PreSubmit sub-check. The set is fixed and extended by agreement, like `SourceId`.
+ *
+ */
+export type PresubmitCheck = typeof PresubmitCheck[keyof typeof PresubmitCheck];
 
 export type SubmitJobRequest = {
     documents: Array<SubmitDocument>;
@@ -332,6 +374,12 @@ export type RetryRequest = {
      *
      */
     docIds?: Array<string>;
+    /**
+     * BibCheck - check these entries again and no others. `docIds` then names the one
+     * document they belong to. Omitted means everything the module left open.
+     *
+     */
+    referenceIds?: Array<string>;
 };
 
 export type Stage = {
@@ -456,6 +504,332 @@ export type ModuleResult = {
     texts: Array<TextRef>;
     issues: Array<Issue>;
     artifacts?: Array<Artifact>;
+    verification?: Verification;
+    /**
+     * BibCheck - the entries the module could not read from the text.
+     */
+    unreadReferences?: Array<UnreadReference>;
+    /**
+     * BibCheck - each sentence that cites an entry, beside the closest sentences of the
+     * cited work's abstract. One row per citing sentence and key.
+     *
+     */
+    citations?: Array<CitationEvidence>;
+    claims?: ClaimCoverage;
+};
+
+/**
+ * Cite: how many sentences were checked for claims, of how many the document has. The card
+ * states both numbers when they differ.
+ *
+ */
+export type ClaimCoverage = {
+    checked: number;
+    total: number;
+};
+
+/**
+ * What the sources established about one entry. `verified`: a source holds the work and
+ * the entry agrees with its record. `mismatch`: a source holds the work and the entry
+ * differs from its record. `partial`: the entry could not be fully confirmed - the match
+ * with a similar work is uncertain, or not every field was compared. `retracted`: the work
+ * has been retracted. `not-found`: every source asked answered and none holds the work.
+ * `unchecked`: none of the sources that answered holds the work, and at least one did not
+ * answer. `unverifiable`: the entry names something the sources do not register.
+ *
+ */
+export const ReferenceVerdict = {
+    VERIFIED: 'verified',
+    MISMATCH: 'mismatch',
+    PARTIAL: 'partial',
+    RETRACTED: 'retracted',
+    NOT_FOUND: 'not-found',
+    UNCHECKED: 'unchecked',
+    UNVERIFIABLE: 'unverifiable'
+} as const;
+
+/**
+ * What the sources established about one entry. `verified`: a source holds the work and
+ * the entry agrees with its record. `mismatch`: a source holds the work and the entry
+ * differs from its record. `partial`: the entry could not be fully confirmed - the match
+ * with a similar work is uncertain, or not every field was compared. `retracted`: the work
+ * has been retracted. `not-found`: every source asked answered and none holds the work.
+ * `unchecked`: none of the sources that answered holds the work, and at least one did not
+ * answer. `unverifiable`: the entry names something the sources do not register.
+ *
+ */
+export type ReferenceVerdict = typeof ReferenceVerdict[keyof typeof ReferenceVerdict];
+
+/**
+ * What one source answered about one entry. `failed`: the source did not answer.
+ *
+ */
+export const SourceCheckStatus = {
+    FOUND: 'found',
+    NOT_FOUND: 'not-found',
+    FAILED: 'failed'
+} as const;
+
+/**
+ * What one source answered about one entry. `failed`: the source did not answer.
+ *
+ */
+export type SourceCheckStatus = typeof SourceCheckStatus[keyof typeof SourceCheckStatus];
+
+/**
+ * BibCheck: the record of the check - one row per entry the sources were asked about -
+ * and what the verification receipt takes from the server. The client builds the receipt
+ * from this and its own copy of the bibliography.
+ *
+ */
+export type Verification = {
+    /**
+     * The receipt's code, issued when the check runs; a different result has a different code.
+     */
+    code: string;
+    /**
+     * When the sources were asked.
+     */
+    checkedAt: string;
+    /**
+     * The entries in the bibliography.
+     */
+    total: number;
+    /**
+     * The entries the sources were asked about - the rows of `records`.
+     */
+    checked: number;
+    /**
+     * The site's confirmation page with a token the server signed over the code, the time
+     * and the counts. The receipt encodes it whole in its QR code.
+     *
+     */
+    verifyUrl?: HttpUrl;
+    /**
+     * In the order of the bibliography, whatever the verdict.
+     */
+    records: Array<VerificationRecord>;
+};
+
+export type VerificationRecord = {
+    /**
+     * Stable across polls and across a module retry, unique within one document and
+     * module.
+     *
+     */
+    referenceId: string;
+    /**
+     * The entry's place in the bibliography.
+     */
+    position: number;
+    /**
+     * Where the entry is: `bibkey` when the bibliography has keys, a `range` over the
+     * entry otherwise, or a `quote` when the module read a working copy. The client shows
+     * the entry from its own copy of the text through this anchor. Absent when the module
+     * could not place the entry; the row is then named by `key` or `title`.
+     *
+     */
+    anchor?: Anchor;
+    /**
+     * The entry's citation key, when it has one.
+     */
+    key?: string;
+    /**
+     * Plain text - the title as the entry gives it.
+     */
+    title?: string;
+    /**
+     * A verdict this schema version does not define parses, and the row is shown without
+     * a verdict mark.
+     *
+     */
+    verdict: ReferenceVerdict | string;
+    note?: ReferenceNote;
+    /**
+     * The fields a busy source left uncompared, by the field names of a `difference` fact.
+     * The entry can be checked again. An unfamiliar name parses and is shown as it is.
+     *
+     */
+    notCompared?: Array<string>;
+    /**
+     * The DOI of the work the sources matched.
+     */
+    doi?: string;
+    /**
+     * A freely readable copy of the work.
+     */
+    openAccessUrl?: HttpUrl;
+    /**
+     * The sources asked about this entry, in the order asked, including those that did
+     * not hold it and those that did not answer.
+     *
+     */
+    sources: Array<SourceCheck>;
+    /**
+     * The findings in `issues[]` of the same body that are about this entry.
+     */
+    issueIds?: Array<string>;
+};
+
+/**
+ * A difference that is expected, such as a preprint cited with the year after the one its
+ * record holds. The row reads as a note rather than as a problem.
+ *
+ */
+export type ReferenceNote = {
+    key: DictionaryKey;
+    params?: Params;
+};
+
+export type SourceCheck = {
+    /**
+     * A source this schema version does not define parses, and the row names it by its id.
+     *
+     */
+    source: SourceId | string;
+    /**
+     * A status this schema version does not define parses, and the source is listed by
+     * name without a status.
+     *
+     */
+    status: SourceCheckStatus | string;
+    /**
+     * The work's record in this source, present when `status` is `found`.
+     */
+    url?: HttpUrl;
+};
+
+export type UnreadReference = {
+    /**
+     * The entry's place in the bibliography.
+     */
+    position: number;
+    /**
+     * Where the entry is, when the module can say.
+     */
+    anchor?: Anchor;
+};
+
+/**
+ * `evidence`: `closest` holds the abstract's sentences nearest the citing sentence.
+ * `no_overlap`: the abstract shares no significant words with it. `no_abstract`: the
+ * registry holds no abstract. `no_doi`: the entry has no DOI. `not_in_bib`: the key is
+ * not in the bibliography. `lookup_failed`: the registry did not answer.
+ *
+ */
+export const CitationEvidenceStatus = {
+    EVIDENCE: 'evidence',
+    NO_OVERLAP: 'no_overlap',
+    NO_ABSTRACT: 'no_abstract',
+    NO_DOI: 'no_doi',
+    NOT_IN_BIB: 'not_in_bib',
+    LOOKUP_FAILED: 'lookup_failed'
+} as const;
+
+/**
+ * `evidence`: `closest` holds the abstract's sentences nearest the citing sentence.
+ * `no_overlap`: the abstract shares no significant words with it. `no_abstract`: the
+ * registry holds no abstract. `no_doi`: the entry has no DOI. `not_in_bib`: the key is
+ * not in the bibliography. `lookup_failed`: the registry did not answer.
+ *
+ */
+export type CitationEvidenceStatus = typeof CitationEvidenceStatus[keyof typeof CitationEvidenceStatus];
+
+export type CitationEvidence = {
+    /**
+     * The citation key the sentence cites.
+     */
+    key: string;
+    /**
+     * The citing sentence: a `range` over the manuscript, or a `quote` when the module
+     * read a working copy.
+     *
+     */
+    anchor: Anchor;
+    /**
+     * A status this schema version does not define parses, and the citing sentence is
+     * shown without a line about the abstract.
+     *
+     */
+    status: CitationEvidenceStatus | string;
+    /**
+     * On `evidence` - the abstract's sentences, closest first.
+     */
+    closest?: Array<AbstractSentence>;
+    /**
+     * The cited work's record.
+     */
+    sourceUrl?: HttpUrl;
+};
+
+export type AbstractSentence = {
+    /**
+     * Plain text, as the registry holds it.
+     */
+    sentence: string;
+    /**
+     * The sentence's place in the abstract.
+     */
+    position: number;
+};
+
+export type CheckSummaryRequest = {
+    /**
+     * Everything after `#s=` in the confirmation page's address.
+     */
+    token: string;
+};
+
+/**
+ * `genuine`: this server signed the token. `changed`: the token was altered after signing.
+ * `no_signature`: the token carries no signature of this server. `other_key`: the token is
+ * signed with a key this server does not hold.
+ *
+ */
+export const CheckSummaryStatus = {
+    GENUINE: 'genuine',
+    CHANGED: 'changed',
+    NO_SIGNATURE: 'no_signature',
+    OTHER_KEY: 'other_key'
+} as const;
+
+/**
+ * `genuine`: this server signed the token. `changed`: the token was altered after signing.
+ * `no_signature`: the token carries no signature of this server. `other_key`: the token is
+ * signed with a key this server does not hold.
+ *
+ */
+export type CheckSummaryStatus = typeof CheckSummaryStatus[keyof typeof CheckSummaryStatus];
+
+export type CheckSummary = {
+    /**
+     * An unfamiliar status reads as not confirmed.
+     */
+    status: CheckSummaryStatus | string;
+    /**
+     * On `genuine` - the receipt's code.
+     */
+    code?: string;
+    /**
+     * On `genuine` - when the sources were asked.
+     */
+    checkedAt?: string;
+    /**
+     * On `genuine` - the entries the receipt counts, the sum of `counts`.
+     */
+    total?: number;
+    /**
+     * On `genuine` - entries by verdict, keyed by `ReferenceVerdict`.
+     */
+    counts?: {
+        [key: string]: number;
+    };
+    /**
+     * On `genuine` - the entries of the bibliography the check did not cover: an entry it
+     * could not read, or one past the length it reads. Present when there are any.
+     *
+     */
+    notChecked?: number;
 };
 
 export type Issue = {
@@ -585,7 +959,7 @@ export type AnchorDocument = {
  * card passes over it, showing the rest.
  *
  */
-export type Evidence = EvidenceDoi | EvidenceUrl | EvidenceDate | EvidenceNumber | EvidenceText | EvidenceSource | EvidenceUnknown;
+export type Evidence = EvidenceDoi | EvidenceUrl | EvidenceDate | EvidenceNumber | EvidenceText | EvidenceSource | EvidenceDifference | EvidenceUnknown;
 
 /**
  * A fact whose kind this schema version does not define.
@@ -632,6 +1006,35 @@ export type EvidenceSource = {
     labelKey: DictionaryKey;
     title: string;
     url?: HttpUrl;
+};
+
+/**
+ * One field where an entry and the registry's record disagree. An empty string means
+ * the value is unknown on that side.
+ *
+ */
+export type EvidenceDifference = {
+    kind: 'difference';
+    /**
+     * `title`, `year`, `pages`, `volume`, `issue`, `journal`, `venue`, `doi`, `arxiv`,
+     * `authors`, `first_author`, `author_order`, `missing_authors`; the set grows, and a
+     * field the client has no word for is named by itself.
+     *
+     */
+    field: string;
+    /**
+     * The value in the person's entry.
+     */
+    yours: string;
+    /**
+     * The value the source holds.
+     */
+    registry: string;
+    /**
+     * For `doi` and `arxiv` - the title of the other work the entry's identifier leads to.
+     *
+     */
+    belongsTo?: string;
 };
 
 /**
@@ -696,7 +1099,7 @@ export type BiblioRecord = {
     /**
      * The DOI was resolved while the answer was assembled. The client shows a badge and
      * offers a filter on it, so it is a statement about a check that happened rather than
-     * about the field being present.
+     * about the field being present. Present when the request set `verifyDoi`.
      *
      */
     doiVerified?: boolean;
@@ -773,6 +1176,12 @@ export type Entitlements = {
 export type ScoutRequest = {
     query: string;
     limit: 10 | 25 | 50 | 100;
+    /**
+     * Resolve the DOI of every returned record and report it in `doiVerified`. The
+     * Scout screen shows it as the switch "Verify each DOI".
+     *
+     */
+    verifyDoi: boolean;
     locale?: string;
 };
 
@@ -801,6 +1210,24 @@ export type ScoutResponse = {
 export type ScoutFeedbackRequest = {
     resultId: string;
     vote: 'up' | 'down';
+};
+
+export type VenueListResponse = {
+    venues: Array<{
+        venueId: string;
+        name: string;
+        pageLimit?: number;
+        /**
+         * The date the profile was last compared with the venue's own requirements;
+         * present once it has been.
+         *
+         */
+        checkedAt?: string;
+        /**
+         * Sub-checks that exist for this venue only.
+         */
+        adds?: Array<PresubmitCheck>;
+    }>;
 };
 
 export type VenueFetchRequest = {
@@ -839,6 +1266,21 @@ export type UserReport = {
      *
      */
     excerpt?: string;
+    reference?: ReportedReference;
+};
+
+/**
+ * The BibCheck entry a report says was checked wrongly, as `verification` gives it, so
+ * that the check can be repeated.
+ *
+ */
+export type ReportedReference = {
+    title?: string;
+    doi?: string;
+    /**
+     * The record the sources matched.
+     */
+    url?: HttpUrl;
 };
 
 export type ClientEvent = {
@@ -903,26 +1345,6 @@ export type User = {
 export type SessionResponse = {
     user: User | null;
     csrfToken: string;
-};
-
-export type RegisterRequest = {
-    email: string;
-    password: string;
-    locale: string;
-};
-
-export type LoginRequest = {
-    email: string;
-    password: string;
-};
-
-export type ForgotPasswordRequest = {
-    email: string;
-};
-
-export type ResetPasswordRequest = {
-    token: string;
-    password: string;
 };
 
 export type CheckoutRequest = {
@@ -1022,7 +1444,7 @@ export type SubmitJobErrors = {
      */
     402: ApiError;
     /**
-     * Missing or mismatched CSRF token.
+     * Missing or mismatched CSRF token, or a module switched off on the server.
      */
     403: ApiError;
     /**
@@ -1317,6 +1739,47 @@ export type StreamJobEventsResponses = {
 
 export type StreamJobEventsResponse = StreamJobEventsResponses[keyof StreamJobEventsResponses];
 
+export type CheckReportSummaryData = {
+    body: CheckSummaryRequest;
+    headers?: {
+        /**
+         * When supplied, the server reuses this value in the response and its logs.
+         */
+        'X-Request-Id'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/report/check-summary';
+};
+
+export type CheckReportSummaryErrors = {
+    /**
+     * The body failed validation, or a reference in it names something absent.
+     */
+    400: ApiError;
+    /**
+     * A request was refused for volume.
+     */
+    429: ApiError;
+    /**
+     * Any other failure. Every non-2xx response carries the same envelope, so a client has one
+     * branch for a status it was not built to expect.
+     *
+     */
+    default: ApiError;
+};
+
+export type CheckReportSummaryError = CheckReportSummaryErrors[keyof CheckReportSummaryErrors];
+
+export type CheckReportSummaryResponses = {
+    /**
+     * What the token states.
+     */
+    200: CheckSummary;
+};
+
+export type CheckReportSummaryResponse = CheckReportSummaryResponses[keyof CheckReportSummaryResponses];
+
 export type GetEntitlementsData = {
     body?: never;
     headers?: {
@@ -1433,6 +1896,43 @@ export type ScoutFeedbackResponses = {
 };
 
 export type ScoutFeedbackResponse = ScoutFeedbackResponses[keyof ScoutFeedbackResponses];
+
+export type ListVenuesData = {
+    body?: never;
+    headers?: {
+        /**
+         * When supplied, the server reuses this value in the response and its logs.
+         */
+        'X-Request-Id'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/venues';
+};
+
+export type ListVenuesErrors = {
+    /**
+     * A request was refused for volume.
+     */
+    429: ApiError;
+    /**
+     * Any other failure. Every non-2xx response carries the same envelope, so a client has one
+     * branch for a status it was not built to expect.
+     *
+     */
+    default: ApiError;
+};
+
+export type ListVenuesError = ListVenuesErrors[keyof ListVenuesErrors];
+
+export type ListVenuesResponses = {
+    /**
+     * Every venue profile the server knows.
+     */
+    200: VenueListResponse;
+};
+
+export type ListVenuesResponse = ListVenuesResponses[keyof ListVenuesResponses];
 
 export type FetchVenueRequirementsData = {
     body: VenueFetchRequest;
@@ -1581,80 +2081,6 @@ export type GetSessionResponses = {
 
 export type GetSessionResponse = GetSessionResponses[keyof GetSessionResponses];
 
-export type RegisterData = {
-    body: RegisterRequest;
-    path?: never;
-    query?: never;
-    url: '/auth/register';
-};
-
-export type RegisterErrors = {
-    /**
-     * The body failed validation, or a reference in it names something absent.
-     */
-    400: ApiError;
-    /**
-     * The resource is not in a state that allows this operation.
-     */
-    409: ApiError;
-    /**
-     * A request was refused for volume.
-     */
-    429: ApiError;
-    /**
-     * Any other failure. Every non-2xx response carries the same envelope, so a client has one
-     * branch for a status it was not built to expect.
-     *
-     */
-    default: ApiError;
-};
-
-export type RegisterError = RegisterErrors[keyof RegisterErrors];
-
-export type RegisterResponses = {
-    /**
-     * The account was created and the session cookie set.
-     */
-    204: void;
-};
-
-export type RegisterResponse = RegisterResponses[keyof RegisterResponses];
-
-export type LoginData = {
-    body: LoginRequest;
-    path?: never;
-    query?: never;
-    url: '/auth/login';
-};
-
-export type LoginErrors = {
-    /**
-     * The request needs a signed-in principal.
-     */
-    401: ApiError;
-    /**
-     * A request was refused for volume.
-     */
-    429: ApiError;
-    /**
-     * Any other failure. Every non-2xx response carries the same envelope, so a client has one
-     * branch for a status it was not built to expect.
-     *
-     */
-    default: ApiError;
-};
-
-export type LoginError = LoginErrors[keyof LoginErrors];
-
-export type LoginResponses = {
-    /**
-     * Signed in; the session cookie is set.
-     */
-    204: void;
-};
-
-export type LoginResponse = LoginResponses[keyof LoginResponses];
-
 export type LogoutData = {
     body?: never;
     path?: never;
@@ -1685,72 +2111,6 @@ export type LogoutResponses = {
 };
 
 export type LogoutResponse = LogoutResponses[keyof LogoutResponses];
-
-export type ForgotPasswordData = {
-    body: ForgotPasswordRequest;
-    path?: never;
-    query?: never;
-    url: '/auth/password/forgot';
-};
-
-export type ForgotPasswordErrors = {
-    /**
-     * A request was refused for volume.
-     */
-    429: ApiError;
-    /**
-     * Any other failure. Every non-2xx response carries the same envelope, so a client has one
-     * branch for a status it was not built to expect.
-     *
-     */
-    default: ApiError;
-};
-
-export type ForgotPasswordError = ForgotPasswordErrors[keyof ForgotPasswordErrors];
-
-export type ForgotPasswordResponses = {
-    /**
-     * Accepted.
-     */
-    204: void;
-};
-
-export type ForgotPasswordResponse = ForgotPasswordResponses[keyof ForgotPasswordResponses];
-
-export type ResetPasswordData = {
-    body: ResetPasswordRequest;
-    path?: never;
-    query?: never;
-    url: '/auth/password/reset';
-};
-
-export type ResetPasswordErrors = {
-    /**
-     * The body failed validation, or a reference in it names something absent.
-     */
-    400: ApiError;
-    /**
-     * A request was refused for volume.
-     */
-    429: ApiError;
-    /**
-     * Any other failure. Every non-2xx response carries the same envelope, so a client has one
-     * branch for a status it was not built to expect.
-     *
-     */
-    default: ApiError;
-};
-
-export type ResetPasswordError = ResetPasswordErrors[keyof ResetPasswordErrors];
-
-export type ResetPasswordResponses = {
-    /**
-     * The password was set.
-     */
-    204: void;
-};
-
-export type ResetPasswordResponse = ResetPasswordResponses[keyof ResetPasswordResponses];
 
 export type StartOauthData = {
     body?: never;

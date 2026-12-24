@@ -54,7 +54,7 @@ function record(over: Partial<ScoutRecord> = {}): ScoutRecord {
 
 describe("a search", () => {
   it("asks for the query and the one option, and comes back with what answered", async () => {
-    const answer = await scoutSearch(QUERY, 25, "en");
+    const answer = await scoutSearch(QUERY, 25, true, "en");
 
     expect(answer.results.length).toBeGreaterThan(0);
     expect(answer.searchedSources.length).toBeGreaterThan(0);
@@ -63,11 +63,11 @@ describe("a search", () => {
     expect(answer.degraded.length).toBeGreaterThan(0);
 
     const sent = JSON.parse((await requests[0])?.body ?? "{}") as Record<string, unknown>;
-    expect(sent).toEqual({ query: QUERY, limit: 25, locale: "en" });
+    expect(sent).toEqual({ query: QUERY, limit: 25, verifyDoi: true, locale: "en" });
   });
 
   it("puts the query in nothing that is collected", async () => {
-    await scoutSearch(QUERY, 10, "en");
+    await scoutSearch(QUERY, 10, true, "en");
     await scoutFeedback("res_1", "up");
 
     const collected = JSON.stringify(peekEvents());
@@ -84,7 +84,7 @@ describe("a search", () => {
   });
 
   it("answers a question nothing matches with an empty list rather than a failure", async () => {
-    const answer = await scoutSearch("chrysanthemum husbandry", 10, "en");
+    const answer = await scoutSearch("chrysanthemum husbandry", 10, true, "en");
     expect(answer.results).toEqual([]);
     expect(answer.searchedSources.length).toBeGreaterThan(0);
   });
@@ -115,7 +115,7 @@ describe("the order and the filters are the browser's work", () => {
   ];
 
   it("changing a filter or the order sends no request", async () => {
-    await scoutSearch(QUERY, 10, "en");
+    await scoutSearch(QUERY, 10, true, "en");
     const after = requests.length;
 
     expect(arrange(results, { ...noFilters, openAccessOnly: true }, "year")).toHaveLength(

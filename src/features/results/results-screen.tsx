@@ -8,13 +8,13 @@ import { DocumentIcon } from "@/components/document-icon";
 import { Collapse } from "@/components/motion/collapse";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { checkIds } from "@/features/checks";
 import { cn } from "@/lib/cn";
 import {
   type Counts,
   type Job,
   type JobDocument,
   type ModuleId,
-  moduleIds,
   resultKey,
 } from "@/lib/domain";
 import { documentCounts, jobCounts } from "@/lib/normalize";
@@ -344,7 +344,7 @@ function DocumentResults({
           three above it. A wrapping row centres every row it makes, including
           the last. */}
       <div className="mt-3 flex flex-wrap justify-center gap-3">
-        {moduleIds.map((module, moduleIndex) => {
+        {checkIds().map((module, moduleIndex) => {
           const status = document.modules[module];
           if (status === undefined) return null;
           // A card appears as soon as its module has finished, without waiting
@@ -421,18 +421,18 @@ function ProblemCounts({
 }
 
 function notRunCount(document: JobDocument): number {
-  return moduleIds.reduce(
+  return checkIds().reduce(
     (count, module) => count + (document.modules[module]?.state === "skipped" ? 1 : 0),
     0,
   );
 }
 
 function hasAnyModule(document: JobDocument): boolean {
-  return moduleIds.some((module) => document.modules[module] !== undefined);
+  return checkIds().some((module) => document.modules[module] !== undefined);
 }
 
 function hasVisibleResult(document: JobDocument): boolean {
-  return moduleIds.some((module) => {
+  return checkIds().some((module) => {
     const state = document.modules[module]?.state;
     return state !== undefined && state !== "queued" && state !== "running";
   });
@@ -447,7 +447,7 @@ function orderByReadiness(documents: readonly JobDocument[]): readonly JobDocume
 
 function firstFinishedAt(document: JobDocument): number {
   let first = Number.POSITIVE_INFINITY;
-  for (const moduleId of moduleIds) {
+  for (const moduleId of checkIds()) {
     const status = document.modules[moduleId];
     if (
       status === undefined ||
@@ -466,7 +466,7 @@ function firstFinishedAt(document: JobDocument): number {
 function latestFinishedAt(documents: readonly JobDocument[]): string | null {
   let latest: { readonly value: string; readonly time: number } | null = null;
   for (const document of documents) {
-    for (const moduleId of moduleIds) {
+    for (const moduleId of checkIds()) {
       const value = document.modules[moduleId]?.finishedAt;
       if (value === undefined) continue;
       const time = Date.parse(value);

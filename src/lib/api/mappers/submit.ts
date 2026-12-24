@@ -1,5 +1,7 @@
 import {
   type CheckOptions,
+  presubmitChecksToSend,
+  sendableVenue,
   type SubmitDocument,
   type SubmitJobRequest,
   type VenueRef,
@@ -24,6 +26,7 @@ export function fromSubmitJobRequest(request: SubmitJobRequest): WireSubmitJobRe
 }
 
 function fromSubmitDocument(document: SubmitDocument): WireSubmitDocument {
+  const venue = sendableVenue(document.venue);
   return {
     docId: document.docId,
     // The raw name, not the displayed one: our sanitisation is a rule about
@@ -34,13 +37,11 @@ function fromSubmitDocument(document: SubmitDocument): WireSubmitDocument {
     format: document.format,
     checks: [...document.checks],
     ...(document.uses === undefined ? {} : { uses: [...document.uses] }),
-    options: fromCheckOptions(document.options),
+    options: fromCheckOptions(document.options, venue),
     text: document.text,
     textSha256: document.textSha256,
     cpLength: document.cpLength,
-    ...(document.venue?.docId === undefined
-      ? {}
-      : { venue: fromVenue({ ...document.venue, docId: document.venue.docId }) }),
+    ...(venue === undefined ? {} : { venue: fromVenue(venue) }),
     ...(document.meta === undefined ? {} : { meta: document.meta }),
   };
 }
@@ -51,19 +52,25 @@ function fromSubmitDocument(document: SubmitDocument): WireSubmitDocument {
  * entered. Our own fetch states stay behind: they describe a request the
  * browser made and say nothing about the check.
  */
-function fromVenue(venue: VenueRef & { readonly docId: string }): WireVenueRef {
+function fromVenue(venue: VenueRef): WireVenueRef {
+  if (venue.kind === "known") {
+    return { kind: "known", venueId: venue.venueId ?? "", source: venue.source };
+  }
   return {
     kind: venue.kind,
     source: venue.source,
-    docId: venue.docId,
+    ...(venue.docId === undefined ? {} : { docId: venue.docId }),
   };
 }
 
-function fromCheckOptions(options: CheckOptions): WireCheckOptions {
+function fromCheckOptions(
+  options: CheckOptions,
+  venue: VenueRef | undefined,
+): WireCheckOptions {
   return {
     bibcheck: { ...options.bibcheck },
     glossary: { ...options.glossary },
-    presubmit: { ...options.presubmit },
+    presubmit: { checks: presubmitChecksToSend(options, venue) },
     cite: { ...options.cite },
   };
 }

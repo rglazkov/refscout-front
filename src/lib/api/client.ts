@@ -1,6 +1,7 @@
 import { type ZodType } from "zod";
 
 import {
+  type CheckSummary,
   type Entitlements,
   type JobStatus,
   type ModuleId,
@@ -12,6 +13,7 @@ import {
   type SearchLimit,
   type SubmitJobRequest,
   type SubmitJobResult,
+  type VenueProfile,
   type VenueRequirements,
 } from "@/lib/domain";
 import { track } from "@/lib/telemetry";
@@ -28,7 +30,9 @@ import {
   toJobStatus,
   toModuleResult,
   toScoutAnswer,
+  toCheckSummary,
   toSubmitJobResult,
+  toVenueProfiles,
   toVenueRequirements,
 } from "./mappers";
 import {
@@ -36,12 +40,14 @@ import {
   zEntitlements,
   zExportAccountDataResponse,
   zRedirectUrl,
+  zCheckReportSummaryResponse,
   zSessionResponse,
   zJobStatus,
   zModuleResult,
   zScoutResponse,
   zSubmitJobResponse,
   zVenueFetchResponse,
+  zVenueListResponse,
 } from "./schemas";
 
 /**
@@ -471,25 +477,49 @@ export async function getModuleResult(
 
 /**
  * A retry is an operation on the job that already exists: the text is not sent
- * again and no idempotency key takes part.
+ * again and no idempotency key takes part. `referenceIds` names the entries of
+ * a bibliography to check again; without them the module takes everything it
+ * left open.
  */
 export async function retryModule(
   jobId: string,
   moduleId: ModuleId,
   jobToken: string,
   docIds?: readonly string[],
+  referenceIds?: readonly string[],
 ): Promise<JobStatus> {
   const wire = await call(
     {
       path: `/jobs/${encodeURIComponent(jobId)}/modules/${moduleId}/retry`,
       method: "POST",
       jobToken,
-      body: docIds === undefined ? {} : { docIds: [...docIds] },
+      body: {
+        ...(docIds === undefined ? {} : { docIds: [...docIds] }),
+        ...(referenceIds === undefined ? {} : { referenceIds: [...referenceIds] }),
+      },
     },
     zJobStatus,
     "retryModule",
   );
   return toJobStatus(wire);
+}
+
+/**
+ * The venues the server keeps profiles of. The list is the same for everyone
+ * and changes rarely, so it is asked for once in a session and kept in the
+ * query cache.
+ */
+export async function listVenues(options: Options = {}): Promise<VenueProfile[]> {
+  const wire = await call(
+    {
+      path: "/venues",
+      method: "GET",
+      ...(options.signal === undefined ? {} : { signal: options.signal }),
+    },
+    zVenueListResponse,
+    "listVenues",
+  );
+  return toVenueProfiles(wire);
 }
 
 /**
@@ -516,13 +546,15 @@ export async function fetchVenueRequirements(
 }
 
 /**
- * A search. The query string is the whole of what leaves the browser, and it
- * leaves on a press rather than on a keystroke: sorting and filtering are done
- * here over the answer, so `limit` is the request's one option.
+ * A search. The query string is what leaves the browser, and it leaves on a
+ * press rather than on a keystroke: sorting and filtering are done here over
+ * the answer, so the request carries two options and no more - how many
+ * records to bring, and whether to resolve the DOI of each one.
  */
 export async function scoutSearch(
   query: string,
   limit: SearchLimit,
+  verifyDoi: boolean,
   locale: string,
   options: Options = {},
 ): Promise<ScoutAnswer> {
@@ -530,7 +562,7 @@ export async function scoutSearch(
     {
       path: "/scout/search",
       method: "POST",
-      body: { query, limit, locale },
+      body: { query, limit, verifyDoi, locale },
       ...(options.signal === undefined ? {} : { signal: options.signal }),
     },
     zScoutResponse,
@@ -673,6 +705,30 @@ export async function exportAccountData(
     zExportAccountDataResponse,
     "exportAccountData",
   );
+}
+
+/**
+ * Asks what a verification report's signed link states. No session is needed:
+ * the page asking is opened from the QR code on a printed report, in a browser
+ * that may never have been here. The token is the report's own, read from the
+ * page's address, and every outcome of the check - confirmed or not - is an
+ * ordinary answer rather than an error.
+ */
+export async function checkReportSummary(
+  token: string,
+  options: Options = {},
+): Promise<CheckSummary> {
+  const wire = await call(
+    {
+      path: "/report/check-summary",
+      method: "POST",
+      body: { token },
+      ...(options.signal === undefined ? {} : { signal: options.signal }),
+    },
+    zCheckReportSummaryResponse,
+    "checkReportSummary",
+  );
+  return toCheckSummary(wire);
 }
 
 /** Deletes the account on the server. The browser's own copies are a second act. */

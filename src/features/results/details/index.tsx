@@ -1,36 +1,22 @@
 "use client";
 
-import { type Issue, type ModuleId } from "@/lib/domain";
+import { checkOf } from "@/features/checks";
+import { type BufferItem, type Issue, type ModuleId } from "@/lib/domain";
 
 import { EvidenceList } from "./evidence";
 
 /**
  * What connecting a module to this interface consists of: its codes and
- * wordings in the dictionary, and one component that reads its facts. Nothing
- * else - no branch in the results screen, none in the counters, none in the
- * list inside a card. This map is where a module says which component that is,
- * and it is the only place a module's name may decide how something is drawn.
+ * wordings in the dictionary, and its record in `lib/checks`. Nothing else - no
+ * branch in the results screen, none in the counters, none in the list inside a
+ * card. The record names a renderer of a finding's facts when the module has
+ * one of its own; a module without one is drawn by the shared renderer below.
  *
- * Three of the four point at the same component today, and that is the claim
- * rather than an oversight: the facts they answer with are the kinds the
+ * All four draw their facts with the shared renderer today, and that is the
+ * claim rather than an oversight: the facts they answer with are the kinds the
  * contract defines, so the shared renderer draws them without knowing whose
- * they are. A module that later answers with something of its own gets an entry
- * here and touches nothing else; the day that requires a change anywhere else,
- * the first connection was made too particular.
- *
- * Cite is the exception and is not drawn here at all: it proposes sources
- * rather than reporting problems, and a claim with its candidates is a
- * screenful, so its card opens an overlay of its own.
+ * they are.
  */
-type DetailsProps = { readonly issue: Issue };
-
-const renderers: Readonly<Record<ModuleId, (props: DetailsProps) => React.ReactNode>> = {
-  bibcheck: TypedFacts,
-  glossary: TypedFacts,
-  presubmit: TypedFacts,
-  cite: TypedFacts,
-};
-
 export function IssueDetails({
   module,
   issue,
@@ -38,10 +24,26 @@ export function IssueDetails({
   readonly module: ModuleId;
   readonly issue: Issue;
 }) {
-  const Renderer = renderers[module];
-  return <Renderer issue={issue} />;
+  const Renderer = checkOf(module)?.Details;
+  return Renderer === undefined ? (
+    <EvidenceList facts={issue.evidence} />
+  ) : (
+    <Renderer issue={issue} />
+  );
 }
 
-function TypedFacts({ issue }: DetailsProps) {
-  return <EvidenceList facts={issue.evidence} />;
+/**
+ * The settings a check ran with, on its card, for a check whose result reads
+ * differently depending on them. The record says whether a check has such a
+ * line; the others have nothing to say here.
+ */
+export function RanWith({
+  module,
+  item,
+}: {
+  readonly module: ModuleId;
+  readonly item: BufferItem;
+}) {
+  const Renderer = checkOf(module)?.RanWith;
+  return Renderer === undefined ? null : <Renderer item={item} />;
 }

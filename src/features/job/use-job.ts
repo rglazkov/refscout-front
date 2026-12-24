@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
 
+import { checkIds } from "@/features/checks";
 import {
   ApiError,
   getJob,
@@ -15,7 +16,6 @@ import {
   type JobStatus,
   type ModuleId,
   type ModuleResult,
-  moduleIds,
   resultKey,
 } from "@/lib/domain";
 import { resolveBody } from "@/lib/anchor";
@@ -49,7 +49,7 @@ function terminalRefs(status: JobStatus | undefined): readonly Terminal[] {
   if (status === undefined) return [];
   const refs: Terminal[] = [];
   for (const document of status.documents) {
-    for (const moduleId of moduleIds) {
+    for (const moduleId of checkIds()) {
       const state = document.modules[moduleId];
       if (state?.resultRef === undefined) continue;
       // A body exists only once the module has finished; `skipped` and `error`
@@ -316,7 +316,7 @@ export function useJob(
   React.useEffect(() => {
     if (job === null) return;
     for (const document of job.status.documents) {
-      for (const moduleId of moduleIds) {
+      for (const moduleId of checkIds()) {
         const body = job.results[resultKey(document.docId, moduleId)];
         const declared = document.modules[moduleId];
         if (body === undefined || declared === undefined) continue;

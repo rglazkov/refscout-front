@@ -6,6 +6,7 @@ import {
   type ModuleId,
   type ModuleStatus,
   type SubmitJobResult,
+  type VenueProfile,
   type VenueRequirements,
   moduleIds,
 } from "@/lib/domain";
@@ -17,6 +18,7 @@ import {
   type Stage as WireStage,
   type SubmitJobResponse as WireSubmitJobResponse,
   type VenueFetchResponse as WireVenueFetchResponse,
+  type VenueListResponse as WireVenueListResponse,
 } from "@/lib/api/wire";
 
 export function toModuleStatus(w: WireModuleStatus): ModuleStatus {
@@ -110,6 +112,17 @@ export function toSubmitJobResult(w: WireSubmitJobResponse): SubmitJobResult {
     createdAt: w.createdAt,
     entitlements: toEntitlements(w.entitlements),
   };
+}
+
+/** The list of known venues, in the order the server gives it. */
+export function toVenueProfiles(w: WireVenueListResponse): VenueProfile[] {
+  return w.venues.map((venue) => ({
+    venueId: venue.venueId,
+    name: venue.name,
+    ...(venue.checkedAt === undefined ? {} : { checkedAt: venue.checkedAt }),
+    ...(venue.pageLimit === undefined ? {} : { pageLimit: venue.pageLimit }),
+    ...(venue.adds === undefined ? {} : { adds: venue.adds }),
+  }));
 }
 
 export function toVenueRequirements(w: WireVenueFetchResponse): VenueRequirements {

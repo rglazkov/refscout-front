@@ -35,8 +35,16 @@ function watch(page: Page): string[] {
   return requests;
 }
 
+/**
+ * The requests that reached the API. Read from the start of the path rather
+ * than from anywhere in the address: the page prefetches the pages its links
+ * lead to, and the tile for Scout leads to `/features/scout/`, which is a page
+ * of the site and not a search.
+ */
 function apiCalls(requests: readonly string[]): string[] {
-  return requests.filter((url) => /\/(scout|jobs|entitlements|venues)\b/.test(url));
+  return requests.filter((url) =>
+    /^\/(scout|jobs|entitlements|venues)(\/|$)/.test(new URL(url).pathname),
+  );
 }
 
 test.describe("searching for sources", () => {
@@ -106,6 +114,53 @@ test.describe("searching for sources", () => {
     expect(Number(await field.inputValue())).toBe(reached + 1);
   });
 
+  test("an example under the empty line is a whole search in one press", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.getByTestId("enter-scout").click();
+    const examples = page.getByTestId("scout-example");
+    await expect(examples).toHaveCount(3);
+
+    const searched = page.waitForRequest((request) =>
+      request.url().includes("/scout/search"),
+    );
+    const example = (await examples.first().textContent()) ?? "";
+    await examples.first().click();
+    const body = (await searched).postDataJSON() as { query: string; verifyDoi: boolean };
+    expect(body.query).toBe(example);
+    expect(body.verifyDoi).toBe(true);
+    await expect(page.getByTestId("scout-query")).toHaveValue(example);
+    // The examples go with the empty state they stood in.
+    await expect(page.getByTestId("scout-examples")).toHaveCount(0);
+  });
+
+  test("with the DOI check switched off, neither the badge nor its filter is offered", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.getByTestId("enter-scout").click();
+    await page.getByTestId("scout-query").fill("attention");
+
+    await page.getByTestId("scout-run").click();
+    await expect(page.getByTestId("scout-result").first()).toBeVisible();
+    await page.getByTestId("scout-filters-toggle").click();
+    await expect(page.getByTestId("scout-doi-only")).toBeVisible();
+    await expect(page.getByText("DOI resolves").first()).toBeVisible();
+
+    await page.getByTestId("scout-verify-doi").click();
+    const searched = page.waitForRequest((request) =>
+      request.url().includes("/scout/search"),
+    );
+    await page.getByTestId("scout-run").click();
+    expect(((await searched).postDataJSON() as { verifyDoi: boolean }).verifyDoi).toBe(
+      false,
+    );
+    await expect(page.getByTestId("scout-result").first()).toBeVisible();
+    await expect(page.getByTestId("scout-doi-only")).toHaveCount(0);
+    await expect(page.getByText("DOI resolves")).toHaveCount(0);
+  });
+
   test("a partial answer says which databases were missing", async ({ page }) => {
     await page.goto("/");
     await page.getByTestId("enter-scout").click();
@@ -120,9 +175,19 @@ test.describe("comparing two versions", () => {
   test("a pair is compared, edited and exported without a single request", async ({
     page,
   }) => {
+    /*
+     * The screen has fetched what it fetches before the mode is entered, and
+     * that is waited for by the answer itself rather than by the drop zone. The
+     * screen is drawn before the mock is in control, and the question about the
+     * plan leaves once it is - so the zone can be on the screen while that
+     * question has still to go, and watching from the zone would count it.
+     */
+    const planAnswered = page.waitForResponse(
+      (response) => new URL(response.url()).pathname === "/entitlements",
+    );
     await page.goto("/");
-    // The screen has fetched what it fetches before the mode is entered.
     await expect(page.getByTestId("drop-zone")).toBeVisible();
+    await planAnswered;
     const requests = watch(page);
 
     await page.getByTestId("enter-diff").click();
@@ -177,7 +242,7 @@ test.describe("comparing two versions", () => {
     // With a document in the buffer the two entries are gone: the person came
     // to check a manuscript, and a control that replaces the working area
     // beside it reads as a threat to it.
-    await expect(page.locator("#mode-entries")).toHaveAttribute("aria-hidden", "true");
+    await expect(page.locator("#mode-entries")).toHaveAttribute("inert", "");
 
     await page.getByRole("button", { name: "Remove paper.tex" }).click();
     await page.getByTestId("remove-confirm").getByTestId("confirm-destructive").click();

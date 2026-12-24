@@ -101,6 +101,15 @@ export const scenarios = {
         }
       },
     },
+    moduleDisabled: {
+      status: 403,
+      body: {
+        "error": {
+          "code": "MODULE_DISABLED",
+          "requestId": "req_01J8Z3K4M5"
+        }
+      },
+    },
     docTooLarge: {
       status: 413,
       body: {
@@ -645,6 +654,18 @@ export const scenarios = {
         }
       },
     },
+    retryLimitReached: {
+      status: 409,
+      body: {
+        "error": {
+          "code": "RETRY_LIMIT_REACHED",
+          "requestId": "req_01J8Z3K4M5",
+          "params": {
+            "limit": 5
+          }
+        }
+      },
+    },
     rateLimited: {
       status: 429,
       body: {
@@ -769,6 +790,108 @@ export const scenarios = {
             "kind": "bib",
             "labelKey": "artifact.corrected_bibliography",
             "content": "@article{smith2019a,\n  title = {Attention Revisited}\n}\n"
+          }
+        ],
+        "verification": {
+          "code": "RS-D153-E347-8892",
+          "checkedAt": "2026-08-24T09:41:31Z",
+          "total": 4,
+          "checked": 3,
+          "verifyUrl": "https://refscout.app/check-report.html#s=eyJjIjp7InJldHJhY3RlZCI6MSwidW5jaGVja2VkIjoxLCJ2ZXJpZmllZCI6MX0sImlkIjoiUlMtRDE1My1FMzQ3LTg4OTIiLCJuIjozfQ.53c23c42.V7uBfsG5RWM-Z04fnROx-w",
+          "records": [
+            {
+              "referenceId": "ref_1",
+              "position": 1,
+              "anchor": {
+                "kind": "bibkey",
+                "docId": "a71b0c39-4e52-4bb1-9c02-6f8d3a1e5c77",
+                "bibkey": "smith2019attention"
+              },
+              "key": "smith2019attention",
+              "title": "Attention Revisited",
+              "verdict": "retracted",
+              "doi": "10.1000/xyz123",
+              "sources": [
+                {
+                  "source": "crossref",
+                  "status": "found",
+                  "url": "https://doi.org/10.1000/xyz123"
+                }
+              ],
+              "issueIds": [
+                "iss_1"
+              ]
+            },
+            {
+              "referenceId": "ref_2",
+              "position": 2,
+              "anchor": {
+                "kind": "bibkey",
+                "docId": "a71b0c39-4e52-4bb1-9c02-6f8d3a1e5c77",
+                "bibkey": "jones2021"
+              },
+              "key": "jones2021",
+              "title": "Reading at Scale",
+              "verdict": "verified",
+              "doi": "10.1000/abc456",
+              "openAccessUrl": "https://arxiv.org/abs/2101.00001",
+              "sources": [
+                {
+                  "source": "crossref",
+                  "status": "found",
+                  "url": "https://doi.org/10.1000/abc456"
+                }
+              ],
+              "issueIds": [
+                "iss_2"
+              ]
+            },
+            {
+              "referenceId": "ref_3",
+              "position": 3,
+              "anchor": {
+                "kind": "bibkey",
+                "docId": "a71b0c39-4e52-4bb1-9c02-6f8d3a1e5c77",
+                "bibkey": "lee2020"
+              },
+              "key": "lee2020",
+              "title": "An Unpublished Manuscript",
+              "verdict": "unchecked",
+              "sources": [
+                {
+                  "source": "crossref",
+                  "status": "not-found"
+                },
+                {
+                  "source": "openalex",
+                  "status": "failed"
+                }
+              ]
+            }
+          ]
+        },
+        "unreadReferences": [
+          {
+            "position": 4
+          }
+        ],
+        "citations": [
+          {
+            "key": "jones2021",
+            "anchor": {
+              "kind": "range",
+              "from": 20410,
+              "to": 20460,
+              "quote": "Reading speed scales with corpus size [jones2021]."
+            },
+            "status": "evidence",
+            "closest": [
+              {
+                "sentence": "We show that reading throughput grows with the size of the corpus.",
+                "position": 2
+              }
+            ],
+            "sourceUrl": "https://doi.org/10.1000/abc456"
           }
         ]
       },
@@ -991,7 +1114,11 @@ export const scenarios = {
               ]
             }
           }
-        ]
+        ],
+        "claims": {
+          "checked": 20,
+          "total": 40
+        }
       },
     },
     unknownKinds: {
@@ -1175,6 +1302,56 @@ export const scenarios = {
         ]
       },
     },
+    rechecking: {
+      status: 202,
+      body: {
+        "id": "6d0b8b41-2f7a-4c1e-b3d9-0a5c7e2f9481",
+        "createdAt": "2026-08-24T09:41:07Z",
+        "state": "running",
+        "pollAfterMs": 2000,
+        "stages": [
+          {
+            "id": "accepted",
+            "labelKey": "stage.accepted",
+            "labelParams": {
+              "documents": 1,
+              "characters": 184203
+            },
+            "state": "done",
+            "startedAt": "2026-08-24T09:41:07Z",
+            "finishedAt": "2026-08-24T09:41:07Z"
+          },
+          {
+            "id": "bibcheck:0f2c1d64",
+            "labelKey": "stage.bibcheck",
+            "docId": "0f2c1d64-9b3a-4a7e-8f11-2d9c5b0a7e31",
+            "state": "running",
+            "startedAt": "2026-08-24T09:45:02Z"
+          }
+        ],
+        "documents": [
+          {
+            "docId": "0f2c1d64-9b3a-4a7e-8f11-2d9c5b0a7e31",
+            "name": "paper_v7.pdf",
+            "role": "manuscript",
+            "textSha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+            "cpLength": 184203,
+            "modules": {
+              "bibcheck": {
+                "state": "running",
+                "attempt": 2,
+                "score": null,
+                "counts": {
+                  "critical": 0,
+                  "warning": 0,
+                  "info": 0
+                }
+              }
+            }
+          }
+        ]
+      },
+    },
     jobNotFound: {
       status: 404,
       body: {
@@ -1190,6 +1367,18 @@ export const scenarios = {
         "error": {
           "code": "MODULE_NOT_RETRYABLE",
           "requestId": "req_01J8Z3K4M5"
+        }
+      },
+    },
+    retryLimitReached: {
+      status: 409,
+      body: {
+        "error": {
+          "code": "RETRY_LIMIT_REACHED",
+          "requestId": "req_01J8Z3K4M5",
+          "params": {
+            "limit": 5
+          }
         }
       },
     },
@@ -1220,6 +1409,62 @@ export const scenarios = {
         "error": {
           "code": "JOB_NOT_FOUND",
           "requestId": "req_01J8Z3K4M5"
+        }
+      },
+    },
+    rateLimited: {
+      status: 429,
+      body: {
+        "error": {
+          "code": "RATE_LIMITED",
+          "requestId": "req_01J8Z3K4M5",
+          "retryAfterSec": 30
+        }
+      },
+    },
+    unexpected: {
+      status: 500,
+      body: {
+        "error": {
+          "code": "INTERNAL_ERROR",
+          "requestId": "req_01J8Z3K4M5"
+        }
+      },
+    },
+  },
+  checkReportSummary: {
+    genuine: {
+      status: 200,
+      body: {
+        "status": "genuine",
+        "code": "RS-D153-E347-8892",
+        "checkedAt": "2026-08-24T09:41:31Z",
+        "total": 3,
+        "counts": {
+          "verified": 1,
+          "mismatch": 0,
+          "partial": 0,
+          "retracted": 1,
+          "not-found": 0,
+          "unchecked": 1,
+          "unverifiable": 0
+        }
+      },
+    },
+    changed: {
+      status: 200,
+      body: {
+        "status": "changed"
+      },
+    },
+    schemaInvalid: {
+      status: 400,
+      body: {
+        "error": {
+          "code": "SCHEMA_INVALID",
+          "requestId": "req_01J8Z3K4M5",
+          "field": "documents[0].textSha256",
+          "message": "Expected a 64-character lowercase hex digest."
         }
       },
     },
@@ -1480,6 +1725,49 @@ export const scenarios = {
       },
     },
   },
+  listVenues: {
+    list: {
+      status: 200,
+      body: {
+        "venues": [
+          {
+            "venueId": "neurips-2026",
+            "name": "NeurIPS 2026",
+            "pageLimit": 9,
+            "checkedAt": "2026-11-30",
+            "adds": [
+              "neurips-checklist"
+            ]
+          },
+          {
+            "venueId": "ieee-icc-2027",
+            "name": "IEEE ICC 2027",
+            "pageLimit": 6,
+            "checkedAt": "2026-12-04"
+          }
+        ]
+      },
+    },
+    rateLimited: {
+      status: 429,
+      body: {
+        "error": {
+          "code": "RATE_LIMITED",
+          "requestId": "req_01J8Z3K4M5",
+          "retryAfterSec": 30
+        }
+      },
+    },
+    unexpected: {
+      status: 500,
+      body: {
+        "error": {
+          "code": "INTERNAL_ERROR",
+          "requestId": "req_01J8Z3K4M5"
+        }
+      },
+    },
+  },
   fetchVenueRequirements: {
     ready: {
       status: 200,
@@ -1639,150 +1927,10 @@ export const scenarios = {
       },
     },
   },
-  register: {
-    status204: {
-      status: 204,
-      body: null,
-    },
-    schemaInvalid: {
-      status: 400,
-      body: {
-        "error": {
-          "code": "SCHEMA_INVALID",
-          "requestId": "req_01J8Z3K4M5",
-          "field": "documents[0].textSha256",
-          "message": "Expected a 64-character lowercase hex digest."
-        }
-      },
-    },
-    notRetryable: {
-      status: 409,
-      body: {
-        "error": {
-          "code": "MODULE_NOT_RETRYABLE",
-          "requestId": "req_01J8Z3K4M5"
-        }
-      },
-    },
-    rateLimited: {
-      status: 429,
-      body: {
-        "error": {
-          "code": "RATE_LIMITED",
-          "requestId": "req_01J8Z3K4M5",
-          "retryAfterSec": 30
-        }
-      },
-    },
-    unexpected: {
-      status: 500,
-      body: {
-        "error": {
-          "code": "INTERNAL_ERROR",
-          "requestId": "req_01J8Z3K4M5"
-        }
-      },
-    },
-  },
-  login: {
-    status204: {
-      status: 204,
-      body: null,
-    },
-    authRequired: {
-      status: 401,
-      body: {
-        "error": {
-          "code": "AUTH_REQUIRED",
-          "requestId": "req_01J8Z3K4M5"
-        }
-      },
-    },
-    rateLimited: {
-      status: 429,
-      body: {
-        "error": {
-          "code": "RATE_LIMITED",
-          "requestId": "req_01J8Z3K4M5",
-          "retryAfterSec": 30
-        }
-      },
-    },
-    unexpected: {
-      status: 500,
-      body: {
-        "error": {
-          "code": "INTERNAL_ERROR",
-          "requestId": "req_01J8Z3K4M5"
-        }
-      },
-    },
-  },
   logout: {
     status204: {
       status: 204,
       body: null,
-    },
-    rateLimited: {
-      status: 429,
-      body: {
-        "error": {
-          "code": "RATE_LIMITED",
-          "requestId": "req_01J8Z3K4M5",
-          "retryAfterSec": 30
-        }
-      },
-    },
-    unexpected: {
-      status: 500,
-      body: {
-        "error": {
-          "code": "INTERNAL_ERROR",
-          "requestId": "req_01J8Z3K4M5"
-        }
-      },
-    },
-  },
-  forgotPassword: {
-    status204: {
-      status: 204,
-      body: null,
-    },
-    rateLimited: {
-      status: 429,
-      body: {
-        "error": {
-          "code": "RATE_LIMITED",
-          "requestId": "req_01J8Z3K4M5",
-          "retryAfterSec": 30
-        }
-      },
-    },
-    unexpected: {
-      status: 500,
-      body: {
-        "error": {
-          "code": "INTERNAL_ERROR",
-          "requestId": "req_01J8Z3K4M5"
-        }
-      },
-    },
-  },
-  resetPassword: {
-    status204: {
-      status: 204,
-      body: null,
-    },
-    schemaInvalid: {
-      status: 400,
-      body: {
-        "error": {
-          "code": "SCHEMA_INVALID",
-          "requestId": "req_01J8Z3K4M5",
-          "field": "documents[0].textSha256",
-          "message": "Expected a 64-character lowercase hex digest."
-        }
-      },
     },
     rateLimited: {
       status: 429,
@@ -2054,6 +2202,9 @@ export const handlers = [
   http.post("*/jobs/:jobId/modules/:moduleId/retry", () =>
     HttpResponse.json(scenarios.retryModule.retrying.body, { status: 202 }),
   ),
+  http.post("*/report/check-summary", () =>
+    HttpResponse.json(scenarios.checkReportSummary.genuine.body, { status: 200 }),
+  ),
   http.get("*/entitlements", () =>
     HttpResponse.json(scenarios.getEntitlements.anonymous.body, { status: 200 }),
   ),
@@ -2062,6 +2213,9 @@ export const handlers = [
   ),
   http.post("*/scout/feedback", () =>
     new HttpResponse(null, { status: 204 }),
+  ),
+  http.get("*/venues", () =>
+    HttpResponse.json(scenarios.listVenues.list.body, { status: 200 }),
   ),
   http.post("*/venues/fetch", () =>
     HttpResponse.json(scenarios.fetchVenueRequirements.ready.body, { status: 200 }),
@@ -2075,19 +2229,7 @@ export const handlers = [
   http.get("*/auth/session", () =>
     HttpResponse.json(scenarios.getSession.anonymous.body, { status: 200 }),
   ),
-  http.post("*/auth/register", () =>
-    new HttpResponse(null, { status: 204 }),
-  ),
-  http.post("*/auth/login", () =>
-    new HttpResponse(null, { status: 204 }),
-  ),
   http.post("*/auth/logout", () =>
-    new HttpResponse(null, { status: 204 }),
-  ),
-  http.post("*/auth/password/forgot", () =>
-    new HttpResponse(null, { status: 204 }),
-  ),
-  http.post("*/auth/password/reset", () =>
     new HttpResponse(null, { status: 204 }),
   ),
   http.get("*/auth/oauth/:provider/start", () =>

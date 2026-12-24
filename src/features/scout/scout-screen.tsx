@@ -77,7 +77,12 @@ export function ScoutScreen({ onBack }: { readonly onBack: () => void }) {
 
   const [query, setQuery] = React.useState("");
   const [limit, setLimit] = React.useState<SearchLimit>(searchLimits[0]);
+  const [verifyDoi, setVerifyDoi] = React.useState(true);
   const [answer, setAnswer] = React.useState<ScoutAnswer | null>(null);
+  // Whether the answer on screen was asked for with the DOI check. The filter on
+  // a verified DOI belongs to that answer: flipping the switch afterwards
+  // changes the next search, not what the last one found.
+  const [answerVerified, setAnswerVerified] = React.useState(false);
   const [failure, setFailure] = React.useState<{
     readonly code: string;
     readonly requestId: string;
@@ -91,17 +96,21 @@ export function ScoutScreen({ onBack }: { readonly onBack: () => void }) {
   const running = React.useRef<AbortController | null>(null);
 
   const search = useMutation({
-    mutationFn: (asked: string) => {
+    mutationFn: (asked: { readonly query: string; readonly verifyDoi: boolean }) => {
       running.current?.abort();
       const controller = new AbortController();
       running.current = controller;
-      return scoutSearch(asked, limit, locale, { signal: controller.signal });
+      return scoutSearch(asked.query, limit, asked.verifyDoi, locale, {
+        signal: controller.signal,
+      });
     },
     onMutate: () => {
       setFailure(null);
     },
-    onSuccess: (result) => {
+    onSuccess: (result, asked) => {
       setAnswer(result);
+      setAnswerVerified(asked.verifyDoi);
+      if (!asked.verifyDoi) setFilters((current) => ({ ...current, withDoiOnly: false }));
       setPicked([]);
     },
     onError: (error: unknown) => {
@@ -119,8 +128,17 @@ export function ScoutScreen({ onBack }: { readonly onBack: () => void }) {
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
     if (query.trim() === "" || search.isPending) return;
-    search.mutate(query.trim());
+    search.mutate({ query: query.trim(), verifyDoi });
   };
+
+  // An example is a whole search in one press: it goes into the line, so the
+  // person sees what was asked, and the search starts at once.
+  const tryExample = (example: string) => {
+    setQuery(example);
+    search.mutate({ query: example, verifyDoi });
+  };
+  const untouched =
+    answer === null && failure === null && !search.isPending && query.trim() === "";
 
   const cancel = () => {
     running.current?.abort();
@@ -170,30 +188,60 @@ export function ScoutScreen({ onBack }: { readonly onBack: () => void }) {
           )}
         </div>
 
-        {/* The request's one option. Everything else about a list - its order,
-            what is hidden from it - is decided here in the browser. */}
-        <div className="flex flex-wrap items-center gap-2 text-sm">
-          <span className="text-muted-foreground">{t("limitLabel")}</span>
-          <Select
-            value={String(limit)}
-            onValueChange={(value) => setLimit(Number(value) as SearchLimit)}
+        {untouched ? (
+          <div
+            className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground"
+            data-testid="scout-examples"
           >
-            <SelectTrigger
-              surface="card"
-              size="sm"
-              className="w-24"
-              aria-label={t("limitLabel")}
+            <span>{t("try")}</span>
+            {(["first", "second", "third"] as const).map((key) => (
+              <button
+                key={key}
+                type="button"
+                className="control-shape inline-flex h-9 items-center border border-input bg-control-card px-3.5 text-xs font-semibold text-foreground [--control-h:2.25rem]"
+                data-testid="scout-example"
+                onClick={() => tryExample(t(`examples.${key}`))}
+              >
+                {t(`examples.${key}`)}
+              </button>
+            ))}
+          </div>
+        ) : null}
+
+        {/* The request's two options. Everything else about a list - its order,
+            what is hidden from it - is decided here in the browser. */}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+          <span className="flex items-center gap-2">
+            <span className="text-muted-foreground">{t("limitLabel")}</span>
+            <Select
+              value={String(limit)}
+              onValueChange={(value) => setLimit(Number(value) as SearchLimit)}
             >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {searchLimits.map((option) => (
-                <SelectItem key={option} value={String(option)}>
-                  {format.number(option)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+              <SelectTrigger
+                surface="card"
+                size="sm"
+                className="w-24"
+                aria-label={t("limitLabel")}
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {searchLimits.map((option) => (
+                  <SelectItem key={option} value={String(option)}>
+                    {format.number(option)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </span>
+          <label className="flex items-center gap-2">
+            <Checkbox
+              checked={verifyDoi}
+              data-testid="scout-verify-doi"
+              onCheckedChange={(checked) => setVerifyDoi(checked === true)}
+            />
+            {t("verifyDoi")}
+          </label>
         </div>
       </form>
 
@@ -348,16 +396,18 @@ export function ScoutScreen({ onBack }: { readonly onBack: () => void }) {
                   />
                   {t("openAccessOnly")}
                 </label>
-                <label className="flex items-center gap-2">
-                  <Checkbox
-                    checked={filters.withDoiOnly}
-                    data-testid="scout-doi-only"
-                    onCheckedChange={(checked) =>
-                      setFilters({ ...filters, withDoiOnly: checked === true })
-                    }
-                  />
-                  {t("withDoiOnly")}
-                </label>
+                {answerVerified ? (
+                  <label className="flex items-center gap-2">
+                    <Checkbox
+                      checked={filters.withDoiOnly}
+                      data-testid="scout-doi-only"
+                      onCheckedChange={(checked) =>
+                        setFilters({ ...filters, withDoiOnly: checked === true })
+                      }
+                    />
+                    {t("withDoiOnly")}
+                  </label>
+                ) : null}
               </div>
             </div>
           </Collapse>

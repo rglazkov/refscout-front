@@ -16,9 +16,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { checkIds } from "@/features/checks";
 import { cn } from "@/lib/cn";
 import { withCompanions } from "@/lib/docs";
-import { type BufferItem, type Job, type ModuleId, moduleIds } from "@/lib/domain";
+import { type BufferItem, type Job, type ModuleId } from "@/lib/domain";
 import { useOnline } from "@/lib/offline";
 import { CheckToggle } from "@/features/buffer/check-toggle";
 import { DocumentSettings } from "@/features/buffer/document-settings";
@@ -62,7 +63,7 @@ export function addableDocuments(
   return mainItems(items).flatMap((item) => {
     if (!hasText(item)) return [];
     const sent = job.status.documents.find((document) => document.docId === item.id);
-    const available = moduleIds.filter((module) => sent?.modules[module] === undefined);
+    const available = checkIds().filter((module) => sent?.modules[module] === undefined);
     if (available.length === 0) return [];
     const edited = sent !== undefined && sent.textSha256 !== item.extract.sha256;
     return [{ item, available, edited }];
@@ -136,7 +137,7 @@ export function AddChecksDialog({
       const current = new Set(previous[docId] ?? []);
       if (checked) current.add(module);
       else current.delete(module);
-      return { ...previous, [docId]: moduleIds.filter((id) => current.has(id)) };
+      return { ...previous, [docId]: checkIds().filter((id) => current.has(id)) };
     });
 
   const run = () => {

@@ -8,12 +8,14 @@ export {
   toEvidence,
   toIssue,
   toModuleResult,
+  toCheckSummary,
 } from "./issue";
 export {
   toEntitlements,
   toJobStatus,
   toModuleStatus,
   toSubmitJobResult,
+  toVenueProfiles,
   toVenueRequirements,
 } from "./job";
 export { fromSubmitJobRequest } from "./submit";

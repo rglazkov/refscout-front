@@ -4,17 +4,29 @@ import {
   type Anchor,
   type Artifact,
   type BiblioRecord,
+  type CheckedReference,
+  type CheckSummary,
+  type CitationEvidence,
   type CiteBlock,
   type CiteCandidate,
   type Evidence,
   type Issue,
   type IssueAction,
   type ModuleResult,
+  type SourceCheck,
+  isKnownCitationStatus,
+  isKnownStatus,
+  isKnownVerdict,
 } from "@/lib/domain";
 import {
   type Anchor as WireAnchor,
   type Artifact as WireArtifact,
   type BiblioRecord as WireBiblioRecord,
+  type CheckSummary as WireCheckSummary,
+  type CitationEvidence as WireCitationEvidence,
+  type SourceCheck as WireSourceCheck,
+  type Verification as WireVerification,
+  type VerificationRecord as WireVerificationRecord,
   type CiteBlock as WireCiteBlock,
   type CiteCandidate as WireCiteCandidate,
   type Evidence as WireEvidence,
@@ -37,6 +49,7 @@ import {
   zEvidenceDate,
   zEvidenceDoi,
   zEvidenceNumber,
+  zEvidenceDifference,
   zEvidenceSource,
   zEvidenceText,
   zEvidenceUrl,
@@ -175,6 +188,16 @@ export function toEvidence(w: WireEvidence): Evidence {
         ...(e.url === undefined ? {} : { url: e.url }),
       };
     }
+    case "difference": {
+      const e = zEvidenceDifference.parse(w);
+      return {
+        kind: "difference",
+        field: e.field,
+        yours: e.yours,
+        registry: e.registry,
+        ...(e.belongsTo === undefined ? {} : { belongsTo: e.belongsTo }),
+      };
+    }
     default:
       return { kind: "unknown", rawKind: w.kind };
   }
@@ -236,11 +259,131 @@ export function toModuleResult(
     ...(requestId === undefined || requestId === "" ? {} : { requestId }),
     issues: withEffectiveIds(w.issues, w.module),
     artifacts: (w.artifacts ?? []).map(toArtifact),
+    ...(w.verification === undefined ? {} : toVerification(w.verification, w.module)),
+    ...(w.unreadReferences === undefined
+      ? {}
+      : {
+          unreadReferences: w.unreadReferences.map((row) => ({
+            position: row.position,
+            ...(row.anchor === undefined ? {} : { anchor: toAnchor(row.anchor) }),
+          })),
+        }),
+    ...(w.citations === undefined
+      ? {}
+      : { citations: w.citations.map((row) => toCitationEvidence(row, w.module)) }),
+    ...(w.claims === undefined
+      ? {}
+      : { claims: { checked: w.claims.checked, total: w.claims.total } }),
     texts: w.texts.map((text) => ({
       docId: text.docId,
       textSha256: text.textSha256,
       cpLength: text.cpLength,
     })),
+  };
+}
+
+/**
+ * The record of a BibCheck run: its rows, and the stamp the verification report
+ * takes from the server. The rows and the stamp are held apart because the rows
+ * are what the card lists and the stamp is what the report prints.
+ */
+function toVerification(
+  w: WireVerification,
+  module: string,
+): Pick<ModuleResult, "references" | "verification"> {
+  return {
+    references: w.records.map((row) => toCheckedReference(row, module)),
+    verification: {
+      code: w.code,
+      checkedAt: w.checkedAt,
+      total: w.total,
+      checked: w.checked,
+      ...(w.verifyUrl === undefined ? {} : { verifyUrl: w.verifyUrl }),
+    },
+  };
+}
+
+/**
+ * One entry as BibCheck checked it. A verdict or a source status this release
+ * does not define is kept as it came - the entry still counts - and it is
+ * reported, because a new value is a change on the server that the screen only
+ * half understands. The value is the server's own enumeration, never text out
+ * of the document.
+ */
+export function toCheckedReference(
+  w: WireVerificationRecord,
+  module: string,
+): CheckedReference {
+  if (!isKnownVerdict(w.verdict)) {
+    track("schema_error", {
+      code: `SCHEMA_MISMATCH:${module}.verification.records.verdict=${w.verdict}`,
+    });
+  }
+  return {
+    referenceId: w.referenceId,
+    position: w.position,
+    ...(w.anchor === undefined ? {} : { anchor: toAnchor(w.anchor) }),
+    ...(w.key === undefined ? {} : { key: w.key }),
+    ...(w.title === undefined ? {} : { title: w.title }),
+    verdict: w.verdict,
+    ...(w.note === undefined
+      ? {}
+      : {
+          note: {
+            key: w.note.key,
+            ...(w.note.params === undefined ? {} : { params: w.note.params }),
+          },
+        }),
+    ...(w.doi === undefined ? {} : { doi: w.doi }),
+    ...(w.notCompared === undefined || w.notCompared.length === 0
+      ? {}
+      : { notCompared: w.notCompared }),
+    sources: w.sources.map((source) => toSourceCheck(source, module)),
+    ...(w.openAccessUrl === undefined ? {} : { openCopyUrl: w.openAccessUrl }),
+    issueIds: w.issueIds ?? [],
+  };
+}
+
+function toCitationEvidence(w: WireCitationEvidence, module: string): CitationEvidence {
+  if (!isKnownCitationStatus(w.status)) {
+    track("schema_error", {
+      code: `SCHEMA_MISMATCH:${module}.citations.status=${w.status}`,
+    });
+  }
+  return {
+    key: w.key,
+    anchor: toAnchor(w.anchor),
+    status: w.status,
+    closest: (w.closest ?? []).map((row) => ({
+      sentence: row.sentence,
+      position: row.position,
+    })),
+    ...(w.sourceUrl === undefined ? {} : { sourceUrl: w.sourceUrl }),
+  };
+}
+
+/** What a report's signed link states, as the confirmation page reads it. */
+export function toCheckSummary(w: WireCheckSummary): CheckSummary {
+  return {
+    status: w.status,
+    ...(w.code === undefined ? {} : { code: w.code }),
+    ...(w.checkedAt === undefined ? {} : { checkedAt: w.checkedAt }),
+    ...(w.total === undefined ? {} : { total: w.total }),
+    ...(w.counts === undefined ? {} : { counts: w.counts }),
+    ...(w.notChecked === undefined ? {} : { notChecked: w.notChecked }),
+  };
+}
+
+function toSourceCheck(w: WireSourceCheck, module: string): SourceCheck {
+  if (!isKnownStatus(w.status)) {
+    track("schema_error", {
+      code: `SCHEMA_MISMATCH:${module}.verification.records.sources.status=${w.status}`,
+    });
+  }
+  return {
+    source: w.source,
+    status: w.status,
+    ...(w.url === undefined ? {} : { url: w.url }),
   };
 }
 

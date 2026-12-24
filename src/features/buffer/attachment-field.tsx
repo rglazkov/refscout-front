@@ -91,7 +91,7 @@ function labelFor(item: BufferItem, slot: FilledSlot): string {
  * other texts than the manuscript, and the way to read and correct them - and
  * the only place to download them - is the editor.
  */
-function Filled({
+export function Filled({
   item,
   slot,
   attached,
@@ -332,7 +332,7 @@ function Empty({ item, slot }: { readonly item: BufferItem; readonly slot: Fille
  * the one request that happens before "Run the check", and it carries the
  * address alone.
  */
-function VenueLink({
+export function VenueLink({
   item,
   open,
   onClose,
@@ -344,7 +344,11 @@ function VenueLink({
   const t = useTranslations("buffer.attach");
   const intake = useIntake();
   const setVenue = useBufferStore((state) => state.setVenue);
-  const [url, setUrl] = React.useState("");
+  // An address that would not load is offered again as it was typed, so trying
+  // it once more is one press rather than typing it a second time.
+  const [url, setUrl] = React.useState(
+    item.venue?.kind === "url" ? item.venue.source : "",
+  );
   const [fetching, setFetching] = React.useState(false);
 
   const load = async () => {

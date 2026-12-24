@@ -5,6 +5,7 @@
  */
 export {
   cancelJob,
+  checkReportSummary,
   deleteAccount,
   exportAccountData,
   fetchVenueRequirements,
@@ -12,6 +13,7 @@ export {
   getJob,
   getModuleResult,
   getSession,
+  listVenues,
   oauthStartUrl,
   openBillingPortal,
   retryModule,

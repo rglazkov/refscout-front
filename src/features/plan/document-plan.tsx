@@ -3,7 +3,7 @@
 import { LockIcon, TriangleAlertIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { cn } from "@/lib/cn";
+import { checks } from "@/features/checks";
 import { type BufferItem } from "@/lib/domain";
 import { useBufferStore, useEntitlementsStore } from "@/stores";
 
@@ -34,7 +34,6 @@ export function DocumentPlan({ item }: { readonly item: BufferItem }) {
   const locked = item.checks.filter((module) => lockOf(entitlements, module).locked);
   const incomplete = incompleteOf(item, items);
   const notRunning = reasonNotRunning(item);
-  const venue = item.checks.includes("presubmit") ? item.venue : undefined;
 
   return (
     <section
@@ -76,22 +75,13 @@ export function DocumentPlan({ item }: { readonly item: BufferItem }) {
         ))}
       </div>
 
-      {item.checks.includes("presubmit") ? (
-        <div
-          className="flex flex-wrap items-center gap-2 text-sm"
-          data-testid="plan-venue"
-        >
-          <span className="text-muted-foreground">{t("venuesLabel")}</span>
-          <span
-            className={cn(
-              "rounded-sm border bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground",
-              venue === undefined && "border-warning-border bg-warning-soft text-warning",
-            )}
-          >
-            {venue?.source ?? t("venueNotSet")}
-          </span>
-        </div>
-      ) : null}
+      {/* A check with a line of its own in the plan - PreSubmit's venue - draws
+          it from its record, in the order the checks stand. */}
+      {checks
+        .filter((check) => item.checks.includes(check.id))
+        .map(({ id, PlanLine }) =>
+          PlanLine === undefined ? null : <PlanLine key={id} item={item} />,
+        )}
 
       {/* A check that will run without the text it was meant to read does less
           than it can, and the plan names it before the run rather than leaving

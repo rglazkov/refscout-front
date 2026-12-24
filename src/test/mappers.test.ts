@@ -3,17 +3,22 @@ import { describe, expect, it } from "vitest";
 import {
   toEntitlements,
   toJobStatus,
+  toCheckSummary,
   toModuleResult,
   toSubmitJobResult,
+  toVenueProfiles,
 } from "@/lib/api/mappers";
 import { fromSubmitJobRequest } from "@/lib/api/mappers/submit";
 import {
+  zCheckSummary,
   zEntitlements,
   zJobStatus,
   zModuleResult,
+  zScoutResponse,
   zSubmitJobResponse,
+  zVenueListResponse,
 } from "@/lib/api/wire/zod.gen";
-import { type SubmitJobRequest, defaultOptions } from "@/lib/domain";
+import { type SubmitJobRequest, defaultOptions, sourceIds } from "@/lib/domain";
 
 import { scenarios } from "./msw/handlers.gen";
 
@@ -102,6 +107,38 @@ describe("job state becomes what the results screen reads", () => {
   });
 });
 
+describe("the list of known venues", () => {
+  it("keeps a profile nobody has compared with a venue's rules yet", () => {
+    // A profile of a submission system has no date and often no page limit,
+    // and one such row must not take the whole list with it.
+    const wire = zVenueListResponse.parse({
+      venues: [
+        { venueId: "hotcrp", name: "HotCRP (generic)" },
+        { venueId: "icc", name: "IEEE ICC 2027", pageLimit: 6, checkedAt: "2026-12-20" },
+      ],
+    });
+    expect(toVenueProfiles(wire)).toEqual([
+      { venueId: "hotcrp", name: "HotCRP (generic)" },
+      { venueId: "icc", name: "IEEE ICC 2027", pageLimit: 6, checkedAt: "2026-12-20" },
+    ]);
+  });
+});
+
+describe("a source the registries grew by", () => {
+  it.each(["dblp", "hal", "ietf"])(
+    "lets a search answered by %s through the schema",
+    (source) => {
+      const parsed = zScoutResponse.safeParse({
+        results: [],
+        searchedSources: ["crossref", source],
+        degraded: [source],
+      });
+      expect(parsed.success).toBe(true);
+      expect(sourceIds).toContain(source);
+    },
+  );
+});
+
 describe("what goes out", () => {
   const request: SubmitJobRequest = {
     documents: [
@@ -161,5 +198,139 @@ describe("what goes out", () => {
     // travels as a header.
     expect(JSON.stringify(wire)).not.toContain("Idempotency");
     expect(Object.keys(wire).sort()).toEqual(["documents", "locale"]);
+  });
+});
+
+describe("a BibCheck result carries the result of every entry it checked", () => {
+  const result = toModuleResult(
+    zModuleResult.parse(scenarios.getModuleResult.bibcheck.body),
+  );
+
+  it("names each entry by its anchor, verdict and every source asked", () => {
+    const first = result.references?.[0];
+    expect(first?.referenceId).toBe("ref_1");
+    expect(first?.anchor?.kind).toBe("bibkey");
+    expect(first?.verdict).toBe("retracted");
+    expect(first?.sources[0]).toEqual({
+      source: "crossref",
+      status: "found",
+      url: "https://doi.org/10.1000/xyz123",
+    });
+    expect(first?.issueIds).toEqual(["iss_1"]);
+  });
+
+  it("carries the receipt's code, the moment of the check and the signed address", () => {
+    expect(result.verification?.code).toMatch(/\S/);
+    expect(result.verification?.checkedAt).toMatch(/\S/);
+    expect(result.verification?.verifyUrl).toMatch(/^https:\/\/.+#s=/);
+    expect(result.verification?.total).toBeGreaterThanOrEqual(
+      result.verification?.checked ?? 0,
+    );
+  });
+
+  it("names the entries it could not read, and the abstract beside each citation", () => {
+    expect(result.unreadReferences?.[0]?.position).toBeGreaterThan(0);
+    const citation = result.citations?.[0];
+    expect(citation?.status).toBe("evidence");
+    expect(citation?.closest[0]?.sentence).toMatch(/\S/);
+  });
+
+  it("keeps an entry with a verdict this release does not know, under its own name", () => {
+    const body = structuredClone(scenarios.getModuleResult.bibcheck.body) as unknown as {
+      verification: { records: { verdict: string }[] };
+    };
+    const [row] = body.verification.records;
+    if (row !== undefined) row.verdict = "disputed";
+    const mapped = toModuleResult(zModuleResult.parse(body));
+    expect(mapped.references?.[0]?.verdict).toBe("disputed");
+  });
+});
+
+describe("a receipt's signed link is confirmed by what the server states", () => {
+  it("carries the code, the date and the counts on a genuine token", () => {
+    const summary = toCheckSummary(
+      zCheckSummary.parse(scenarios.checkReportSummary.genuine.body),
+    );
+    expect(summary.status).toBe("genuine");
+    expect(summary.code).toMatch(/\S/);
+    expect(Object.values(summary.counts ?? {}).reduce((a, b) => a + b, 0)).toBe(
+      summary.total,
+    );
+  });
+
+  it("reads an altered token as a status with nothing confirmed", () => {
+    const summary = toCheckSummary(
+      zCheckSummary.parse(scenarios.checkReportSummary.changed.body),
+    );
+    expect(summary).toEqual({ status: "changed" });
+  });
+});
+
+describe("a difference between an entry and its record", () => {
+  it("arrives as a typed fact with both values", async () => {
+    const { toEvidence } = await import("@/lib/api/mappers");
+    expect(
+      toEvidence({ kind: "difference", field: "year", yours: "2014", registry: "2015" }),
+    ).toEqual({ kind: "difference", field: "year", yours: "2014", registry: "2015" });
+  });
+
+  it("names the work the entry's own number leads to", async () => {
+    const { toEvidence } = await import("@/lib/api/mappers");
+    const fact = {
+      kind: "difference",
+      field: "doi",
+      yours: "10.5555/a",
+      registry: "10.5555/b",
+      belongsTo: "Another work",
+    } as const;
+    expect(toEvidence(fact)).toEqual(fact);
+  });
+});
+
+describe("what a check did not cover", () => {
+  it("arrives on the summary a receipt is confirmed with", () => {
+    const summary = toCheckSummary(
+      zCheckSummary.parse({
+        ...scenarios.checkReportSummary.genuine.body,
+        notChecked: 2,
+      }),
+    );
+    expect(summary.notChecked).toBe(2);
+  });
+
+  it("arrives on an entry, and an empty list of fields is no list", () => {
+    const record = (notCompared: string[]) =>
+      toModuleResult(
+        zModuleResult.parse({
+          ...scenarios.getModuleResult.bibcheck.body,
+          verification: {
+            code: "RS-1",
+            checkedAt: "2026-12-23T10:00:00Z",
+            total: 1,
+            checked: 1,
+            records: [
+              {
+                referenceId: "ref_1",
+                position: 1,
+                verdict: "partial",
+                notCompared,
+                sources: [],
+              },
+            ],
+          },
+        }),
+      ).references?.[0];
+    expect(record(["volume"])?.notCompared).toEqual(["volume"]);
+    expect(record([])).not.toHaveProperty("notCompared");
+  });
+
+  it("arrives on Cite as the sentences read out of all there are", () => {
+    const result = toModuleResult(
+      zModuleResult.parse({
+        ...scenarios.getModuleResult.cite.body,
+        claims: { checked: 20, total: 40 },
+      }),
+    );
+    expect(result.claims).toEqual({ checked: 20, total: 40 });
   });
 });

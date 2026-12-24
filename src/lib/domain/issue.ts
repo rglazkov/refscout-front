@@ -94,6 +94,19 @@ export type Evidence =
       readonly title: string;
       readonly url?: string;
     }
+  /**
+   * One field where an entry and the registry's record disagree. An empty
+   * string is a value unknown on that side; `field` is an open set, and a field
+   * the dictionary has no word for is named by itself.
+   */
+  | {
+      readonly kind: "difference";
+      readonly field: string;
+      readonly yours: string;
+      readonly registry: string;
+      /** The title of the work the entry's own identifier leads to. */
+      readonly belongsTo?: string;
+    }
   | { readonly kind: "unknown"; readonly rawKind: string };
 
 export type IssueAction =
@@ -149,6 +162,140 @@ export type Artifact = {
 };
 
 /**
+ * What the sources established about one bibliography entry. A verdict this
+ * release does not define arrives as it was sent and is shown without a mark:
+ * the entry still counts among the entries checked.
+ */
+export const referenceVerdicts = [
+  "verified",
+  "mismatch",
+  "partial",
+  "retracted",
+  "not-found",
+  "unchecked",
+  "unverifiable",
+] as const;
+export type ReferenceVerdict = (typeof referenceVerdicts)[number];
+
+export function isKnownVerdict(verdict: string): verdict is ReferenceVerdict {
+  return (referenceVerdicts as readonly string[]).includes(verdict);
+}
+
+/** What one source answered about one entry; `failed` is a source that did not answer. */
+export const sourceStatuses = ["found", "not-found", "failed"] as const;
+export type SourceStatus = (typeof sourceStatuses)[number];
+
+export function isKnownStatus(status: string): status is SourceStatus {
+  return (sourceStatuses as readonly string[]).includes(status);
+}
+
+export type SourceCheck = {
+  /** A database the client names from its dictionary. */
+  readonly source: string;
+  /** As the module sent it; a status this release does not define is listed by name alone. */
+  readonly status: string;
+  /** The work's record in this source, when it was found there. */
+  readonly url?: string;
+};
+
+/**
+ * One entry of a bibliography as BibCheck checked it: one per entry the sources
+ * were asked about, whatever came of it, so the rows are the record of the check
+ * itself and not only of its problems.
+ */
+export type CheckedReference = {
+  readonly referenceId: string;
+  /** The entry's place in the bibliography, from 1. */
+  readonly position: number;
+  /**
+   * Where the entry is; its text is taken from the person's own copy through
+   * this. Absent when the module could not place the entry.
+   */
+  readonly anchor?: Anchor;
+  /** The citation key and the title as the module read them, for an entry with no place. */
+  readonly key?: string;
+  readonly title?: string;
+  /** As the module sent it; a verdict this release does not define is shown without a mark. */
+  readonly verdict: string;
+  /** A difference that is expected - the row reads as a note rather than as a problem. */
+  readonly note?: { readonly key: string; readonly params?: Params };
+  readonly doi?: string;
+  /**
+   * The fields that were left uncompared because a source did not answer. The
+   * verdict stands on what was compared, and these are what checking the entry
+   * again is for.
+   */
+  readonly notCompared?: readonly string[];
+  /** Every source asked, in the order asked, whatever each answered. */
+  readonly sources: readonly SourceCheck[];
+  readonly openCopyUrl?: string;
+  /** The effective ids of the findings in the same body that are about this entry. */
+  readonly issueIds: readonly string[];
+};
+
+/**
+ * What the verification report takes from the server: the code and the moment
+ * of the check, how many entries the bibliography has and how many were
+ * checked, and the signed address its QR code carries.
+ */
+export type VerificationStamp = {
+  readonly code: string;
+  readonly checkedAt: string;
+  readonly total: number;
+  readonly checked: number;
+  readonly verifyUrl?: string;
+};
+
+/** An entry the module could not read from the text, so the check did not cover it. */
+export type UnreadReference = {
+  readonly position: number;
+  readonly anchor?: Anchor;
+};
+
+/**
+ * A sentence that cites an entry, set beside the closest sentences of the cited
+ * work's abstract. There is no verdict: the person compares the two.
+ */
+export type CitationEvidence = {
+  readonly key: string;
+  /** The citing sentence in the manuscript. */
+  readonly anchor: Anchor;
+  /** As the module sent it; a status this release does not define shows the sentence alone. */
+  readonly status: string;
+  readonly closest: readonly { readonly sentence: string; readonly position: number }[];
+  readonly sourceUrl?: string;
+};
+
+export const citationStatuses = [
+  "evidence",
+  "no_overlap",
+  "no_abstract",
+  "no_doi",
+  "not_in_bib",
+  "lookup_failed",
+] as const;
+export type CitationStatus = (typeof citationStatuses)[number];
+
+export function isKnownCitationStatus(status: string): status is CitationStatus {
+  return (citationStatuses as readonly string[]).includes(status);
+}
+
+/**
+ * What the confirmation page learns from a report's signed link. Only
+ * `genuine` carries the code, the date and the counts the report was issued
+ * with; every other status, known or not, reads as not confirmed.
+ */
+export type CheckSummary = {
+  readonly status: string;
+  readonly code?: string;
+  readonly checkedAt?: string;
+  readonly total?: number;
+  readonly counts?: Readonly<Record<string, number>>;
+  /** Entries of the bibliography the check did not cover; absent when it covered all. */
+  readonly notChecked?: number;
+};
+
+/**
  * The body of one module's work on one document, fetched once when the module
  * reaches a terminal state. There is no score and no counters here on purpose:
  * two sources of the same numbers drift apart, and these numbers are required
@@ -176,6 +323,16 @@ export type ModuleResult = {
   readonly requestId?: string;
   readonly issues: readonly Issue[];
   readonly artifacts: readonly Artifact[];
+  /** BibCheck: every entry the sources were asked about, in the order of the bibliography. */
+  readonly references?: readonly CheckedReference[];
+  /** BibCheck: what the verification report carries from the server. */
+  readonly verification?: VerificationStamp;
+  /** BibCheck: the entries it could not read. */
+  readonly unreadReferences?: readonly UnreadReference[];
+  /** BibCheck: each citing sentence beside the closest sentences of the cited abstract. */
+  readonly citations?: readonly CitationEvidence[];
+  /** Cite: how many of the document's sentences were read for claims. */
+  readonly claims?: { readonly checked: number; readonly total: number };
   /** Every document whose coordinates appear in this body. */
   readonly texts: readonly {
     readonly docId: string;

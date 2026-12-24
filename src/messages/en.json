@@ -247,6 +247,25 @@
         }
       }
     },
+    "venue": {
+      "label": "Venue",
+      "notSet": "Not set",
+      "chooseFor": "Venue: {current}",
+      "clear": "Clear the venue",
+      "find": "Find a venue",
+      "known": "Known venues",
+      "loading": "Loading the list of venues…",
+      "listFailed": "The list of venues did not load.",
+      "noMatch": "No venue on the list matches.",
+      "retry": "Retry",
+      "profilePages": "{pages} pp",
+      "fromBuffer": "From the buffer",
+      "ownWays": "Your own requirements",
+      "paste": "Paste requirements",
+      "link": "From a link",
+      "file": "From a file",
+      "fromList": "Choose from the list"
+    },
     "settings": {
       "verifyLive": "Verify against live databases",
       "showOrphans": "Report entries nothing cites",
@@ -269,7 +288,18 @@
         "original": "As they arrived"
       },
       "domain": "Subject area",
-      "anonymity": "Double-blind check",
+      "presubmitChecks": "PreSubmit checks",
+      "presubmitCheck": {
+        "structure": "Structure",
+        "venue-compliance": "Venue compliance",
+        "bibliography": "Bibliography",
+        "double-blind": "Double-blind",
+        "citation-style": "Citation style",
+        "publication-quality": "Publication quality",
+        "neurips-checklist": "NeurIPS checklist"
+      },
+      "citeField": "Field",
+      "citeFieldPlaceholder": "information theory",
       "citeSource": {
         "excerpt": "A passage of your own",
         "document": "The whole document"
@@ -381,6 +411,7 @@
     "nothingToRun": "Nothing ticked yet — tick a check above.",
     "venuesLabel": "Venue requirements",
     "venueNotSet": "not set",
+    "without": "without {checks}",
     "learnPaid": "See what it does",
     "excludedHere": "This document is not included — {reason}.",
     "reason": {
@@ -415,6 +446,7 @@
     "seePro": "See Pro options"
   },
   "results": {
+    "ranChecks": "Checked: {checks}",
     "heading": "Check results",
     "documentsChecked": "{documents, plural, one {# document} other {# documents}} · checked {when}",
     "readyNow": "Ready now",
@@ -521,6 +553,7 @@
   "sources": {
     "crossref": "Crossref",
     "openalex": "OpenAlex",
+    "openlibrary": "Open Library",
     "semanticscholar": "Semantic Scholar",
     "pubmed": "PubMed",
     "arxiv": "arXiv",
@@ -528,11 +561,14 @@
     "core": "CORE",
     "datacite": "DataCite",
     "unpaywall": "Unpaywall",
-    "europepmc": "Europe PMC"
+    "europepmc": "Europe PMC",
+    "dblp": "dblp",
+    "hal": "HAL",
+    "ietf": "IETF"
   },
   "scout": {
     "title": "Scout",
-    "lead": "One topic or set of keywords — real papers from ten live databases.",
+    "lead": "One topic or set of keywords — real papers from eight live databases.",
     "back": "Back",
     "queryLabel": "Research topic or keywords",
     "queryPlaceholder": "transformer models for summarisation",
@@ -540,6 +576,13 @@
     "cancel": "Stop",
     "searching": "Searching the databases…",
     "limitLabel": "Results per search",
+    "verifyDoi": "Verify each DOI",
+    "try": "Try",
+    "examples": {
+      "first": "retracted studies on vaccine safety",
+      "second": "graph neural networks for drug discovery",
+      "third": "coral reef bleaching and ocean temperature"
+    },
     "found": "{count, plural, one {source} other {sources}}",
     "hidden": "{count, plural, one {# hidden by your filters} other {# hidden by your filters}}",
     "answered": "Answered: {sources}",
@@ -653,10 +696,11 @@
       "SCHEMA_INVALID": "The server did not understand the request.",
       "AUTH_REQUIRED": "That check needs you to be signed in.",
       "ACCESS_CLOSED": "That check needs paid access, and access is not open right now.",
+      "MODULE_DISABLED": "That check is switched off on the server right now. Run the others without it.",
       "CSRF_INVALID": "This session has expired. Reload the page and try again.",
       "JOB_NOT_FOUND": "That check no longer exists.",
-      "MODULE_NOT_RETRYABLE": "This check cannot be re-run: it did not fail.",
-      "RETRY_LIMIT_REACHED": "This check has been re-run as often as it can be.",
+      "MODULE_NOT_RETRYABLE": "There is nothing left to check again.",
+      "RETRY_LIMIT_REACHED": "This check has run as often as it can.",
       "RESULT_NOT_READY": "This check has not finished yet.",
       "RESULT_SUPERSEDED": "A newer attempt has replaced this result.",
       "DOC_TOO_LARGE": "One document is longer than a single check allows.",
@@ -694,16 +738,24 @@
     "malformed_entry": "A bibliography entry lacks a required field",
     "suspicious_misc_entry": "An entry has the wrong type or lacks author, year or title",
     "invalid_doi_syntax": "A DOI is not in a valid form",
+    "field_value_form": "A year, month, ISSN or ISBN is not valid",
     "author_name_format": "Author names are written in different formats",
     "title_capitalization": "Titles are capitalised inconsistently",
     "reference_not_found": "No matching record found in the scholarly databases",
     "reference_mismatch": "The reference differs from the database record",
+    "reference_doi_found": "This reference has a DOI you can add",
     "reference_partial_match": "Only a similar record was found: check this reference",
+    "reference_not_fully_compared": "Compared only in part: a database did not respond",
     "reference_unchecked": "Not checked: a database did not respond",
     "reference_grey_literature": "Not in scholarly indexes (report, standard or book). Check the source yourself.",
     "references_not_all_checked": "{checked} of {total} references were checked; the rest are over the limit for one check",
     "references_not_read": "{count, plural, one {# reference} other {# references}} of {total} could not be read and were not checked",
     "references_not_verified": "{count, plural, one {# reference was} other {# references were}} not checked against the databases, because the live check is off",
+    "note": {
+      "preprint_year": "The preprint appeared in {preprintYear}. If you cite the {citedYear} version in {venue}, the year is right.",
+      "preprint_year_cites_preprint": "If you cite the preprint, use the year {preprintYear}.",
+      "preprint_year_no_venue": "If you cite the {citedYear} version, add where it was published."
+    },
     "skipped": {
       "no_bibliography": "Not checked: no .bib file or reference list found. Add your .bib file to check your references."
     }
@@ -731,6 +783,8 @@
     "venue_issue": "Venue requirements",
     "dual_submission_issue": "Possible dual submission",
     "neurips_checklist_issue": "NeurIPS checklist",
+    "self_citation": "A self-citation may identify the author",
+    "venue_not_read_issue": "Nothing to check against was found in the venue requirements",
     "general_issue": "Submission check"
   },
   "cite": {

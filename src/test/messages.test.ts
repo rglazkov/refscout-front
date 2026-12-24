@@ -98,6 +98,12 @@ const dynamicKeys: readonly RegExp[] = [
   // its words by the name of the slot it was given.
   /^buffer\.attach\.(bibcheck|glossary|venue|bibcheckCites|glossaryUsedBy)\.(label|what|pastedName|pasteTitle)$/,
   /^buffer\.attach\.venue\.state\./,
+  // The PreSubmit sub-checks, read from the list of them, and the three ways
+  // of bringing one's own requirements, read from the row of the venue list.
+  /^buffer\.settings\.presubmitCheck\./,
+  /^buffer\.venue\.(paste|link|file)$/,
+  // The examples under an empty search line, read in order.
+  /^scout\.examples\./,
   // What reading a bibliography in the browser found, looked up by the code of
   // the finding rather than written out.
   /^buffer\.local\./,
