@@ -220,7 +220,7 @@ export function FindingCard({
         <Button
           type="button"
           size="icon-xs"
-          variant="ghost"
+          variant="text"
           className="me-1.5 mt-1.5 shrink-0"
           aria-label={t("findings.close")}
           data-testid="close-finding"
@@ -235,7 +235,7 @@ export function FindingCard({
           everything that has to be read rather than scanned is here, under the
           line it is about: the module's own sentence, the fragment it judged,
           the text it offers to put there and the facts it found. */}
-      <div className="space-y-2 px-2.5 pt-0.5 pb-2.5 text-[0.8125rem]">
+      <div className="space-y-2 px-2.5 pt-0.5 pb-2.5 text-xs">
         {/* Plain text from the module, placed as a text node and never as
             markup. */}
         {finding.detail === undefined ? null : <p>{finding.detail}</p>}
@@ -279,7 +279,7 @@ export function FindingCard({
             <Button
               type="button"
               size="xs"
-              variant="outlineOnCard"
+              variant="outlinedOnCard"
               data-testid="next-occurrence"
               onClick={() =>
                 onSelect({
@@ -304,7 +304,7 @@ export function FindingCard({
             <Button
               type="button"
               size="xs"
-              variant="outlineOnCard"
+              variant="outlinedOnCard"
               data-testid="apply-replacement"
               onClick={() => onApply(finding, current)}
             >
@@ -317,7 +317,7 @@ export function FindingCard({
             <Button
               type="button"
               size="xs"
-              variant="outlineOnCard"
+              variant="outlinedOnCard"
               data-testid="copy-finding"
               onClick={() => void navigator.clipboard.writeText(finding.copy ?? "")}
             >
@@ -329,7 +329,7 @@ export function FindingCard({
           <Button
             type="button"
             size="xs"
-            variant={marked ? "secondary" : "outline"}
+            variant={marked ? "tonal" : "outlined"}
             aria-pressed={marked}
             data-testid="mark-fixed"
             onClick={() => toggleFixed(finding.docId, finding.module, finding.issueId)}
@@ -340,7 +340,7 @@ export function FindingCard({
           <Button
             type="button"
             size="xs"
-            variant={ignored ? "secondary" : "outline"}
+            variant={ignored ? "tonal" : "outlined"}
             aria-pressed={ignored}
             data-testid="mark-ignored"
             onClick={() => toggleIgnored(finding.docId, finding.module, finding.issueId)}
@@ -356,7 +356,7 @@ export function FindingCard({
             <Button
               type="button"
               size="xs"
-              variant="outline"
+              variant="outlined"
               data-testid="clear-manual-place"
               onClick={() => onClearManual(current.key)}
             >
@@ -367,7 +367,7 @@ export function FindingCard({
             <Button
               type="button"
               size="xs"
-              variant={pointing ? "secondary" : "outline"}
+              variant={pointing ? "tonal" : "outlined"}
               aria-pressed={pointing}
               data-testid="point-at-place"
               onClick={() => (pointing ? onStopPointing() : onStartPointing(current.key))}
@@ -388,7 +388,7 @@ export function FindingCard({
               <Button
                 type="button"
                 size="xs"
-                variant="outlineOnCard"
+                variant="outlinedOnCard"
                 data-testid="anchor-here"
                 onClick={() => onAnchorHere(current.key)}
               >
@@ -410,7 +410,7 @@ export function FindingCard({
  * two drawings of it drift.
  */
 export const HEADLINE_LAYOUT =
-  "grid w-full grid-cols-[auto_1fr] items-start gap-x-2 gap-y-0.5 px-2.5 py-2 text-start text-[0.8125rem]";
+  "grid w-full grid-cols-[auto_1fr] items-start gap-x-2 gap-y-0.5 px-2.5 py-2 text-start text-xs";
 
 /**
  * What a finding is called and where it falls: the dot of its severity, the
@@ -528,7 +528,7 @@ export function FindingsToolbar({
     <div className="flex items-center gap-1.5" data-testid="findings-toolbar">
       {/* The count is a quantity, so it is set in the mono face - the same rule
           that puts the length of the document there. */}
-      <span className="font-mono text-[0.8125rem] whitespace-nowrap">
+      <span className="font-mono text-xs whitespace-nowrap">
         {position === null
           ? t("findings.heading", { count })
           : t("findings.position", { index: position, count })}
@@ -538,7 +538,7 @@ export function FindingsToolbar({
       <Button
         type="button"
         size="xs"
-        variant={hideSettled ? "secondary" : "outline"}
+        variant={hideSettled ? "tonal" : "outlined"}
         aria-pressed={hideSettled}
         data-testid="hide-settled"
         onClick={() => onHideSettled(!hideSettled)}
@@ -548,7 +548,7 @@ export function FindingsToolbar({
       <Button
         type="button"
         size="xs"
-        variant="outline"
+        variant="outlined"
         aria-label={t("findings.previous")}
         data-testid="previous-finding"
         onClick={() => onStep(-1)}
@@ -558,7 +558,7 @@ export function FindingsToolbar({
       <Button
         type="button"
         size="xs"
-        variant="outline"
+        variant="outlined"
         aria-label={t("findings.next")}
         data-testid="next-finding"
         onClick={() => onStep(1)}

@@ -725,7 +725,7 @@ function OverlayBody({
          * has the whole width the switches leave, which is more than it needs.
          */}
         <div className="flex items-center justify-between gap-3">
-          <DialogTitle className="min-w-0 flex-1 truncate font-mono text-base">
+          <DialogTitle className="min-w-0 flex-1 truncate font-mono text-base tracking-normal">
             {item.name}
           </DialogTitle>
           {/* The text is downloaded from the place the person is reading it, in
@@ -861,7 +861,7 @@ function OverlayBody({
               data-testid="pinned-finding"
             >
               {openFinding === undefined || selected === null ? (
-                <p className="px-2.5 py-3 text-[0.8125rem] text-muted-foreground">
+                <p className="px-2.5 py-3 text-xs text-muted-foreground">
                   {listed.length === 0 ? t("findings.none") : t("findings.pick")}
                 </p>
               ) : (

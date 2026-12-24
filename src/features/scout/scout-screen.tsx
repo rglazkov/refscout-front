@@ -160,7 +160,7 @@ export function ScoutScreen({ onBack }: { readonly onBack: () => void }) {
             />
           </div>
           {search.isPending ? (
-            <Button type="button" size="lg" variant="outlineOnCard" onClick={cancel}>
+            <Button type="button" size="lg" variant="outlinedOnCard" onClick={cancel}>
               {t("cancel")}
             </Button>
           ) : (
@@ -234,7 +234,7 @@ export function ScoutScreen({ onBack }: { readonly onBack: () => void }) {
             <div className="flex flex-wrap items-center gap-2">
               <Button
                 type="button"
-                variant="outline"
+                variant="outlined"
                 size="sm"
                 aria-expanded={showFilters}
                 onClick={() => setShowFilters(!showFilters)}
@@ -269,7 +269,7 @@ export function ScoutScreen({ onBack }: { readonly onBack: () => void }) {
                 brought={false}
                 inactive={chosen.length === 0}
                 testId="scout-export"
-                variant="default"
+                variant="filled"
                 label={t("export", { count: chosen.length })}
                 onDownload={(extension) => {
                   downloadText(
@@ -287,10 +287,7 @@ export function ScoutScreen({ onBack }: { readonly onBack: () => void }) {
           {/* Which databases answered, and which did not. Two silent databases
               are neither an empty result nor a failure, so the list is shown
               and the sentence beside it says the list is short of them. */}
-          <p
-            className="text-[0.8125rem] text-muted-foreground"
-            data-testid="scout-sources"
-          >
+          <p className="text-xs text-muted-foreground" data-testid="scout-sources">
             {t("answered", {
               sources: answer.searchedSources
                 .map((id) => source(`sources.${id}`, undefined, id))
@@ -536,7 +533,7 @@ function NumberField({
       <div className="mt-1 flex items-center gap-1.5">
         <Button
           type="button"
-          variant="outlineOnCard"
+          variant="outlinedOnCard"
           size="icon-sm"
           aria-label={t("fewer", { field: label })}
           {...fewer}
@@ -557,7 +554,7 @@ function NumberField({
         />
         <Button
           type="button"
-          variant="outlineOnCard"
+          variant="outlinedOnCard"
           size="icon-sm"
           aria-label={t("more", { field: label })}
           {...more}
@@ -610,7 +607,7 @@ function Result({
           <Button
             type="button"
             size="xs"
-            variant={picked ? "default" : "outline"}
+            variant={picked ? "filled" : "outlined"}
             aria-pressed={picked}
             data-testid="scout-pick"
             onClick={onPick}
@@ -620,7 +617,7 @@ function Result({
           <Button
             type="button"
             size="xs"
-            variant="outline"
+            variant="outlined"
             onClick={() => void navigator.clipboard.writeText(toBibtex([record]))}
           >
             <CopyIcon aria-hidden="true" />
@@ -630,7 +627,7 @@ function Result({
           <Button
             type="button"
             size="icon-xs"
-            variant="ghost"
+            variant="text"
             aria-pressed={voted === "up"}
             aria-label={t("goodMatch")}
             title={t("goodMatch")}
@@ -642,7 +639,7 @@ function Result({
           <Button
             type="button"
             size="icon-xs"
-            variant="ghost"
+            variant="text"
             aria-pressed={voted === "down"}
             aria-label={t("badMatch")}
             title={t("badMatch")}

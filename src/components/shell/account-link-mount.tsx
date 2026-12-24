@@ -18,23 +18,52 @@ import { Button } from "@/components/ui/button";
  * The words are passed down from the header, which reads them from the shell's
  * own namespace; nothing here fetches a dictionary.
  */
-const AccountLink = dynamic(
-  () => import("@/features/auth/account-link").then((module) => module.AccountLink),
-  { ssr: false },
-);
-
-export function AccountLinkMount({
-  href,
-  signedOut,
-  signedIn,
-  className,
-}: {
+type LinkProps = {
   readonly href: string;
   readonly signedOut: string;
   readonly signedIn: string;
   readonly className?: string;
-}) {
+};
+
+/** The link the page arrives with, which goes on standing until the live one is drawn. */
+function StaticLink({ href, signedOut, className }: LinkProps) {
+  return (
+    <Button asChild variant="filled" size="sm" className={className}>
+      <Link href={href} data-testid="account-link">
+        {signedOut}
+      </Link>
+    </Button>
+  );
+}
+
+/**
+ * What stands in the header while the live control's code is on its way. A lazy
+ * component draws its fallback for as long as its chunk takes, and an empty
+ * fallback would take the way into the account off the header for exactly that
+ * long - after the static link had already been there. The fallback is the
+ * same static link, and it reads its words from the mount point, because a
+ * fallback is handed no props of its own.
+ */
+const Waiting = React.createContext<LinkProps | null>(null);
+
+function WhileLoading() {
+  const props = React.useContext(Waiting);
+  return props === null ? null : <StaticLink {...props} />;
+}
+
+const AccountLink = dynamic(
+  () => import("@/features/auth/account-link").then((module) => module.AccountLink),
+  { ssr: false, loading: WhileLoading },
+);
+
+export function AccountLinkMount({ href, signedOut, signedIn, className }: LinkProps) {
   const [ready, setReady] = React.useState(false);
+  const props: LinkProps = {
+    href,
+    signedOut,
+    signedIn,
+    ...(className === undefined ? {} : { className }),
+  };
 
   /*
    * The data source is started before the control is drawn, and it is reached
@@ -55,22 +84,11 @@ export function AccountLinkMount({
     };
   }, []);
 
-  if (!ready) {
-    return (
-      <Button asChild variant="outline" size="sm" className={className}>
-        <Link href={href} data-testid="account-link">
-          {signedOut}
-        </Link>
-      </Button>
-    );
-  }
+  if (!ready) return <StaticLink {...props} />;
 
   return (
-    <AccountLink
-      href={href}
-      signedOut={signedOut}
-      signedIn={signedIn}
-      {...(className === undefined ? {} : { className })}
-    />
+    <Waiting.Provider value={props}>
+      <AccountLink {...props} />
+    </Waiting.Provider>
   );
 }

@@ -52,7 +52,7 @@ export function ConfirmDialog({
           alone above a row of answers pushed to the far corner. */}
       <DialogContent data-testid={testId} className="sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle className="text-base">{title}</DialogTitle>
+          <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{body}</DialogDescription>
         </DialogHeader>
         <DialogFooter className="sm:justify-end">
@@ -73,7 +73,7 @@ export function ConfirmDialog({
             <Button
               type="button"
               size="sm"
-              variant="outline"
+              variant="outlined"
               onClick={() => onOpenChange(false)}
             >
               {cancelLabel}

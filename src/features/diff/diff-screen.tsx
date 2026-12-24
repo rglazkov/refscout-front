@@ -218,7 +218,7 @@ export function DiffScreen({ onBack }: { readonly onBack: () => void }) {
         {left.text === "" && right.text === "" ? null : (
           <Button
             type="button"
-            variant="outline"
+            variant="outlined"
             size="sm"
             data-testid="diff-clear"
             onClick={clear}
@@ -255,7 +255,7 @@ export function DiffScreen({ onBack }: { readonly onBack: () => void }) {
           <span className="text-sm">{t("stopped")}</span>
           <Button
             type="button"
-            variant="outlineOnCard"
+            variant="outlinedOnCard"
             size="sm"
             data-testid="diff-compare-again"
             onClick={() => void compare(left.text, right.text)}
@@ -271,7 +271,7 @@ export function DiffScreen({ onBack }: { readonly onBack: () => void }) {
           role="status"
         >
           <span className="text-sm">{t("comparing")}</span>
-          <Button type="button" variant="outlineOnCard" size="sm" onClick={cancel}>
+          <Button type="button" variant="outlinedOnCard" size="sm" onClick={cancel}>
             {t("cancelCompare")}
           </Button>
         </div>
@@ -315,7 +315,7 @@ export function DiffScreen({ onBack }: { readonly onBack: () => void }) {
             <span className="flex-1" />
             <Button
               type="button"
-              variant="outlineOnCard"
+              variant="outlinedOnCard"
               size="icon-sm"
               aria-label={t("previousChange")}
               title={t("previousChange")}
@@ -325,7 +325,7 @@ export function DiffScreen({ onBack }: { readonly onBack: () => void }) {
             </Button>
             <Button
               type="button"
-              variant="outlineOnCard"
+              variant="outlinedOnCard"
               size="icon-sm"
               aria-label={t("nextChange")}
               title={t("nextChange")}
@@ -335,7 +335,7 @@ export function DiffScreen({ onBack }: { readonly onBack: () => void }) {
             </Button>
             <Button
               type="button"
-              variant={highlight ? "default" : "outlineOnCard"}
+              variant={highlight ? "filled" : "outlinedOnCard"}
               size="sm"
               aria-pressed={highlight}
               data-testid="diff-highlight"
@@ -365,7 +365,7 @@ export function DiffScreen({ onBack }: { readonly onBack: () => void }) {
           <div className="flex flex-wrap items-center gap-2">
             <Button
               type="button"
-              variant="outline"
+              variant="outlined"
               size="sm"
               onClick={() => void navigator.clipboard.writeText(right.text)}
             >
@@ -386,7 +386,7 @@ export function DiffScreen({ onBack }: { readonly onBack: () => void }) {
                 })
               }
             />
-            <span className="text-[0.8125rem] text-muted-foreground">
+            <span className="text-xs text-muted-foreground">
               {t("panesNote", { limit: format.number(diffLimits.maxLines) })}
             </span>
           </div>
@@ -477,11 +477,11 @@ function PaneHead({
             the ones with names. */}
         <input {...getInputProps()} accept={ACCEPTED} data-testid="diff-pane-input" />
         <span className="flex-1 text-xs text-muted-foreground">{t("dropHere")}</span>
-        <Button type="button" variant="outlineOnCard" size="xs" onClick={open}>
+        <Button type="button" variant="outlinedOnCard" size="xs" onClick={open}>
           <UploadIcon aria-hidden="true" />
           {t("chooseFile")}
         </Button>
-        <Button type="button" variant="outlineOnCard" size="xs" onClick={onPaste}>
+        <Button type="button" variant="outlinedOnCard" size="xs" onClick={onPaste}>
           <TypeIcon aria-hidden="true" />
           {t("pasteText")}
         </Button>
@@ -490,7 +490,7 @@ function PaneHead({
       {pane.refusal === null ? null : (
         <p
           role="alert"
-          className="rounded-md border border-critical-border bg-critical-soft p-2 text-[0.8125rem] text-critical"
+          className="rounded-md border border-critical-border bg-critical-soft p-2 text-xs text-critical"
         >
           <RefusalLine notice={pane.refusal} />
         </p>

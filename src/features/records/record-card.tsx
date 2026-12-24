@@ -106,20 +106,20 @@ export function BiblioRecordCard({
         {record.sources.map((id) => (
           <span
             key={id}
-            className="rounded-sm border bg-muted px-1.5 py-0.5 text-[0.6875rem] font-semibold text-muted-foreground"
+            className="rounded-sm border bg-muted px-1.5 py-0.5 text-2xs font-semibold text-muted-foreground"
           >
             {source(`sources.${id}`, undefined, id)}
           </span>
         ))}
         {record.doiVerified === true ? (
-          <span className="rounded-sm border border-ok-border bg-ok-soft px-1.5 py-0.5 text-[0.6875rem] font-semibold text-ok">
+          <span className="rounded-sm border border-ok-border bg-ok-soft px-1.5 py-0.5 text-2xs font-semibold text-ok">
             {t("doiVerified")}
           </span>
         ) : null}
         {/* Two badges of the same colour say one thing twice: a resolved DOI is
             a check that passed, and open access is a property of the work. */}
         {record.openAccess ? (
-          <span className="rounded-sm border border-primary/35 bg-primary-soft px-1.5 py-0.5 text-[0.6875rem] font-semibold text-primary">
+          <span className="rounded-sm border border-primary/35 bg-primary-soft px-1.5 py-0.5 text-2xs font-semibold text-primary">
             {t("openAccess")}
           </span>
         ) : null}
@@ -129,7 +129,7 @@ export function BiblioRecordCard({
         <div>
           <Button
             type="button"
-            variant="ghost"
+            variant="text"
             size="xs"
             className="-ms-2"
             aria-expanded={showAbstract}

@@ -65,10 +65,10 @@ export function ZoneBoundary({ zone, children }: ZoneBoundaryProps) {
               a stack, and what the person saw is the sentence nobody else can
               write. */}
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <Button variant="outline" size="sm" onClick={resetErrorBoundary}>
+            <Button variant="outlined" size="sm" onClick={resetErrorBoundary}>
               {t("retry")}
             </Button>
-            <ReportProblemButton variant="outline" />
+            <ReportProblemButton variant="outlined" />
           </div>
         </div>
       )}

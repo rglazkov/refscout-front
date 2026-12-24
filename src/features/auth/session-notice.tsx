@@ -32,7 +32,7 @@ export function SessionNotice({ error }: { readonly error: unknown }) {
       className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning-border bg-warning-soft p-3.5 text-sm"
     >
       <p>{t("expired")}</p>
-      <Button asChild size="sm" variant="outline">
+      <Button asChild size="sm" variant="outlined">
         <Link href={localizedPath("/account/", locale)}>{t("signIn")}</Link>
       </Button>
     </div>

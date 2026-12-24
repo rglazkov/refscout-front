@@ -38,7 +38,7 @@ function asText(value: unknown): string {
  */
 export function DownloadReportButton({
   job,
-  variant = "default",
+  variant = "filled",
   className,
 }: {
   readonly job: Job;

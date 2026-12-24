@@ -65,7 +65,7 @@ export function Progress({
           <div>
             <h2
               id="progress-heading"
-              className="text-[1.375rem] font-semibold tracking-[-0.01em]"
+              className="font-serif text-xl font-semibold tracking-display"
             >
               {t("checkingTitle")}
             </h2>
@@ -75,7 +75,7 @@ export function Progress({
             </p>
           </div>
         </div>
-        <Button type="button" variant="outline" size="sm" onClick={onCancel}>
+        <Button type="button" variant="outlined" size="sm" onClick={onCancel}>
           {cancelling ? t("cancelling") : t("cancel")}
         </Button>
       </div>

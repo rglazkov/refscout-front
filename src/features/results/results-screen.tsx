@@ -95,7 +95,7 @@ export function ResultsScreen({
             <div>
               <h2
                 id="results-heading"
-                className="text-[1.375rem] font-semibold tracking-[-0.01em]"
+                className="font-serif text-xl font-semibold tracking-display"
               >
                 {t("heading")}
               </h2>
@@ -120,7 +120,7 @@ export function ResultsScreen({
             </span>
             <ProblemCounts counts={totals} notRun={notRun} />
             <span className="min-w-4 flex-1" aria-hidden="true" />
-            <span className="text-[0.8125rem] text-muted-foreground">
+            <span className="text-xs text-muted-foreground">
               {t("scoresNotAveraged")}
             </span>
           </div>
@@ -137,7 +137,7 @@ export function ResultsScreen({
             data-testid="next-steps"
           >
             <div className="flex flex-wrap items-center justify-between gap-3 max-[767px]:flex-col max-[767px]:items-stretch">
-              <p className="flex min-w-0 flex-1 items-start gap-2 text-[0.8125rem] text-muted-foreground min-[768px]:basis-80">
+              <p className="flex min-w-0 flex-1 items-start gap-2 text-xs text-muted-foreground min-[768px]:basis-80">
                 <TriangleAlertIcon
                   className="mt-0.5 size-4 shrink-0"
                   aria-hidden="true"
@@ -156,7 +156,7 @@ export function ResultsScreen({
                 {onAddChecks === undefined ? null : (
                   <Button
                     type="button"
-                    variant="outlineOnCard"
+                    variant="outlinedOnCard"
                     data-testid="add-checks-open"
                     onClick={onAddChecks}
                   >
@@ -195,7 +195,7 @@ export function ResultsScreen({
             extra={
               <DownloadReportButton
                 job={job}
-                variant="outline"
+                variant="outlined"
                 className="w-full sm:w-auto"
               />
             }
@@ -284,7 +284,7 @@ function DocumentResults({
   const openInEditor = (className: string) => (
     <Button
       type="button"
-      variant="outline"
+      variant="outlined"
       size="sm"
       className={className}
       onClick={openDocument}
@@ -320,9 +320,7 @@ function DocumentResults({
         {/* The measurements and the counters go under the heading and across
             the full width, as they do on the card in the buffer. */}
         <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 nav:ps-9">
-          <span className="font-mono text-[0.8125rem] text-muted-foreground">
-            {volume}
-          </span>
+          <span className="font-mono text-xs text-muted-foreground">{volume}</span>
           <ProblemCounts counts={counts} notRun={notRun} />
         </div>
 
@@ -333,7 +331,7 @@ function DocumentResults({
         <p
           role="status"
           data-testid="edited-after-run"
-          className="mt-2 flex items-start gap-2 rounded-lg border border-warning-border bg-warning-soft p-2.5 text-[0.8125rem] text-warning"
+          className="mt-2 flex items-start gap-2 rounded-lg border border-warning-border bg-warning-soft p-2.5 text-xs text-warning"
         >
           <TriangleAlertIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           <span>{t("editedAfterRun")}</span>

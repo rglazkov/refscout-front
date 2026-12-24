@@ -258,7 +258,7 @@ function Cite({ item }: { readonly item: BufferItem }) {
             key={source}
             type="button"
             size="xs"
-            variant={options.source === source ? "default" : "outlineOnCard"}
+            variant={options.source === source ? "filled" : "outlinedOnCard"}
             aria-pressed={options.source === source}
             data-testid={`cite-source-${source}`}
             onClick={() => setOptions(item.id, "cite", { source })}
@@ -336,7 +336,7 @@ function Excerpt({ item }: { readonly item: BufferItem }) {
           </span>
           <Button
             type="button"
-            variant="outlineOnCard"
+            variant="outlinedOnCard"
             size="xs"
             data-testid="cite-excerpt-write"
             onClick={() => setWriting(true)}
@@ -357,7 +357,7 @@ function Excerpt({ item }: { readonly item: BufferItem }) {
           {/* On a control fill, so it takes the other surface. */}
           <Button
             type="button"
-            variant="outline"
+            variant="outlined"
             size="xs"
             data-testid="cite-excerpt-write"
             onClick={() => setWriting(true)}
@@ -367,7 +367,7 @@ function Excerpt({ item }: { readonly item: BufferItem }) {
           </Button>
           <Button
             type="button"
-            variant="ghost"
+            variant="text"
             size="icon-sm"
             aria-label={t("excerptClear")}
             onClick={() => setOptions(item.id, "cite", { excerpt: "" })}

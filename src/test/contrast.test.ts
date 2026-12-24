@@ -1,4 +1,4 @@
-import { wcagContrast } from "culori";
+import { formatHex, parse, rgb, wcagContrast } from "culori";
 import { describe, expect, it } from "vitest";
 
 import { brand } from "../../brand.config";
@@ -12,8 +12,8 @@ import {
 /**
  * Contrast is computed by a test rather than judged by a reviewer's eye.
  * Accessibility degrades imperceptibly and comes back as complaints, so the
- * threshold is checked in both themes and on every pair - including the
- * card-against-ground step.
+ * threshold is checked in both themes and on
+ * every pair - including the card-against-ground step.
  */
 function ratio(tokens: Readonly<Record<string, string>>, a: string, b: string): number {
   const first = tokens[a];
@@ -32,15 +32,22 @@ const textPairs: ReadonlyArray<readonly [string, string]> = [
   ["--muted-foreground", "--background"],
   ["--muted-foreground", "--card"],
   ["--muted-foreground", "--muted"],
+  // Secondary text inside a finding stands on the finding's tinted ground.
+  ["--muted-foreground", "--critical-soft"],
+  ["--muted-foreground", "--warning-soft"],
   ["--primary-foreground", "--primary"],
+  ["--primary-soft-foreground", "--primary-soft"],
   ["--critical", "--critical-soft"],
   ["--warning", "--warning-soft"],
   ["--ok", "--ok-soft"],
   ["--primary", "--primary-soft"],
+  // The line of explanation on a ticked row of the disclosure form.
+  ["--muted-foreground", "--primary-soft"],
   ["--critical", "--card"],
   ["--warning", "--card"],
   ["--ok", "--card"],
   ["--primary", "--card"],
+  ["--primary", "--background"],
   /*
    * The syntax palette is ink on the editor's own surface, which is the card.
    * It is held to the text threshold rather than to the one for decoration: a
@@ -65,19 +72,74 @@ const textPairs: ReadonlyArray<readonly [string, string]> = [
   ["--syntax-number", "--editor-selection"],
 ];
 
+/**
+ * The covers of the blog. The title and the summary of an opened post stand on
+ * the ground of its cover, so the ink is held to the threshold for text, and so
+ * is the pencil, which writes words there.
+ */
+const coverPairs: ReadonlyArray<readonly [string, string]> = [
+  ...["--cover-peach", "--cover-blue", "--cover-pink", "--cover-paper"].flatMap(
+    (ground) => [["--foreground", ground] as const, ["--pencil", ground] as const],
+  ),
+  ["--cover-ink-foreground", "--cover-ink"],
+  ["--cover-ink-pencil", "--cover-ink"],
+  // The markers of the lists inside a post.
+  ["--pencil", "--background"],
+];
+
 /** Borders and focus: the threshold for non-text elements. */
 const uiPairs: ReadonlyArray<readonly [string, string]> = [
   ["--ring", "--background"],
   ["--ring", "--card"],
   ["--input", "--card"],
+  ["--input", "--background"],
   // The line around a selection is what makes it unmistakable, so it is the
   // part held to the threshold for shapes rather than the fill it encloses.
   ["--editor-selection-line", "--editor-selection"],
 ];
 
+/**
+ * The page ground under one spot of the glow, at the spot's centre, where it is
+ * at its full strength. The three spots sit at three far-apart corners of the
+ * first screen and fade out before they meet, so the brightest points of the
+ * glow are these three, one spot each.
+ */
+function underSpot(tokens: Readonly<Record<string, string>>, spot: string): string {
+  const ground = rgb(parse(tokens["--background"] ?? ""));
+  const glow = rgb(parse(tokens[spot] ?? ""));
+  if (ground === undefined || glow === undefined)
+    throw new Error(`No such token: ${spot}`);
+  const alpha = glow.alpha ?? 1;
+  return formatHex({
+    mode: "rgb",
+    r: glow.r * alpha + ground.r * (1 - alpha),
+    g: glow.g * alpha + ground.g * (1 - alpha),
+    b: glow.b * alpha + ground.b * (1 - alpha),
+  });
+}
+
 describe.each(themes)("contrast, %s theme", (_name, tokens) => {
+  /*
+   * The heading, its accent, the line above it and the lead of the first
+   * screen stand straight on the glow - the one place in the product where
+   * text has no surface of its own under it.
+   */
+  it.each(
+    ["--foreground", "--primary"].flatMap((text) =>
+      ["--aurora-1", "--aurora-2", "--aurora-3"].map((spot) => [text, spot] as const),
+    ),
+  )("%s on the brightest point of %s is at least 4.5", (text, spot) => {
+    expect(
+      wcagContrast(tokens[text] ?? "", underSpot(tokens, spot)),
+    ).toBeGreaterThanOrEqual(4.5);
+  });
+
   it.each(textPairs)("%s on %s is at least 4.5", (foreground, background) => {
     expect(ratio(tokens, foreground, background)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each(coverPairs)("%s on the cover %s is at least 4.5", (ink, ground) => {
+    expect(ratio(tokens, ink, ground)).toBeGreaterThanOrEqual(4.5);
   });
 
   it.each(uiPairs)("%s on %s is at least 3", (foreground, background) => {
@@ -103,20 +165,36 @@ describe.each(themes)("contrast, %s theme", (_name, tokens) => {
    * two things it stands on are far apart. One shared fill cannot do both: it
    * clears one surface exactly by merging with the other, which is what a
    * shared --muted did in the dark theme. So each control surface is checked
-   * against its own parent, and the label is checked on top of it.
+   * against its own parent - held to the same step that separates a card from
+   * the page - and the label is checked on top of it.
    */
   it.each([
     ["--control-ground", "--background"],
     ["--control-card", "--card"],
-    ["--control-ground-hover", "--background"],
-    ["--control-card-hover", "--card"],
+    ["--control-popover", "--popover"],
   ])("%s stands out from %s", (control, parent) => {
-    expect(ratio(tokens, control, parent)).toBeGreaterThanOrEqual(1.25);
+    expect(ratio(tokens, control, parent)).toBeGreaterThanOrEqual(1.15);
+  });
+
+  /**
+   * Hover is a film laid over the control's own fill, not a step away from
+   * the parent: on a white control standing on paper the film brings it close
+   * to the paper, and the control's border keeps its edge. What the film has
+   * to do is be seen to happen.
+   */
+  it.each([
+    ["--control-ground-hover", "--control-ground"],
+    ["--control-card-hover", "--control-card"],
+  ])("%s is visibly different from %s", (hovered, resting) => {
+    expect(ratio(tokens, hovered, resting)).toBeGreaterThanOrEqual(1.1);
   });
 
   it.each([
     ["--foreground", "--control-ground"],
     ["--foreground", "--control-card"],
+    ["--foreground", "--control-popover"],
+    ["--foreground", "--control-ground-hover"],
+    ["--foreground", "--control-card-hover"],
   ])("%s on %s is at least 4.5", (foreground, control) => {
     expect(ratio(tokens, foreground, control)).toBeGreaterThanOrEqual(4.5);
   });
@@ -161,6 +239,25 @@ describe.each(themes)("contrast, %s theme", (_name, tokens) => {
 describe("the dark theme is written identically in both copies", () => {
   it("the system copy and the explicit copy agree", () => {
     expect(systemDarkTokens).toEqual(explicitDarkTokens);
+  });
+});
+
+describe("the product colour", () => {
+  const group = [
+    "--primary",
+    "--primary-foreground",
+    "--primary-soft",
+    "--primary-soft-foreground",
+    "--aurora-1",
+    "--aurora-2",
+    "--aurora-3",
+  ];
+
+  it("is set in both themes", () => {
+    for (const token of group) {
+      expect(lightTokens[token]).toBeDefined();
+      expect(explicitDarkTokens[token]).toBeDefined();
+    }
   });
 });
 

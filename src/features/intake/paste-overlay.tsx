@@ -88,7 +88,7 @@ export function PasteOverlay({
         className="flex h-[var(--overlay-height)] max-w-none flex-col gap-3 rounded-none p-4 sm:h-[calc(var(--overlay-height)-1rem)] sm:max-w-3xl sm:rounded-lg"
       >
         <DialogHeader>
-          <DialogTitle className="text-base">{t("title")}</DialogTitle>
+          <DialogTitle>{t("title")}</DialogTitle>
         </DialogHeader>
 
         {/* One question with four answers, so it is one control: a track with
@@ -122,7 +122,7 @@ export function PasteOverlay({
               have finished rather than started. */}
           <Button
             type="button"
-            variant="outline"
+            variant="outlined"
             size="sm"
             onClick={() => void settled().then(onClose)}
           >

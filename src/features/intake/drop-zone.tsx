@@ -98,7 +98,7 @@ export function DropZone({
               and the zone is where the screen says so. */}
           <Button
             type="button"
-            variant="outlineOnCard"
+            variant="outlinedOnCard"
             className="w-full nav:w-auto"
             onClick={onPaste}
           >

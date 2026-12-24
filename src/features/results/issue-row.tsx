@@ -192,7 +192,7 @@ export function IssueRow({
                       key={index}
                       type="button"
                       size="xs"
-                      variant="outlineOnCard"
+                      variant="outlinedOnCard"
                       onClick={() => void navigator.clipboard.writeText(action.value)}
                     >
                       <CopyIcon aria-hidden="true" />
@@ -206,7 +206,7 @@ export function IssueRow({
                       key={index}
                       type="button"
                       size="xs"
-                      variant="outlineOnCard"
+                      variant="outlinedOnCard"
                       asChild
                     >
                       <a href={action.url} target="_blank" rel="noopener noreferrer">
@@ -239,7 +239,7 @@ export function IssueRow({
                 <Button
                   type="button"
                   size="xs"
-                  variant="outlineOnCard"
+                  variant="outlinedOnCard"
                   data-testid="show-in-text"
                   onClick={() =>
                     openOverlay({
@@ -265,7 +265,7 @@ export function IssueRow({
               <Button
                 type="button"
                 size="xs"
-                variant={marked ? "secondary" : "outline"}
+                variant={marked ? "tonal" : "outlined"}
                 aria-pressed={marked}
                 onClick={() => toggleFixed(docId, module, issue.issueId)}
               >
@@ -275,7 +275,7 @@ export function IssueRow({
               <Button
                 type="button"
                 size="xs"
-                variant={ignored ? "secondary" : "outline"}
+                variant={ignored ? "tonal" : "outlined"}
                 aria-pressed={ignored}
                 data-testid="ignore-issue"
                 onClick={() => toggleIgnored(docId, module, issue.issueId)}

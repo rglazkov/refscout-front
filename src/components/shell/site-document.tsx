@@ -1,15 +1,14 @@
-import ReactDOM from "react-dom";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 
 import { OfflineMount } from "@/components/shell/offline-mount";
+import { preloadFont } from "@/components/shell/preload-font";
 import { SiteFooter } from "@/components/shell/site-footer";
 import { SiteHeader } from "@/components/shell/site-header";
 import { MAIN_ID, SkipLink } from "@/components/shell/skip-link";
 import { ZoneBoundary } from "@/components/shell/zone-boundary";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { shellMessages, type Locale } from "@/lib/i18n";
-import { publicPath } from "@/lib/public-path";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 
 /**
@@ -41,13 +40,7 @@ type SiteDocumentProps = {
 };
 
 export async function SiteDocument({ locale, children }: SiteDocumentProps) {
-  for (const file of PRELOADED_FONTS) {
-    ReactDOM.preload(publicPath(`/fonts/${file}.woff2`), {
-      as: "font",
-      type: "font/woff2",
-      crossOrigin: "anonymous",
-    });
-  }
+  for (const file of PRELOADED_FONTS) preloadFont(file);
 
   const messages = await getMessages();
 
@@ -71,7 +64,13 @@ export async function SiteDocument({ locale, children }: SiteDocumentProps) {
             address here. */}
         <NextIntlClientProvider messages={shellMessages(messages)}>
           <TooltipProvider>
-            <div className="flex min-h-svh flex-col">
+            {/* Its own stacking context, so the glow below can lie under every
+                page and still above the ground of the body. */}
+            <div className="relative isolate flex min-h-svh flex-col">
+              {/* The glow behind the header, and behind the
+                  first screen while it is empty. Drawn by the stylesheet alone,
+                  so no page pays a byte of script for it. */}
+              <div className="aurora" aria-hidden="true" />
               <SkipLink />
               <ZoneBoundary zone="shell">
                 <SiteHeader locale={locale} />

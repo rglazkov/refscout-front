@@ -9,8 +9,10 @@ import sharp from "sharp";
  *
  * The measurement: the header's own content is hidden so that only its fill and
  * blur remain, the strip is captured, and the worst window the size of one
- * letter along the link row is taken. The worst of those, over every page and
- * every scroll position, is the contrast of the links.
+ * letter along the link row is taken. The worst of those, over every page
+ * and every scroll position, is the contrast of the links: what passes behind
+ * them - the headings, the product colour, the glow - changes as the page
+ * scrolls.
  *
  * It is the wide header that is measured, because it is the only one with a row
  * of links: the narrow header carries a menu button instead. That is why this
@@ -105,8 +107,8 @@ for (const theme of ["light", "dark"] as const) {
 
     for (const path of PAGES) {
       await page.goto(path);
-      await page.evaluate((value) => {
-        document.documentElement.setAttribute("data-theme", value);
+      await page.evaluate((themeValue) => {
+        document.documentElement.setAttribute("data-theme", themeValue);
       }, theme);
 
       const nav = page.locator("header nav").first();
@@ -131,7 +133,9 @@ for (const theme of ["light", "dark"] as const) {
 
       // Only the fill and the blur are left standing; what the shot shows is
       // exactly what ends up behind the letters.
-      await page.addStyleTag({ content: "header * { visibility: hidden !important; }" });
+      await page.addStyleTag({
+        content: "header * { visibility: hidden !important; }",
+      });
 
       for (const offset of SCROLLS) {
         await page.evaluate((value) => window.scrollTo(0, value), offset);

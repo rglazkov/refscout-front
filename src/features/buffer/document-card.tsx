@@ -110,7 +110,7 @@ export function DocumentCard({
 
           <Button
             type="button"
-            variant="ghost"
+            variant="text"
             size="icon-sm"
             className="-me-1 -mt-1 shrink-0"
             aria-label={t("remove", { name: item.name })}
@@ -145,7 +145,7 @@ export function DocumentCard({
           >
             <span
               id={`checks-${item.id}`}
-              className="me-0.5 text-[0.6875rem] font-semibold tracking-[0.06em] text-muted-foreground uppercase"
+              className="me-0.5 text-2xs font-semibold tracking-[0.06em] text-muted-foreground uppercase"
             >
               {t("checkFor")}
             </span>
@@ -178,7 +178,7 @@ export function DocumentCard({
             <div>
               <Button
                 type="button"
-                variant="outlineOnCard"
+                variant="outlinedOnCard"
                 size="sm"
                 data-testid="configure"
                 aria-expanded={configuring}

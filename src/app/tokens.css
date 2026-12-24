@@ -5,79 +5,116 @@
  * one hard-coded colour at a time.
  *
  * Light and dark are written as separate sets rather than as an inversion.
- * The ladder of surfaces, from raised to recessed:
- *  card -> muted (a fill on the card) -> background (the page ground) ->
+ * The surfaces are warm paper, hue 60-90 degrees. In the light theme the
+ * page is white and the cards are paper,
+ * a step darker; in the dark theme the page is near black and the cards stand
+ * one step lighter. The ladder, from the page outwards:
+ *  background (the page) -> card -> muted (a fill on the card) ->
  *  accent-bg (hover) -> border.
- * A near-white ground under white cards gives no separation at all, so in the
- * light theme the ground is noticeably darker than the card.
+ * The step from card to page is small on purpose - it separates blocks, it
+ * does not carry text - and a test holds it to 1.15:1 in both themes.
  *
- * The dark set mirrors the light ladder rather than inverting it. The ground
- * sits at L* 5 so the page reads as a deep surface the cards stand on, and
- * every rung stands far enough from the last to be seen without help from a
- * border: card L* 14, muted L* 19, hover L* 24, border L* 25. Chroma is spent
- * sparingly - at these lightnesses it is perfectly visible, and a surface
- * carrying as much of it as the accent turns the whole page one flat green.
- * The surfaces therefore sit near C* 10 and share the accent's hue, so the
- * green reads as one family with --primary instead of arguing with it.
- * Elevation is expressed by lifting the surface and by a hairline highlight
- * along the top edge, which is why the dark --elevation-* tokens carry an
- * inset layer and a lighter shadow than the light ones.
+ * The product colour is graphite: near black in the light theme and near
+ * white in the dark one, so it stands out by contrast alone and sits on the
+ * warm paper without competing with it or with the severity tones.
+ *
+ * Elevation in the dark theme is expressed by lifting the surface and by a
+ * hairline highlight along the top edge, which is why the dark --elevation-*
+ * tokens carry an inset layer and a lighter shadow than the light ones.
  */
 
 :root {
   color-scheme: light;
 
-  --background: #c9dfda;
-  --foreground: #0c1614;
-  --card: #fafffd;
-  --popover: #fafffd;
-  --muted: #e4f0ed;
-  --muted-foreground: #50615b;
+  --background: #ffffff;
+  --foreground: #1c1814;
+  --card: #f1ece2;
+  --popover: #ffffff;
+  --muted: #faf7f2;
+  --muted-foreground: #62594f;
   /* The header lets the page through, so its links sit on whatever is scrolling
      past rather than on a ground we know; --muted-foreground has no contrast to
      spare for that. */
-  --nav-foreground: #1b2622;
-  --accent-bg: #b6d1cb;
-  --border: #9fbfb9;
-  --input: #6d978f;
-  --ring: #0b7571;
+  --nav-foreground: #2a241f;
+  --accent-bg: #e6dfd2;
+  --border: #d6cdbd;
+  --input: #8a7f72;
+  /* The focus ring is the product colour. */
+  --ring: var(--primary);
 
   /* Two surfaces for a secondary control, because one cannot do the job.
      A control has to be seen against whatever it is standing on, and the two
      things it stands on are far apart: the card and the page ground. A single
      fill that clears the card ends up level with the ground, and one that
-     clears the ground disappears into the card - which is what a shared
-     --muted did in the dark theme, where it sat 4.8 L* from the card and read
-     as part of it. So there are two, each a full step (11-12 L*) from its own
-     parent, and the variant a button is given says which surface it is on. */
-  --control-ground: #fafffd;
-  /* On the light ground the control is already near white, so its hover has
-     nowhere darker to go without walking into the page ground. It tints
-     towards the accent instead and stays light: the control reads as reacting,
-     and it stays a full step away from what it is standing on. */
-  --control-ground-hover: #e6f8f4;
-  --control-card: #d7e5e1;
-  --control-card-hover: #c9dad6;
+     clears the ground disappears into the card. So there are two, each a full
+     step from its own parent, and the variant a button is given says which
+     surface it is on. */
+  --control-ground: #f1ece2;
+  --control-card: #ffffff;
+  /* The chip a registry's logo stands on. A logo is shown in its own colours,
+     which are drawn for a light ground, so the chip is light paper in both
+     themes. */
+  --logo-ground: #f1ece2;
+  /* A third parent: a floating panel. It is white in the light theme, like a
+     control on a card, and a step lighter than the cards in the dark one, like
+     the page-ground fill - so neither of the two fills above clears it in
+     both themes. */
+  --control-popover: #f1ece2;
+  /* Each control fill with the hover film laid over it, written out for the
+     controls that still change their fill on hover. The film itself is
+     --state-hover below. */
+  --control-ground-hover: #e1ddd4;
+  --control-card-hover: #ededed;
 
-  --primary: #0b7571;
+  /* The state film: hover and press lay it over whatever fill a control has,
+     so one pair of values works on the product colour, the tonal fill and a
+     transparent button alike. Grey at partial opacity darkens a light fill and
+     lightens a dark one, which is why the same two values serve both themes. */
+  --state-hover: rgba(128, 128, 128, 0.14);
+  --state-press: rgba(128, 128, 128, 0.24);
+
+  /* The product colour, graphite. */
+  --primary: #24262b;
   --primary-foreground: #ffffff;
-  --primary-soft: #d3f3f0;
+  --primary-soft: #e2ded6;
+  --primary-soft-foreground: #1d1f23;
+  /* The glow behind the first screen: the colours of three soft radial spots.
+     They are translucent so the page shows through, and dense enough (15-50%)
+     to read as colour on a white page. A neutral glow vanishes behind a
+     neutral product colour on a neutral page, so this one is coloured: a cool
+     blue, a pink and a warm peach. */
+  --aurora-1: rgba(130, 160, 255, 0.3);
+  --aurora-2: rgba(255, 165, 200, 0.3);
+  --aurora-3: rgba(255, 210, 150, 0.42);
+
+  /* The covers of the blog: the three tinted grounds take the hues of the glow
+     above, a dark one stands among them, and the pencil is the one blue that
+     reads on all of them. The dark ground carries its own two inks because
+     neither of the page's reads on it in the light theme. */
+  --cover-peach: #fbe9cd;
+  --cover-blue: #dde5ff;
+  --cover-pink: #fbdfe9;
+  --cover-paper: #f1ece2;
+  --cover-ink: #24262b;
+  --cover-ink-foreground: #ffffff;
+  --cover-ink-pencil: #a9bbff;
+  --pencil: #3350c4;
 
   /* The severity scale, and one scale only: the badge, the bar, the panel
      behind an opened finding and the filled counter dot all take their colour
      from here, so a severity looks the same wherever it appears. Counter dots
      always sit beside a label that names the severity explicitly. */
-  --critical: #a02a26;
-  --critical-soft: #ffeae8;
-  --critical-border: #f4cbc6;
-  --warning: #975f10;
-  --warning-soft: #f9efde;
-  --warning-border: #e3d4b6;
+  --critical: #a6392f;
+  --critical-soft: #f8dedc;
+  --critical-border: #ebbcb6;
+  --warning: #7c5e00;
+  --warning-soft: #f6e8bd;
+  --warning-border: #e2cf8e;
   --ok: #1b7a52;
-  --ok-soft: #e0f4eb;
-  --ok-border: #b9decd;
-  --add-soft: #e0f4eb;
-  --del-soft: #ffeae8;
+  --ok-soft: #e4f3ea;
+  --ok-border: #b7dcc6;
+  --add-soft: #e4f3ea;
+  --del-soft: #f8dedc;
 
   /* The syntax palette. It is decoration of text rather than a statement about
      it - a field name is not a warning - so it is deliberately separate from
@@ -95,32 +132,20 @@
      editor's own surface - light here, dark in the dark theme - and the line
      rather than the fill is what makes it unmistakable. A fill that crosses to
      the middle of the scale is visible from across the room and illegible under
-     either colour of text, which is what a mix of the accent into the card
-     produced in both themes. Every editor colour is checked against this fill
-     as well as against the card, because text stays text when it is
-     selected. */
-  --editor-selection: #a2ddd8;
-  --editor-selection-line: #0b7571;
+     either colour of text. Both are warm neutrals in the hue of the paper, so
+     they belong to the surfaces rather than to the product colour. Every
+     editor colour is checked against this fill as well as against the card,
+     because text stays text when it is selected. */
+  --editor-selection: #d9c3ac;
+  --editor-selection-line: #6e5c45;
 
-  --elevation-xs: 0 1px 2px rgba(12, 22, 20, 0.06);
-  --elevation-sm: 0 1px 2px rgba(12, 22, 20, 0.08), 0 1px 3px rgba(12, 22, 20, 0.06);
+  --elevation-xs: 0 1px 2px rgba(28, 24, 20, 0.06);
+  --elevation-sm: 0 1px 2px rgba(28, 24, 20, 0.07), 0 1px 3px rgba(28, 24, 20, 0.05);
   --elevation-md:
-    0 4px 14px -2px rgba(12, 22, 20, 0.13), 0 2px 6px -2px rgba(12, 22, 20, 0.08);
-  --elevation-lg: 0 16px 40px -12px rgba(12, 22, 20, 0.3);
+    0 4px 14px -2px rgba(28, 24, 20, 0.12), 0 2px 6px -2px rgba(28, 24, 20, 0.07);
+  --elevation-lg: 0 16px 40px -12px rgba(28, 24, 20, 0.28);
 
   --radius: 0.625rem;
-
-  /* The drop zone's own surface. Written once rather than per theme: it is
-     built out of the surface tokens above, and a custom property resolves where
-     it is used, so each theme gets its own two colours from one line. A flat
-     fill is not enough here - the zone is the largest empty area on the screen,
-     and without the step from card to muted it reads as a hole in the page
-     rather than as a surface waiting for a document. */
-  --surface-dropzone: linear-gradient(
-    180deg,
-    var(--card),
-    color-mix(in srgb, var(--muted) 55%, var(--card))
-  );
 
   /* The font stacks. Named on our own rather than --font-*: the --font-*
      namespace belongs to Tailwind and is handed to the utilities in @theme. */
@@ -150,57 +175,87 @@
   --ease-out: cubic-bezier(0.2, 0.8, 0.25, 1);
   --ease-in: cubic-bezier(0.4, 0, 1, 1);
   --ease-morph: cubic-bezier(0.4, 0, 0.2, 1);
+  /* The shape of a control: its corners on press and selection, the width of
+     a pressed segment. A spring that overshoots by 6%; layout, height and
+     opacity never ride it. */
+  --motion-shape: 260ms;
+  --ease-spring: linear(0, 0.22 6%, 0.6 16%, 0.92 28%, 1.05 40%, 1.06 48%, 1.02 64%, 1);
 
   --radius-md: calc(var(--radius) - 2px);
   --radius-xl: calc(var(--radius) + 4px);
+  /* Control shapes. At rest a button is a pill; pressed, its corners pull in
+     to a rounded rectangle; selected, it stays a little squarer than at rest.
+     Inside a connected group the inner corners are smaller still, so the
+     group reads as one object. */
+  --radius-pill: 9999px;
+  --radius-pressed: 12px;
+  --radius-selected: 14px;
+  --radius-group-inner: 8px;
+  /* The large surfaces of the home page: the drop zone, the layer it becomes
+     over the window, and the tiles. */
+  --radius-tile: 2.5rem;
 }
 
 /* CSS has no mixins, so the dark set cannot be written once and reused: it is
    repeated twice, for the system preference and for an explicit choice. The
-   contrast test catches any drift between the two copies. */
+   contrast test catches any drift between the copies. In the dark theme the
+   glow is lighter and more saturated rather than merely more transparent, or
+   it sinks into the black page. */
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
 
-    --background: #031513;
-    --foreground: #dce8e5;
-    --card: #112724;
-    --popover: #1a322e;
-    --muted: #1c332f;
-    --muted-foreground: #9eafac;
-    --nav-foreground: #bdcbc8;
-    --accent-bg: #243e39;
-    --border: #25413c;
-    --input: #537b74;
-    --ring: #4fc5be;
+    --background: #0d0b0a;
+    --foreground: #ece6df;
+    --card: #201c19;
+    --popover: #28231f;
+    --muted: #2a2522;
+    --muted-foreground: #aaa199;
+    --nav-foreground: #cfc7be;
+    --accent-bg: #332d29;
+    --border: #3e3731;
+    --input: #7d746c;
 
-    --control-ground: #1c332f;
-    --control-ground-hover: #263f3a;
-    --control-card: #2c4541;
-    --control-card-hover: #35514b;
+    --control-ground: #28231f;
+    --control-card: #332d29;
+    --control-popover: #38322d;
+    --control-ground-hover: #34302d;
+    --control-card-hover: #3e3935;
 
-    --primary: #4fc5be;
-    --primary-foreground: #06201f;
-    --primary-soft: #034642;
+    --primary: #e9e7e2;
+    --primary-foreground: #18191c;
+    --primary-soft: #3a3633;
+    --primary-soft-foreground: #ece9e4;
+    --aurora-1: rgba(110, 140, 255, 0.3);
+    --aurora-2: rgba(220, 110, 170, 0.24);
+    --aurora-3: rgba(255, 170, 90, 0.15);
+    --cover-peach: #3a2b18;
+    --cover-blue: #1f2846;
+    --cover-pink: #402332;
+    --cover-paper: #201c19;
+    --cover-ink: #3a3633;
+    --cover-ink-foreground: #ece9e4;
+    --cover-ink-pencil: #a9bbff;
+    --pencil: #a9bbff;
 
     --critical: #f08c7d;
-    --critical-soft: #552b26;
-    --critical-border: #773d33;
-    --warning: #ddab63;
-    --warning-soft: #453418;
-    --warning-border: #624920;
+    --critical-soft: #45231f;
+    --critical-border: #6b352d;
+    --warning: #d4b04c;
+    --warning-soft: #3b3015;
+    --warning-border: #5e4b1d;
     --ok: #5fc795;
-    --ok-soft: #193e25;
-    --ok-border: #285737;
-    --add-soft: #193e25;
-    --del-soft: #552b26;
+    --ok-soft: #173a29;
+    --ok-border: #285a3f;
+    --add-soft: #173a29;
+    --del-soft: #45231f;
     --syntax-keyword: #e2bcff;
     --syntax-name: #8dd5ff;
     --syntax-string: #f7c28b;
     --syntax-number: #85ddb2;
-    --editor-selection: #0c4b48;
-    --editor-selection-line: #4fc5be;
+    --editor-selection: #4b3926;
+    --editor-selection-line: #b9a68e;
 
     --elevation-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
     --elevation-sm:
@@ -217,44 +272,56 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --background: #031513;
-  --foreground: #dce8e5;
-  --card: #112724;
-  --popover: #1a322e;
-  --muted: #1c332f;
-  --muted-foreground: #9eafac;
-  --nav-foreground: #bdcbc8;
-  --accent-bg: #243e39;
-  --border: #25413c;
-  --input: #537b74;
-  --ring: #4fc5be;
+  --background: #0d0b0a;
+  --foreground: #ece6df;
+  --card: #201c19;
+  --popover: #28231f;
+  --muted: #2a2522;
+  --muted-foreground: #aaa199;
+  --nav-foreground: #cfc7be;
+  --accent-bg: #332d29;
+  --border: #3e3731;
+  --input: #7d746c;
 
-  --control-ground: #1c332f;
-  --control-ground-hover: #263f3a;
-  --control-card: #2c4541;
-  --control-card-hover: #35514b;
+  --control-ground: #28231f;
+  --control-card: #332d29;
+  --control-popover: #38322d;
+  --control-ground-hover: #34302d;
+  --control-card-hover: #3e3935;
 
-  --primary: #4fc5be;
-  --primary-foreground: #06201f;
-  --primary-soft: #034642;
+  --primary: #e9e7e2;
+  --primary-foreground: #18191c;
+  --primary-soft: #3a3633;
+  --primary-soft-foreground: #ece9e4;
+  --aurora-1: rgba(110, 140, 255, 0.3);
+  --aurora-2: rgba(220, 110, 170, 0.24);
+  --aurora-3: rgba(255, 170, 90, 0.15);
+  --cover-peach: #3a2b18;
+  --cover-blue: #1f2846;
+  --cover-pink: #402332;
+  --cover-paper: #201c19;
+  --cover-ink: #3a3633;
+  --cover-ink-foreground: #ece9e4;
+  --cover-ink-pencil: #a9bbff;
+  --pencil: #a9bbff;
 
   --critical: #f08c7d;
-  --critical-soft: #552b26;
-  --critical-border: #773d33;
-  --warning: #ddab63;
-  --warning-soft: #453418;
-  --warning-border: #624920;
+  --critical-soft: #45231f;
+  --critical-border: #6b352d;
+  --warning: #d4b04c;
+  --warning-soft: #3b3015;
+  --warning-border: #5e4b1d;
   --ok: #5fc795;
-  --ok-soft: #193e25;
-  --ok-border: #285737;
-  --add-soft: #193e25;
-  --del-soft: #552b26;
+  --ok-soft: #173a29;
+  --ok-border: #285a3f;
+  --add-soft: #173a29;
+  --del-soft: #45231f;
   --syntax-keyword: #e2bcff;
   --syntax-name: #8dd5ff;
   --syntax-string: #f7c28b;
   --syntax-number: #85ddb2;
-  --editor-selection: #0c4b48;
-  --editor-selection-line: #4fc5be;
+  --editor-selection: #4b3926;
+  --editor-selection-line: #b9a68e;
 
   --elevation-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
   --elevation-sm:

@@ -5,7 +5,6 @@ import { MoonIcon, SunIcon, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { cn } from "@/lib/cn";
 import { chooseTheme, resolveTheme, subscribeToTheme, type Theme } from "@/lib/theme";
 
 /**
@@ -13,15 +12,15 @@ import { chooseTheme, resolveTheme, subscribeToTheme, type Theme } from "@/lib/t
  * toggle - on a first visit whatever the environment says is selected, and
  * until the user touches the toggle the page follows the system.
  *
- * A two-icon segmented control rather than a list: both options are fully
- * visible, the current one can be read without opening anything, and in the
- * header that saves the space a narrow screen does not have.
- *
- * Which position is highlighted is decided by CSS, not by React state: the
- * `dark:` variant matches the same condition as the tokens, so the highlight is
- * already correct on the first paint - before hydration and without a choice
- * being made on the server. The state is needed only for `aria-pressed`, which
- * cannot be expressed in CSS.
+ * It is the same connected group as every other switch in the product - the
+ * `.segmented` and `.segment` rules in globals.css - and differs in one thing
+ * only: which position is on is decided by CSS, not by React state. Each
+ * position carries the theme it stands for, and the rules light it up under the
+ * same condition the colour tokens use, so the highlight is already correct on
+ * the first paint - before hydration and without a choice being made on the
+ * server. The state is needed only for `aria-pressed`, which cannot be expressed
+ * in CSS, and it is kept out of the look for that reason: before hydration it
+ * holds the server's guess, and the look would be wrong for a dark page.
  *
  * The hint is a tooltip rather than a `title`: `title` never appears on a touch
  * device, never appears on keyboard focus, and cannot be styled. The bubble is
@@ -29,23 +28,9 @@ import { chooseTheme, resolveTheme, subscribeToTheme, type Theme } from "@/lib/t
  * the same word, and `title` used to have it announced twice, once as the name
  * and once as the description.
  */
-const options: ReadonlyArray<{
-  readonly value: Theme;
-  readonly Icon: LucideIcon;
-  /** How the button looks pressed - it turns on wherever its own theme does. */
-  readonly highlight: string;
-}> = [
-  {
-    value: "light",
-    Icon: SunIcon,
-    highlight:
-      "bg-card text-foreground shadow-xs dark:bg-transparent dark:text-muted-foreground dark:shadow-none",
-  },
-  {
-    value: "dark",
-    Icon: MoonIcon,
-    highlight: "dark:bg-card dark:text-foreground dark:shadow-xs",
-  },
+const options: ReadonlyArray<{ readonly value: Theme; readonly Icon: LucideIcon }> = [
+  { value: "light", Icon: SunIcon },
+  { value: "dark", Icon: MoonIcon },
 ];
 
 /** There is no theme on the server; the real one arrives right after hydration. */
@@ -58,27 +43,20 @@ export function ThemeToggle() {
   const theme = useSyncExternalStore(subscribeToTheme, resolveTheme, serverTheme);
 
   return (
-    <div
-      role="group"
-      aria-label={t("label")}
-      className="inline-flex rounded-md bg-muted p-0.5"
-    >
-      {options.map(({ value, Icon, highlight }) => (
+    <div role="group" aria-label={t("label")} data-icons="" className="segmented">
+      {options.map(({ value, Icon }) => (
         <Tooltip key={value}>
           <TooltipTrigger asChild>
             <button
               type="button"
               aria-pressed={theme === value}
+              data-theme-position={value}
               onClick={() => {
                 chooseTheme(value);
               }}
-              className={cn(
-                "grid size-6 place-items-center rounded-sm text-muted-foreground transition-colors nav:size-7",
-                "hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none active:text-foreground",
-                highlight,
-              )}
+              className="segment"
             >
-              <Icon className="size-3.5" aria-hidden="true" />
+              <Icon className="size-4" aria-hidden="true" />
               <span className="sr-only">{t(value)}</span>
             </button>
           </TooltipTrigger>

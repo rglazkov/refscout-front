@@ -68,12 +68,12 @@ export function RunFailureNotice({ failure }: { readonly failure: Failure }) {
           the case in the logs by it. Nothing here says what the attempt cost:
           the server counts what was spent and the client is not told. */}
       <ReportProblemButton
-        variant="outline"
+        variant="outlined"
         {...(failure.requestId === "" ? {} : { requestId: failure.requestId })}
       />
 
       {remedy === "sign-in" || remedy === "upgrade" ? (
-        <Button asChild size="sm" variant="outline" data-testid="run-failure-action">
+        <Button asChild size="sm" variant="outlined" data-testid="run-failure-action">
           <Link
             href={localizedPath(remedy === "sign-in" ? "/account/" : "/pricing/", locale)}
           >

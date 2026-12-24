@@ -2,6 +2,8 @@ import { readdirSync, readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
+import { readSources } from "./utils/source-graph";
+
 /**
  * The fonts are ours and they sit in `public/fonts`, so a name in the code that
  * matches no file there is not an error anybody sees: the request 404s quietly,
@@ -13,10 +15,17 @@ import { describe, expect, it } from "vitest";
  */
 const files = new Set(readdirSync("public/fonts"));
 
+/** The slices every page preloads, plus those a single page asks for itself. */
 function preloadedNames(): string[] {
   const source = readFileSync("src/components/shell/site-document.tsx", "utf8");
   const block = /const PRELOADED_FONTS = \[([\s\S]*?)\];/.exec(source)?.[1] ?? "";
-  return [...block.matchAll(/"([^"]+)"/g)].map((match) => match[1] ?? "");
+  const shared = [...block.matchAll(/"([^"]+)"/g)].map((match) => match[1] ?? "");
+  const own = readSources().flatMap((file) =>
+    [...file.text.matchAll(/\bpreloadFont\(\s*"([^"]+)"/g)].map(
+      (match) => match[1] ?? "",
+    ),
+  );
+  return [...shared, ...own];
 }
 
 describe("the fonts named in the code are the fonts in the folder", () => {

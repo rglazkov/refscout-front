@@ -51,7 +51,7 @@ export function OfflineMount() {
       className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-2 text-sm"
     >
       <span>{t("updateReady")}</span>
-      <Button type="button" size="sm" variant="outline" onClick={applyUpdate}>
+      <Button type="button" size="sm" variant="outlined" onClick={applyUpdate}>
         {t("updateApply")}
       </Button>
     </div>

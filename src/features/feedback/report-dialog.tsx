@@ -263,7 +263,7 @@ export function ReportDialog() {
             ) : null}
 
             <DialogFooter>
-              <Button type="button" size="sm" variant="outline" onClick={close}>
+              <Button type="button" size="sm" variant="outlined" onClick={close}>
                 {t("cancel")}
               </Button>
               <Button

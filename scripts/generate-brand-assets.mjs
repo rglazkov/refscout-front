@@ -26,25 +26,35 @@ import { logoMarkup, logoShapes } from "../src/lib/brand/logo-shapes.ts";
  */
 const PUBLIC = "public";
 
-/** The mark on its own tile: a tab strip is light in one browser, dark in the next. */
-function tile(size, radius, inset) {
-  const scale = (size - inset * 2) / 24;
+/** The mark in the brand colours, in its own 48 grid. */
+function markMarkup(fullBleed = false) {
+  return logoMarkup({
+    background: brand.mark.background,
+    foreground: brand.mark.foreground,
+    fullBleed,
+  });
+}
+
+/**
+ * The mark as a document of its own, `size` pixels square. The mark is its
+ * own tile - a rounded square that carries its own ground - so a tab strip
+ * that is light in one browser and dark in the next shows it the same.
+ *
+ * The home-screen icon is drawn full bleed: the platform rounds that icon's
+ * corners itself, and transparent corners of our own would come out black.
+ */
+function icon(size, fullBleed = false) {
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"`,
-    ` viewBox="0 0 ${size} ${size}">`,
-    `<rect width="${size}" height="${size}" rx="${radius}" fill="${brand.mark.background}"/>`,
-    `<g transform="translate(${inset} ${inset}) scale(${scale})" fill="none"`,
-    ` stroke="${brand.mark.foreground}" stroke-width="${logoShapes.strokeWidth}"`,
-    ` stroke-linecap="round" stroke-linejoin="round">${logoMarkup()}</g>`,
+    ` viewBox="${logoShapes.viewBox}">`,
+    markMarkup(fullBleed),
     `</svg>`,
   ].join("");
 }
 
-/** The same tile without its own document, for placing inside a larger drawing. */
-function tileContents(size) {
-  return tile(size, Math.round(size * 0.225), Math.round(size * 0.18))
-    .replace(/^<svg[^>]*>/, "")
-    .replace(/<\/svg>$/, "");
+/** The mark scaled to `size` pixels, for placing inside a larger drawing. */
+function markAt(size) {
+  return `<g transform="scale(${size / logoShapes.grid})">${markMarkup()}</g>`;
 }
 
 /**
@@ -142,7 +152,7 @@ async function social(fontfile) {
     ` viewBox="0 0 ${CARD.width} ${CARD.height}">`,
     `<rect width="${CARD.width}" height="${CARD.height}" fill="${brand.themeColor.dark}"/>`,
     `<g transform="translate(${left} ${Math.round((CARD.height - lockup.size) / 2)})">`,
-    tileContents(lockup.size),
+    markAt(lockup.size),
     `</g></svg>`,
   ].join("");
 
@@ -158,8 +168,8 @@ async function social(fontfile) {
 const scratch = mkdtempSync(join(tmpdir(), "refscout-brand-"));
 try {
   const assets = [
-    { file: "icon.png", image: sharp(Buffer.from(tile(64, 14, 8))) },
-    { file: "apple-icon.png", image: sharp(Buffer.from(tile(180, 40, 26))) },
+    { file: "icon.png", image: sharp(Buffer.from(icon(64))) },
+    { file: "apple-icon.png", image: sharp(Buffer.from(icon(180, true))) },
     { file: "opengraph-image.png", image: await social(await truetype(scratch)) },
   ];
 

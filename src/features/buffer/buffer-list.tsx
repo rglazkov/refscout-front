@@ -88,9 +88,9 @@ export function BufferList() {
           ref={heading}
           id="buffer-heading"
           type="button"
-          variant="ghost"
+          variant="text"
           size="sm"
-          className="-ms-1.5 h-auto gap-1.5 px-1.5 py-0.5 text-[1.375rem] font-semibold tracking-[-0.01em]"
+          className="-ms-1.5 h-auto gap-1.5 px-1.5 py-0.5 font-serif text-xl font-semibold tracking-display"
           aria-expanded={!collapsed}
           aria-controls="buffer-list"
           onClick={() => (collapsed ? setCollapsed(false) : foldList())}
@@ -107,7 +107,7 @@ export function BufferList() {
 
         <Button
           type="button"
-          variant="ghost"
+          variant="text"
           size="sm"
           onClick={() => setConfirmingClear(true)}
         >

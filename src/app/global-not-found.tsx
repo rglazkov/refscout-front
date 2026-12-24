@@ -53,19 +53,17 @@ export default async function GlobalNotFound() {
             set every other page is served with. */}
         <NextIntlClientProvider locale={defaultLocale} messages={shellMessages(messages)}>
           <div className="flex min-h-svh flex-col">
-            <header className="border-b border-border">
-              <div className="mx-auto flex h-14 max-w-6xl items-center px-3 nav:px-4">
-                <Link
-                  href={localizedPath("/", defaultLocale)}
-                  className="flex items-center gap-2 font-semibold tracking-tight"
-                >
-                  <Logo
-                    className="size-5 text-primary"
-                    title={t("home", { brandName: site.name })}
-                  />
-                  <span>{site.name}</span>
-                </Link>
-              </div>
+            <header className="mx-auto mt-2 flex h-14 w-[calc(100%-1rem)] max-w-6xl items-center rounded-full border border-border/70 ps-3 nav:mt-3 nav:w-[calc(100%-1.75rem)] nav:ps-4">
+              <Link
+                href={localizedPath("/", defaultLocale)}
+                className="flex items-center gap-2 rounded-full text-lg font-semibold tracking-tight"
+              >
+                <Logo
+                  className="size-7 text-primary nav:size-8"
+                  title={t("home", { brandName: site.name })}
+                />
+                <span>{site.name}</span>
+              </Link>
             </header>
             <main className="flex-1">
               <NotFoundPage locale={defaultLocale} />

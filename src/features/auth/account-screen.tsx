@@ -74,7 +74,7 @@ function SignIn() {
           <Button
             key={provider}
             type="button"
-            variant="outlineOnCard"
+            variant="outlinedOnCard"
             data-testid={`sign-in-${provider}`}
             onClick={() =>
               // The whole flow belongs to the server: the exchange of the code,
@@ -196,7 +196,7 @@ function SignedIn({ session }: { readonly session: Session }) {
         </Button>
         <Button
           type="button"
-          variant="outline"
+          variant="outlined"
           data-testid="account-sign-out"
           onClick={() => leaveOut.mutate()}
         >
@@ -216,7 +216,7 @@ function SignedIn({ session }: { readonly session: Session }) {
         <div className="flex flex-wrap gap-3">
           <Button
             type="button"
-            variant="outlineOnCard"
+            variant="outlinedOnCard"
             data-testid="account-export"
             aria-busy={exported.isPending}
             onClick={() => exported.mutate()}

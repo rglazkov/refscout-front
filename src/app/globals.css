@@ -107,6 +107,41 @@
   padding-top: calc(var(--spacing) * 5);
 }
 
+/*
+ * The glow behind the first screen: three soft spots, cool blue, pink and peach.
+ * It belongs to the ground. Behind the header and the empty first screen it is
+ * tall; behind the header of every other screen, and of the workspace once a
+ * document is in it, it is a narrow band. The height travels with the fold of
+ * the first screen, on the same curve.
+ */
+.aurora {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  z-index: -1;
+  height: 15rem;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 120% at 6% 0%, var(--aurora-1), transparent 70%),
+    radial-gradient(40% 120% at 96% 0%, var(--aurora-2), transparent 70%);
+  transition: height var(--motion-slow) var(--ease-out);
+}
+
+body:has(.home-workspace):not(
+    :has([data-workspace-state]:not([data-workspace-state="empty"]))
+  )
+  .aurora {
+  height: 52rem;
+  background:
+    radial-gradient(48% 70% at 6% 0%, var(--aurora-1), transparent 70%),
+    radial-gradient(42% 70% at 96% 4%, var(--aurora-2), transparent 70%),
+    radial-gradient(55% 55% at 62% 100%, var(--aurora-3), transparent 72%);
+  /* The peach spot sits on the bottom edge of the layer, so the layer itself
+     fades out towards that edge: a glow that ends in a straight line across the
+     page reads as a box, not as light. A mask reads only how opaque it is, so
+     the keyword below is no colour of either theme. */
+  mask-image: linear-gradient(to bottom, black 55%, transparent);
+}
 /* A dialogue opens as one movement. The two surfaces keep their different jobs -
    the ground only darkens, the panel rises and settles onto it - but they take
    the same time over the same curve: two durations are what a dialogue that
@@ -161,11 +196,12 @@
    substitutes the variable itself rather than its value at build time -
    otherwise switching the theme in the browser would change nothing. */
 @theme inline {
-  /* The type ladder - eight steps, and the utilities offer no others. 12-13
+  /* The type ladder - nine steps, and the utilities offer no others. 12-13
      carry the labels, 14-16 the interface and the manuscript, 18-44 the
-     reading prose and the headings. Steps between these are invisible to the
-     eye but make the vertical rhythm unreadable, because no two blocks end up
-     on a shared step. */
+     reading prose and the headings, and 64 the home page's first heading on a
+     wide screen, the one text of that size. Steps between these are invisible
+     to the eye but make the vertical rhythm unreadable, because no two blocks
+     end up on a shared step. */
   --text-2xs: 0.75rem;
   --text-xs: 0.8125rem;
   --text-sm: 0.875rem;
@@ -174,6 +210,7 @@
   --text-xl: 1.375rem;
   --text-2xl: 1.875rem;
   --text-3xl: 2.75rem;
+  --text-4xl: 4rem;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -190,11 +227,13 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-soft: var(--primary-soft);
+  --color-primary-soft-foreground: var(--primary-soft-foreground);
 
   --color-control-ground: var(--control-ground);
   --color-control-ground-hover: var(--control-ground-hover);
   --color-control-card: var(--control-card);
   --color-control-card-hover: var(--control-card-hover);
+  --color-control-popover: var(--control-popover);
   --color-critical: var(--critical);
   --color-critical-soft: var(--critical-soft);
   --color-critical-border: var(--critical-border);
@@ -310,6 +349,27 @@
     font-family: var(--stack-serif);
   }
 
+  /* A link to a part of a long text lands with that part's heading below the
+     header, which stays over the page. It is asked of every element with an id
+     rather than of `:target`, which the browser leaves unset when the page is
+     opened from another page of the site. */
+  [data-region="reading"] [id] {
+    scroll-margin-top: 4.5rem;
+  }
+
+  /*
+   * Italic is the serif's accent: one or two words of a heading, a lead or a
+   * tile, marked in the dictionary rather than in the component, so that a
+   * translation decides where the stress falls. In a heading it is drawn a
+   * step lighter than the words around it - the italic of a display serif is
+   * already the darker-looking cut, and at the heading's own weight the
+   * stressed word would read as bold rather than as a change of voice.
+   */
+  :is(h1, h2, h3, [data-slot="dialog-title"]) em {
+    font-style: italic;
+    font-weight: 500;
+  }
+
   /* An author display rule on a component overrides the browser's
      `[hidden] { display: none }`, and the hidden attribute silently stops
      working. The current site already has this bug. */
@@ -356,9 +416,14 @@
     cursor: pointer;
   }
 
+  /* One focus ring for every control: an outline rather than a shadow, because
+     an outline follows the element's current corners - a pill, a pressed
+     rounded rectangle, a segment with mixed corners - and a shadow is already
+     taken by elevation on some of them. Three pixels clear of the edge, so it
+     reads as a ring around the control and not as a thicker border. */
   :focus-visible {
     outline: 2px solid var(--ring);
-    outline-offset: 2px;
+    outline-offset: 3px;
   }
 
   svg {
@@ -392,6 +457,203 @@
       transition-duration: 0.01ms !important;
       transition-delay: 0ms !important;
       scroll-behavior: auto !important;
+    }
+  }
+}
+
+/*
+ * The state film as a typed property, so that it can be interpolated. Hover and
+ * press lay a translucent grey over whatever fill a control has; drawn as a
+ * gradient image that reads this colour, the film fades in and out with the
+ * corners instead of jumping, which a gradient written out in each state would
+ * do - an image cannot be interpolated, a colour can.
+ */
+@property --state-film {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+
+@layer components {
+  /*
+   * The shape of a control is part of its state. At rest it is a pill; pressed,
+   * its corners pull in to a rounded rectangle; a toggle that is on is squarer
+   * than one that is off, and pulls in further when pressed. Hover and press
+   * change colour through the film above and corners through the radius; the
+   * box itself - height, width, padding, border - is the same in every state,
+   * so nothing next to the control moves.
+   *
+   * The pill's radius is half the control's height rather than a huge number.
+   * A radius far beyond half the height draws the same pill, but a transition
+   * from it spends almost all its time in values that look identical and then
+   * snaps at the very end - the press would look late and the release instant.
+   *
+   * Corners, film and colour ride one transition with one duration and one
+   * curve, so a press reads as one movement rather than a fade with a shape
+   * change running beside it. The reduced-motion rule in the base layer cuts
+   * this to nothing like every other transition.
+   */
+  .control-shape {
+    --control-h: 2.5rem;
+    border-radius: calc(var(--control-h) / 2);
+    background-image: linear-gradient(var(--state-film), var(--state-film));
+    transition-property:
+      border-radius, background-color, border-color, color, --state-film;
+    transition-duration: var(--motion-shape);
+    transition-timing-function: var(--ease-spring);
+  }
+
+  .control-shape[aria-pressed="true"] {
+    border-radius: var(--radius-selected);
+  }
+
+  /* A button that opens a floating panel keeps the pressed film while the
+     panel is open, so the button and what came out of it read as one thing.
+     A button that unfolds a section in place is not one of them: the section
+     it opened is already joined to it, and a film held for as long as the
+     section stays open would leave the button looking pressed for good. */
+  .control-shape[aria-haspopup]:not([aria-haspopup="false"])[aria-expanded="true"] {
+    --state-film: var(--state-press);
+  }
+
+  .control-shape:active {
+    --state-film: var(--state-press);
+    border-radius: var(--radius-pressed);
+  }
+
+  .control-shape[aria-pressed="true"]:active {
+    border-radius: var(--radius-group-inner);
+  }
+
+  /*
+   * A segmented switch: one question, several positions, drawn as a connected
+   * group. The positions stand 2px apart; the outer ends of the group are fully
+   * round and the corners where two positions meet are small, so the row reads
+   * as one object. The chosen position becomes a whole pill on the tonal fill.
+   *
+   * A pressed position widens at its neighbours' expense: it takes a share of
+   * their inner space and they give exactly that share back between them, so
+   * the group keeps its width to the pixel and nothing beside it moves. The
+   * group says how many positions it has in `--segments`, which is what lets
+   * each of the others give up its equal part.
+   */
+  .segmented {
+    display: inline-flex;
+    gap: 2px;
+    --segments: 2;
+    --segment-pad: 0.875rem;
+    --segment-give: 0.75rem;
+  }
+
+  .segmented[data-icons] {
+    --segment-pad: 0.625rem;
+    --segment-give: 0.5rem;
+  }
+
+  .segment {
+    --control-h: 2.25rem;
+    --segment-full: calc(var(--control-h) / 2);
+    --segment-start: var(--radius-group-inner);
+    --segment-end: var(--radius-group-inner);
+    display: inline-flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-width: 0;
+    height: var(--control-h);
+    padding-inline: var(--segment-pad);
+    border-start-start-radius: var(--segment-start);
+    border-end-start-radius: var(--segment-start);
+    border-start-end-radius: var(--segment-end);
+    border-end-end-radius: var(--segment-end);
+    background-color: var(--control-ground);
+    background-image: linear-gradient(var(--state-film), var(--state-film));
+    color: var(--foreground);
+    font-family: var(--stack-sans);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    white-space: nowrap;
+    transition-property:
+      border-radius, padding-inline, background-color, color, --state-film;
+    transition-duration: var(--motion-shape);
+    transition-timing-function: var(--ease-spring);
+  }
+
+  /* On a card the ground fill would merge with the card, so the positions that
+     are not chosen take the fill that steps off a card. */
+  .segmented[data-surface="card"] > .segment:not([data-on]) {
+    background-color: var(--control-card);
+  }
+
+  /* In a floating panel neither fill clears the panel in both themes, so the
+     panel has a control fill of its own. */
+  .segmented[data-surface="popover"] > .segment:not([data-on]) {
+    background-color: var(--control-popover);
+  }
+
+  .segment:first-child {
+    --segment-start: var(--segment-full);
+  }
+
+  .segment:last-child {
+    --segment-end: var(--segment-full);
+  }
+
+  /*
+   * The light and dark switch decides which position is on in CSS, by the same
+   * condition the colour tokens use, so it is right on the first paint - before
+   * any script has run and with no choice made on the server. Its positions
+   * carry the theme they stand for instead of a pressed state, and take the
+   * chosen look wherever that theme is the one in force.
+   */
+  .segment[data-theme-position="light"],
+  .segment[data-on] {
+    --segment-start: var(--segment-full);
+    --segment-end: var(--segment-full);
+    background-color: var(--primary-soft);
+    color: var(--primary-soft-foreground);
+  }
+
+  .segment[data-theme-position="light"] {
+    @variant dark {
+      --segment-end: var(--radius-group-inner);
+      background-color: var(--control-ground);
+      color: var(--foreground);
+    }
+  }
+
+  .segment[data-theme-position="dark"] {
+    @variant dark {
+      --segment-start: var(--segment-full);
+      background-color: var(--primary-soft);
+      color: var(--primary-soft-foreground);
+    }
+  }
+
+  .segment:active {
+    --state-film: var(--state-press);
+    --segment-start: var(--segment-full);
+    --segment-end: var(--segment-full);
+  }
+
+  .segmented:has(> .segment:active) > .segment {
+    padding-inline: calc(
+      var(--segment-pad) - var(--segment-give) / (2 * max(var(--segments) - 1, 1))
+    );
+  }
+
+  .segmented:has(> .segment:active) > .segment:active {
+    padding-inline: calc(var(--segment-pad) + var(--segment-give) / 2);
+  }
+
+  /* Hover exists only where a pointer can rest, as with the utilities. On a
+     touch screen a hover rule fires on the tap and then sticks until the next
+     tap somewhere else, which leaves a control looking half-pressed. */
+  @media (hover: hover) {
+    .control-shape:hover:not(:active, [aria-haspopup][aria-expanded="true"]),
+    .segment:hover:not(:active) {
+      --state-film: var(--state-hover);
     }
   }
 }

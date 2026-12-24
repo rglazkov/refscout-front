@@ -126,7 +126,7 @@ function Filled({
           to the byte and the button would vanish into it. */}
       <Button
         type="button"
-        variant="outline"
+        variant="outlined"
         size="xs"
         data-testid={`attachment-open-${slot}`}
         onClick={() => openOverlay({ docId: attached.id })}
@@ -136,7 +136,7 @@ function Filled({
       </Button>
       <Button
         type="button"
-        variant="ghost"
+        variant="text"
         size="icon-sm"
         data-testid={`attachment-clear-${slot}`}
         aria-label={
@@ -263,13 +263,13 @@ function Empty({ item, slot }: { readonly item: BufferItem; readonly slot: Fille
             </Select>
           </div>
         )}
-        <Button type="button" variant="outlineOnCard" size="xs" onClick={open}>
+        <Button type="button" variant="outlinedOnCard" size="xs" onClick={open}>
           <UploadIcon aria-hidden="true" />
           {t("chooseFile")}
         </Button>
         <Button
           type="button"
-          variant="outlineOnCard"
+          variant="outlinedOnCard"
           size="xs"
           onClick={() => setPasting(true)}
         >
@@ -279,7 +279,7 @@ function Empty({ item, slot }: { readonly item: BufferItem; readonly slot: Fille
         {slot === "venue" ? (
           <Button
             type="button"
-            variant="outlineOnCard"
+            variant="outlinedOnCard"
             size="xs"
             onClick={() => setLinking(true)}
           >
@@ -403,7 +403,7 @@ function VenueLink({
     >
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="text-base">{t("venue.linkTitle")}</DialogTitle>
+          <DialogTitle>{t("venue.linkTitle")}</DialogTitle>
         </DialogHeader>
 
         <label className="block text-sm" htmlFor={`venue-url-${item.id}`}>
@@ -428,7 +428,7 @@ function VenueLink({
         ) : null}
 
         <div className="flex justify-end gap-2">
-          <Button type="button" variant="outline" size="sm" onClick={onClose}>
+          <Button type="button" variant="outlined" size="sm" onClick={onClose}>
             {t("close")}
           </Button>
           {url === "" ? (

@@ -86,17 +86,15 @@ export function CiteOverlay({
       >
         <div className="flex flex-wrap items-center gap-3 border-b p-4">
           <div className="min-w-0 flex-1">
-            <DialogTitle className="truncate text-lg font-semibold">
+            <DialogTitle className="truncate">
               {t("title", { name: documentName })}
             </DialogTitle>
-            <DialogDescription className="text-[0.8125rem]">
-              {t("lead")}
-            </DialogDescription>
+            <DialogDescription className="text-xs">{t("lead")}</DialogDescription>
           </div>
           <span className="rounded-sm border border-primary/35 bg-primary-soft px-2 py-0.5 text-xs font-semibold text-primary">
             {t("acceptedCount", { count: acceptedRecords.length })}
           </span>
-          <Button type="button" variant="outline" size="sm" onClick={onClose}>
+          <Button type="button" variant="outlined" size="sm" onClick={onClose}>
             {t("close")}
           </Button>
         </div>
@@ -112,7 +110,7 @@ export function CiteOverlay({
             </span>
             <Button
               type="button"
-              variant="outlineOnCard"
+              variant="outlinedOnCard"
               size="sm"
               onClick={() => openOverlay({ docId })}
             >
@@ -134,7 +132,7 @@ export function CiteOverlay({
 
           {/* Said once, at the top, and not repeated under every candidate: a
               warning printed forty times is read none of them. */}
-          <p className="flex items-start gap-2 rounded-lg border border-warning-border bg-warning-soft p-3 text-[0.8125rem] text-warning">
+          <p className="flex items-start gap-2 rounded-lg border border-warning-border bg-warning-soft p-3 text-xs text-warning">
             <TriangleAlertIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             <span>
               <strong className="font-semibold">{t("disclaimerLead")}</strong>{" "}
@@ -288,7 +286,7 @@ function Group({
     <div>
       <Button
         type="button"
-        variant="ghost"
+        variant="text"
         size="xs"
         className="-ms-2"
         aria-expanded={open}
@@ -347,7 +345,7 @@ function Candidate({
           <Button
             type="button"
             size="xs"
-            variant={accepted ? "default" : "outline"}
+            variant={accepted ? "filled" : "outlined"}
             aria-pressed={accepted}
             data-testid="cite-use"
             onClick={() => toggleAccepted(docId, issueId, candidate.candidateId)}
@@ -358,7 +356,7 @@ function Candidate({
           <Button
             type="button"
             size="xs"
-            variant="outline"
+            variant="outlined"
             onClick={() => void navigator.clipboard.writeText(toBibtex([candidate]))}
           >
             <CopyIcon aria-hidden="true" />

@@ -21,19 +21,23 @@ import { rgb, type RGB } from "pdf-lib";
  * the whole of what the rule against loose colours is protecting.
  */
 export const light: Readonly<Record<string, string>> = {
-  "--foreground": "#0c1614",
-  "--muted-foreground": "#50615b",
-  "--border": "#9fbfb9",
-  "--muted": "#e4f0ed",
-  "--card": "#fafffd",
-  "--primary": "#0b7571",
-  "--primary-soft": "#d3f3f0",
-  "--critical": "#a02a26",
-  "--critical-soft": "#ffeae8",
-  "--critical-border": "#f4cbc6",
-  "--warning": "#975f10",
-  "--warning-soft": "#f9efde",
-  "--warning-border": "#e3d4b6",
+  "--background": "#ffffff",
+  "--foreground": "#1c1814",
+  "--muted-foreground": "#62594f",
+  "--border": "#d6cdbd",
+  "--muted": "#faf7f2",
+  "--card": "#f1ece2",
+  "--primary": "#24262b",
+  "--primary-soft": "#e2ded6",
+  "--critical": "#a6392f",
+  "--critical-soft": "#f8dedc",
+  "--critical-border": "#ebbcb6",
+  "--warning": "#7c5e00",
+  "--warning-soft": "#f6e8bd",
+  "--warning-border": "#e2cf8e",
+  "--ok": "#1b7a52",
+  "--ok-soft": "#e4f3ea",
+  "--ok-border": "#b7dcc6",
 };
 
 function ink(token: string): RGB {

@@ -4,58 +4,80 @@ import { Slot } from "radix-ui";
 
 import { cn } from "@/lib/cn";
 
+/*
+ * Every button in the product takes its shape from `.control-shape` in
+ * globals.css: a pill at rest, corners pulled in while pressed, squarer when it
+ * is a toggle that is on. Hover and press lay the state film over the fill; the
+ * fill itself, the border and the box never change, so a state is a change of
+ * colour and corners and nothing around the button moves. That is why no
+ * variant below carries a hover or an active colour of its own.
+ *
+ * The height is written twice on purpose: once as the box (`h-*`) and once as
+ * `--control-h`, which the shape reads to make the pill's corners exactly half
+ * the height. A button given another height from outside keeps its pill only
+ * if both are changed, which is a reason to pick a size rather than override.
+ */
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md font-sans text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "control-shape inline-flex shrink-0 items-center justify-center gap-2 border border-transparent font-sans text-sm font-semibold whitespace-nowrap disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default:
-          "bg-primary text-primary-foreground hover:bg-primary/90 active:bg-primary/90",
-        destructive:
-          "bg-destructive text-white hover:bg-destructive/90 active:bg-destructive/90 focus-visible:ring-destructive/20 dark:bg-destructive/60 dark:focus-visible:ring-destructive/40",
+        /* The one action a screen or a section is for. */
+        filled: "bg-primary text-primary-foreground",
+        /* A second action that still belongs to the product, and the "on" fill
+           of a toggle that is a softer statement than the main action. */
+        tonal: "bg-primary-soft text-primary-soft-foreground",
         /*
          * A secondary control carries its own surface, and there are two of
          * them because a control has to be seen against whatever it is standing
-         * on. `outline` is for the page ground, `outlineOnCard` for inside a
+         * on. `outlined` is for the page ground, `outlinedOnCard` for inside a
          * card; each fill sits a full step from its own parent, and one shared
          * fill cannot do both - it clears one surface exactly by merging with
-         * the other.
+         * the other. The border is the input colour, which clears both surfaces
+         * at the contrast a control's boundary needs.
          */
-        outline:
-          "border bg-control-ground shadow-[var(--elevation-xs)] hover:bg-control-ground-hover active:bg-control-ground-hover",
-        outlineOnCard:
-          "border bg-control-card shadow-[var(--elevation-xs)] hover:bg-control-card-hover active:bg-control-card-hover",
-        secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80 active:bg-secondary/80",
-        ghost:
-          "hover:bg-accent hover:text-accent-foreground active:bg-accent active:text-accent-foreground dark:hover:bg-accent/50",
-        link: "text-primary underline-offset-4 hover:underline",
+        outlined: "border-input bg-control-ground text-foreground",
+        outlinedOnCard: "border-input bg-control-card text-foreground",
+        /* Inside a surface drawn in the popover colour: a floating panel, or
+           the drop zone, which is its own opaque surface over the page. */
+        outlinedOnPopover: "border-input bg-control-popover text-foreground",
+        /* No fill at rest: the state film alone shows it is a control. */
+        text: "bg-transparent text-foreground",
+        destructive: "bg-destructive text-destructive-foreground",
+        /* A link set as a button keeps the look of a link: no fill, no film, no
+           corners to move, and an underline under the pointer. */
+        link: "bg-none text-primary underline-offset-4 hover:underline",
       },
       size: {
-        default: "h-9 px-4 py-2 has-[>svg]:px-3",
-        /* The smallest control in the product, and its height is a floor
-           rather than a taste. A pointer target has to be at least 24 px in
-           both directions (WCAG 2.2, Target Size (Minimum)), and a control set
-           exactly at the limit has no room left: the next tightening of a
-           padding, or an icon-only variant a shade smaller, takes it under
-           without anything failing. So it sits a step above the floor, which is
-           what makes the rule survive the next edit. */
-        xs: "h-7 gap-1 rounded-md px-2 text-xs has-[>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-8 gap-1.5 rounded-md px-3 has-[>svg]:px-2.5",
-        /* The one large button in the product is "Run the check", and it has a
-           size of its own: taller than the ordinary control and set in the body
-           size rather than in the small one, so that the end of the screen has
-           an obvious end. */
-        lg: "h-[2.625rem] rounded-md px-[1.125rem] text-base has-[>svg]:px-4",
-        icon: "size-9",
+        /* Forty pixels: the header and the ordinary secondary actions. */
+        default: "h-10 px-[1.125rem] [--control-h:2.5rem] has-[>svg]:px-4",
+        /*
+         * The smallest control in the product, and its height is a floor rather
+         * than a taste. A pointer target has to be at least 24 px in both
+         * directions (WCAG 2.2, Target Size (Minimum)), and a control set
+         * exactly at the limit has no room left: the next tightening of a
+         * padding, or an icon-only variant a shade smaller, takes it under
+         * without anything failing. So it sits a step above the floor. It is
+         * kept for the dense rows of a finding card, where a 36 px button would
+         * make every finding a line taller.
+         */
+        xs: "h-7 gap-1.5 px-2.5 text-xs [--control-h:1.75rem] has-[>svg]:px-2 [&_svg:not([class*='size-'])]:size-3",
+        /* Thirty-six: chips and small actions on a card. */
+        sm: "h-9 gap-1.5 px-3.5 [--control-h:2.25rem] has-[>svg]:px-3",
+        /* Forty-eight: the actions of a section. */
+        lg: "h-12 px-[1.375rem] text-base [--control-h:3rem] has-[>svg]:px-5",
+        /* Fifty-six: the main action of a screen, so that the end of the screen
+           has an obvious end. */
+        xl: "h-14 px-7 text-base [--control-h:3.5rem] has-[>svg]:px-6",
+        icon: "size-10 [--control-h:2.5rem]",
         // Square, so the same floor applies to both of its sides at once.
-        "icon-xs": "size-7 rounded-md [&_svg:not([class*='size-'])]:size-3",
-        "icon-sm": "size-8",
-        "icon-lg": "size-10",
+        "icon-xs": "size-7 [--control-h:1.75rem] [&_svg:not([class*='size-'])]:size-3",
+        "icon-sm": "size-9 [--control-h:2.25rem]",
+        "icon-lg": "size-12 [--control-h:3rem]",
       },
     },
     defaultVariants: {
-      variant: "default",
+      variant: "filled",
       size: "default",
     },
   },
@@ -63,7 +85,7 @@ const buttonVariants = cva(
 
 function Button({
   className,
-  variant = "default",
+  variant = "filled",
   size = "default",
   asChild = false,
   ...props

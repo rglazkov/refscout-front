@@ -51,7 +51,7 @@ export function PasteInEditor({
         className="flex h-[var(--overlay-height)] max-w-none flex-col gap-3 rounded-none p-4 sm:h-[calc(var(--overlay-height)-1rem)] sm:max-w-3xl sm:rounded-lg"
       >
         <DialogHeader>
-          <DialogTitle className="text-base">{title}</DialogTitle>
+          <DialogTitle>{title}</DialogTitle>
         </DialogHeader>
 
         {/* Keyed on what the slot holds, and mounted only while the box is
@@ -98,7 +98,7 @@ function Body({
       </div>
 
       <div className="flex justify-end gap-2">
-        <Button type="button" variant="outline" size="sm" onClick={onClose}>
+        <Button type="button" variant="outlined" size="sm" onClick={onClose}>
           {t("close")}
         </Button>
         {text.trim() === "" ? (

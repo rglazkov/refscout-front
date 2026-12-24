@@ -87,7 +87,7 @@ function AccountButton({
   return (
     <Button
       asChild
-      variant="outline"
+      variant="filled"
       size="sm"
       className={className}
       data-testid="account-link"

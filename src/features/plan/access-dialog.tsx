@@ -75,7 +75,7 @@ export function AccessDialog() {
 
         <DialogFooter>
           <DialogClose asChild>
-            <Button type="button" variant="outline">
+            <Button type="button" variant="outlined">
               {t("notNow")}
             </Button>
           </DialogClose>

@@ -162,7 +162,7 @@ export function AddChecksDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent data-testid="add-checks" className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle className="text-base">{t("title")}</DialogTitle>
+          <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>{t("lead")}</DialogDescription>
         </DialogHeader>
 
@@ -180,10 +180,7 @@ export function AddChecksDialog({
         {failure === null ? null : <RunFailureNotice failure={failure} />}
 
         <DialogFooter className="items-stretch sm:items-center sm:justify-between">
-          <p
-            className="text-[0.8125rem] text-muted-foreground"
-            data-testid="add-checks-line"
-          >
+          <p className="text-xs text-muted-foreground" data-testid="add-checks-line">
             <strong className="font-semibold text-foreground">
               {jobT("textToSend", { documents: sending.length })}
             </strong>{" "}
@@ -196,7 +193,7 @@ export function AddChecksDialog({
             <Button
               type="button"
               size="sm"
-              variant="outline"
+              variant="outlined"
               onClick={() => onOpenChange(false)}
             >
               {t("cancel")}
@@ -259,7 +256,7 @@ function AddableRow({
       </div>
 
       {edited ? (
-        <p className="mt-2 text-[0.8125rem] text-muted-foreground">{t("edited")}</p>
+        <p className="mt-2 text-xs text-muted-foreground">{t("edited")}</p>
       ) : (
         <>
           <div
@@ -288,7 +285,7 @@ function AddableRow({
             <div className="mt-2">
               <Button
                 type="button"
-                variant="outlineOnCard"
+                variant="outlinedOnCard"
                 size="sm"
                 aria-expanded={configuring}
                 aria-controls={`add-settings-${item.id}`}

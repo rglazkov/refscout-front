@@ -197,7 +197,7 @@ function usePreview(text: string): Preview | null {
 const CLASSES: Readonly<Record<PreviewTag, string>> = {
   p: "text-lg/[1.75]",
   h1: "text-3xl/[1.25] font-bold tracking-tight",
-  h2: "mt-2.5 text-[1.375rem] font-bold",
+  h2: "mt-2.5 text-xl font-bold",
   h3: "mt-1.5 text-lg font-bold",
   h4: "mt-1.5 text-base font-bold",
   h5: "mt-1.5 text-base font-bold",

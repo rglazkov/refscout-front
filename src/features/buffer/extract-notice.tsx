@@ -190,7 +190,7 @@ function Reading({
         </span>
         <Button
           type="button"
-          variant="outlineOnCard"
+          variant="outlinedOnCard"
           size="xs"
           data-testid="cancel-extract"
           onClick={onCancel}
@@ -313,7 +313,7 @@ function Ways({
       {retryable ? (
         <Button
           type="button"
-          variant="outlineOnCard"
+          variant="outlinedOnCard"
           size="xs"
           data-testid="retry-extract"
           onClick={onRetry}
@@ -327,7 +327,7 @@ function Ways({
         <>
           <Button
             type="button"
-            variant="outlineOnCard"
+            variant="outlinedOnCard"
             size="xs"
             data-testid="choose-again"
             onClick={() => input.current?.click()}
@@ -355,7 +355,7 @@ function Ways({
 
       <Button
         type="button"
-        variant="outlineOnCard"
+        variant="outlinedOnCard"
         size="xs"
         data-testid="type-text-in"
         onClick={onOpenText}

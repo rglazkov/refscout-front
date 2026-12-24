@@ -22,19 +22,20 @@ export const brand = {
    * which a test verifies.
    */
   themeColor: {
-    light: "#c9dfda",
-    dark: "#031513",
+    light: "#ffffff",
+    dark: "#0d0b0a",
   },
   /**
    * The tab icon and the social image are rasterised at build time, and a PNG
    * cannot hold a CSS variable any more than a <meta> tag can - which is the
    * same reason themeColor is written out above. The two values are the light
    * theme's --primary and --primary-foreground, and a test holds them to it.
+   * The icon is a file made once, at build time.
    * One image serves both themes: the tile carries its own ground, so it does
    * not depend on the colour of the tab strip behind it.
    */
   mark: {
-    background: "#0b7571",
+    background: "#24262b",
     foreground: "#ffffff",
   },
   /**

@@ -67,7 +67,7 @@ export function LaunchRow({
           <BlockedButton
             action="job.run"
             reason={connected ? t("nothingToSend") : offline("runNeedsNetwork")}
-            size="lg"
+            size="xl"
           >
             <PlayIcon aria-hidden="true" />
             {t("run")}
@@ -75,7 +75,7 @@ export function LaunchRow({
         ) : (
           <Button
             type="button"
-            size="lg"
+            size="xl"
             onClick={() => onRun(sending, items)}
             data-testid="run"
             aria-busy={pending}
@@ -84,7 +84,7 @@ export function LaunchRow({
             {pending ? t("running") : t("run")}
           </Button>
         )}
-        <div className="flex flex-col gap-0.5 text-right text-[0.8125rem] text-muted-foreground max-[767px]:text-left">
+        <div className="flex flex-col gap-0.5 text-right text-xs text-muted-foreground max-[767px]:text-left">
           {/* The mono face is for the quantities, not for the sentence around
               them: setting the whole line in it makes a label look like a
               measurement. */}

@@ -48,18 +48,21 @@ export function CheckToggle({
           : `${checkName(module)} — ${documentName}`
       }
       className={cn(
-        // A control on a card takes the card's own control fill, or it is a
-        // border drawn on the card it stands on.
-        "inline-flex h-7 items-center gap-1.5 rounded-sm border bg-control-card px-2 text-[0.8125rem] font-medium text-muted-foreground transition-colors hover:bg-control-card-hover",
-        shown && "border-primary/40 bg-primary-soft text-primary hover:bg-primary-soft",
+        // The chip takes its shape from the shared control rules: a pill while
+        // it is off, a squarer shape in the product colour while it is on, and
+        // corners pulled in under a press. A control on a card takes the card's
+        // own control fill, or it is a border drawn on the card it stands on.
+        "control-shape inline-flex h-9 items-center gap-1.5 border border-input bg-control-card px-3.5 text-xs font-semibold text-foreground [--control-h:2.25rem]",
+        shown && "border-primary bg-primary text-primary-foreground",
         locked && "opacity-60",
       )}
       onClick={() => (locked ? onLocked() : onToggle(!shown))}
     >
       <span
         className={cn(
-          "grid size-3.5 place-items-center rounded-[3px] border-[1.5px] border-current opacity-50",
-          shown && "border-primary bg-primary text-primary-foreground opacity-100",
+          "grid size-3.5 place-items-center rounded-[4px] border-[1.5px] border-current opacity-55",
+          shown &&
+            "border-primary-foreground bg-primary-foreground text-primary opacity-100",
           locked && "border-0 opacity-100",
         )}
         aria-hidden="true"

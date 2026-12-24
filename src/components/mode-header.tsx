@@ -35,12 +35,12 @@ export function ModeHeader({
   return (
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="min-w-0">
-        <h2 className="text-[1.375rem] font-semibold tracking-tight">{title}</h2>
+        <h2 className="font-serif text-xl font-semibold tracking-display">{title}</h2>
         <p className="mt-0.5 text-sm text-muted-foreground">{lead}</p>
       </div>
       <div className="flex items-center gap-2">
         {children}
-        <Button type="button" variant="ghost" size="sm" onClick={onBack}>
+        <Button type="button" variant="text" size="sm" onClick={onBack}>
           <ArrowLeftIcon aria-hidden="true" />
           {back}
         </Button>

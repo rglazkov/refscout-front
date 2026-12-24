@@ -43,12 +43,12 @@ const HOTKEY_CODE = "KeyR";
 /** Opens the form. Placed in every state of an error the product can show. */
 export function ReportProblemButton({
   requestId,
-  variant = "ghost",
+  variant = "text",
   className,
 }: {
   /** The request the failure was about, so support can find it in the logs. */
   readonly requestId?: string;
-  readonly variant?: "ghost" | "outline";
+  readonly variant?: "text" | "outlined";
   readonly className?: string;
 }) {
   const t = useTranslations("feedback");

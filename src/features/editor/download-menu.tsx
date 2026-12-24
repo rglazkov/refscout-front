@@ -33,7 +33,7 @@ export function DownloadMenu({
   brought = true,
   inactive = false,
   testId = "download-document",
-  variant = "outline",
+  variant = "outlined",
   className,
 }: {
   /**
@@ -162,7 +162,7 @@ export function DownloadMenu({
                     face - the same rule that puts a count of characters there
                     and leaves the sentence beside it in the sans. */}
                 <span className="font-mono">.{extension}</span>
-                <span className="ms-auto ps-3 text-[0.8125rem] text-muted-foreground">
+                <span className="ms-auto ps-3 text-xs text-muted-foreground">
                   {index === 0 && brought ? t("native") : t(`formats.${extension}`)}
                 </span>
               </button>

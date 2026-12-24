@@ -44,19 +44,18 @@ export function SiteNavLinks() {
   const resolved = useItems();
 
   return (
-    <nav className="ms-2 me-auto hidden items-center gap-1 nav:flex">
+    <nav className="ms-2 hidden items-center gap-1 nav:flex">
       {resolved.map(({ id, href, current }) => (
         <Link
           key={id}
           href={href}
           aria-current={current ? "page" : undefined}
+          // Pills with the controls' own shape and state film: hover and press
+          // change the colour and pull the corners in, and nothing moves.
           className={cn(
-            "rounded-md px-2.5 py-1.5 text-sm font-medium text-nav-foreground transition-colors",
-            // A press response is needed separately from hover: in Tailwind 4
-            // hover lives under @media (hover: hover) and does not exist at all
-            // on a touch device.
-            "hover:bg-accent-bg hover:text-foreground active:bg-accent-bg active:text-foreground",
-            current && "bg-primary-soft font-semibold text-primary",
+            "control-shape inline-flex h-10 items-center px-3.5 text-sm font-medium text-nav-foreground [--control-h:2.5rem]",
+            "hover:text-foreground active:text-foreground",
+            current && "bg-primary-soft font-semibold text-primary-soft-foreground",
           )}
         >
           {t(id)}
@@ -75,17 +74,27 @@ export function SiteNavMenu() {
     <Popover>
       <PopoverTrigger asChild>
         <Button
-          variant="outline"
-          size="icon"
-          // The trigger takes its hover state and keeps it while the panel is
-          // open, so the button and what came out of it read as one thing.
-          className="size-8 data-[state=open]:bg-accent-bg nav:hidden"
+          variant="outlined"
+          size="icon-sm"
+          // While the panel is open the trigger keeps the pressed film, so the
+          // button and what came out of it read as one thing.
+          className="nav:hidden"
           aria-label={t("menu")}
         >
           <MenuIcon />
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-52 p-1.5">
+      <PopoverContent
+        align="end"
+        className="w-56 p-1.5"
+        // The menu opens on its first section, put there by hand: left to
+        // itself, the popover skips links when it picks where the focus goes.
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          if (event.currentTarget instanceof HTMLElement)
+            event.currentTarget.querySelector<HTMLElement>("a[href]")?.focus();
+        }}
+      >
         <ul>
           {resolved.map(({ id, Icon, href, current }) => (
             <li key={id}>
@@ -95,7 +104,7 @@ export function SiteNavMenu() {
                 className={cn(
                   "flex items-center gap-2 rounded-sm px-2 py-2 text-sm transition-colors",
                   "hover:bg-accent-bg active:bg-accent-bg",
-                  current && "bg-primary-soft font-semibold text-primary",
+                  current && "bg-primary-soft font-semibold text-primary-soft-foreground",
                 )}
               >
                 <Icon className="size-3.5" aria-hidden="true" />

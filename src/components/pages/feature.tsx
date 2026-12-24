@@ -28,7 +28,7 @@ export async function FeaturePage({ locale, id }: FeaturePageProps) {
       data-region="reading"
       className="mx-auto flex max-w-3xl flex-col gap-6 px-6 py-8"
     >
-      <Button asChild variant="ghost" size="sm" className="-ms-2 self-start">
+      <Button asChild variant="text" size="sm" className="-ms-2 self-start">
         <Link href={localizedPath("/features/", locale)}>
           <ArrowLeftIcon aria-hidden="true" />
           {t("back")}

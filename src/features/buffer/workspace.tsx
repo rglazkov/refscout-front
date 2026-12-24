@@ -335,7 +335,7 @@ function WorkspaceBody() {
                   <div className="mb-2.5 flex gap-2.5 nav:justify-end">
                     <Button
                       type="button"
-                      variant="outline"
+                      variant="outlined"
                       size="sm"
                       className="flex-1 nav:flex-none"
                       data-testid="enter-scout"
@@ -346,7 +346,7 @@ function WorkspaceBody() {
                     </Button>
                     <Button
                       type="button"
-                      variant="outline"
+                      variant="outlined"
                       size="sm"
                       className="flex-1 nav:flex-none"
                       data-testid="enter-diff"
@@ -463,11 +463,16 @@ function WorkspaceBody() {
                     Nothing here says what the attempt cost: the server counts
                     what was spent and the client is not told. */}
                 <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <Button type="button" variant="outline" size="sm" onClick={leaveLatest}>
+                  <Button
+                    type="button"
+                    variant="outlined"
+                    size="sm"
+                    onClick={leaveLatest}
+                  >
                     {earlier.length > 0 ? t("backToResults") : t("backToBuffer")}
                   </Button>
                   <ReportProblemButton
-                    variant="outline"
+                    variant="outlined"
                     {...(latest.requestId === undefined
                       ? {}
                       : { requestId: latest.requestId })}

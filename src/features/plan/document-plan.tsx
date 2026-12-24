@@ -99,7 +99,7 @@ export function DocumentPlan({ item }: { readonly item: BufferItem }) {
       {incomplete.map((module) => (
         <p
           key={module}
-          className="flex items-start gap-2 text-[0.8125rem] text-muted-foreground"
+          className="flex items-start gap-2 text-xs text-muted-foreground"
           data-testid="plan-incomplete"
         >
           <TriangleAlertIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
@@ -114,7 +114,7 @@ export function DocumentPlan({ item }: { readonly item: BufferItem }) {
 
       {notRunning === null ? null : (
         <p
-          className="flex items-start gap-2 text-[0.8125rem] text-muted-foreground"
+          className="flex items-start gap-2 text-xs text-muted-foreground"
           data-testid="plan-exclusions"
           data-reason={notRunning}
         >

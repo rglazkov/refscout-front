@@ -202,7 +202,7 @@ export function CheckCard({
       {openable && asOverlay ? (
         <Button
           type="button"
-          variant="outlineOnCard"
+          variant="outlinedOnCard"
           size="sm"
           className="self-start"
           data-testid="open-cite"
@@ -216,7 +216,7 @@ export function CheckCard({
       {openable && !asOverlay ? (
         <Button
           type="button"
-          variant="outlineOnCard"
+          variant="outlinedOnCard"
           size="sm"
           className="self-start"
           aria-expanded={open}
@@ -277,7 +277,7 @@ export function CheckCard({
       {status.state === "error" && onRetry !== undefined ? (
         <Button
           type="button"
-          variant="outlineOnCard"
+          variant="outlinedOnCard"
           size="sm"
           className="w-full"
           data-testid="retry-module"
@@ -356,7 +356,7 @@ function OpenArtifactButton({
   return (
     <Button
       type="button"
-      variant="outlineOnCard"
+      variant="outlinedOnCard"
       size="sm"
       className="self-start"
       data-testid="open-artifact"
