@@ -92,7 +92,7 @@ export default defineConfig({
     {
       name: "desktop",
       use: { ...devices["Desktop Chrome"] },
-      testIgnore: /e2e[\\/](mobile|firefox)[\\/]/,
+      testIgnore: /e2e[\\/](mobile|firefox|snapshots)[\\/]/,
     },
     /*
      * The second engine, and it earns its place: the one defect this milestone
@@ -105,7 +105,7 @@ export default defineConfig({
       name: "firefox",
       use: { ...devices["Desktop Firefox"] },
       /*
-       * Four files, and all four are about the engine. The first asks whether a
+       * Fifteen files, and all fifteen are about the engine. The first asks whether a
        * worker starts here and reads every kind of document. The second asks
        * whether the two panes of a comparison stay level, which rests on how
        * the browser measures text - the one part of the layout that is a
@@ -129,17 +129,83 @@ export default defineConfig({
        * that is the whole point of an offline shell hangs rather than failing.
        * That is the driver and not the browser - real Chrome serves those
        * navigations out of the cache - but a test cannot be written against a
-       * hang, so the reload is asked of the engine that answers it. What the rest of the suite asks - contrast,
-       * wording, the shape of the flow - does not turn on the engine, and
-       * running it twice would buy re-tuned assertions rather than confidence.
+       * hang, so the reload is asked of the engine that answers it. The seventh
+       * is a file dragged over the window, where the order in which the drag
+       * events arrive, and whether a drop reaches the layer over the page, are
+       * the engine's to decide. The eighth is the first document arriving,
+       * where the drop zone flies frame by frame to a place that the engine's
+       * own transition is moving at the same time, and the two have to land
+       * together. And the ninth is a list of findings at the size of a
+       * dissertation, drawn a slice at a time in the idle time the engine gives
+       * and skipped below the fold by its own rendering, where a row the engine
+       * never got round to would be a finding nobody sees. The tenth is the
+       * same flow at the size it is used at - ten documents dropped at once,
+       * two of them dissertations - where how fast a long document is read and
+       * what a drag of many files delivers are again the engine's answers.
+       * The eleventh is the venue on a document's card, where a list opened over
+       * the card keeps the focus in its search field while the arrow keys walk
+       * its rows, and a file dropped on the field has to reach it - both the
+       * engine's to decide, and both silent when they go wrong. The twelfth is
+       * the verification receipt: a PDF written in the report's worker, which
+       * in this engine is the fallback worker, and a page that reads it back.
+       * The thirteenth is the previous check: a finished check set aside in
+       * IndexedDB and brought back after a reload, edits included, where what
+       * the engine's database keeps across a reload is the whole question.
+       * And the fourteenth is a LaTeX project in an archive, opened and put
+       * together in the parsers' worker, which in this engine is the fallback
+       * worker as well. The fifteenth is a finished check run again over what
+       * it left open, where the result has to stand through polls, a reload and
+       * a new body, and what holds it is again what this engine's database gives
+       * back.
+       * What the rest of the
+       * suite asks - contrast, wording, the shape of the flow - does not turn on
+       * the engine, and running it twice would buy re-tuned assertions rather
+       * than confidence.
        */
       testMatch:
-        /(e2e[\\/]firefox[\\/]|(worker-start|diff-alignment|report|preview|inline-card)\.spec\.ts)/,
+        /(e2e[\\/]firefox[\\/]|(worker-start|diff-alignment|report|preview|inline-card|drop-overlay|first-document|findings-list|many-documents|presubmit-venue|receipt|previous-check|latex-project|check-again)\.spec\.ts)/,
     },
     {
       name: "mobile",
       use: { ...devices["Pixel 7"] },
-      testIgnore: /e2e[\\/](desktop|firefox)[\\/]/,
+      testIgnore: /e2e[\\/](desktop|firefox|snapshots)[\\/]/,
+    },
+    /*
+     * The flow with motion turned off, as somebody who asked their system for
+     * less motion gets it. Every movement in the product has a reduced form -
+     * the zone is in the strip at once, the layer over the page appears whole,
+     * a control changes shape without a spring - and the danger in that form is
+     * not that it looks different but that something waited for an animation
+     * that never runs: a list that opens on `animationend`, a focus moved when a
+     * transition finishes. Those break only here, so the files that walk the
+     * flow end to end are run here as well.
+     *
+     * The files that measure a movement frame by frame are not on the list:
+     * each of them carries its own reduced-motion case beside the one it
+     * measures, and asks that case the question that belongs to it.
+     */
+    {
+      name: "reduced-motion",
+      use: { ...devices["Desktop Chrome"], reducedMotion: "reduce" },
+      testMatch:
+        /[\\/](first-screen|first-screen-columns|workspace|modes|paste|dialog|select|editor|inline-card|preview|findings-list|report|added-checks|progress|control-shape|many-documents)\.spec\.ts$/,
+    },
+    /*
+     * The pictures of the redesigned screens, at the two widths the design was
+     * drawn at: a laptop, and a phone 390 pixels wide. They are projects of
+     * their own because a picture is taken at one size and in one engine on
+     * purpose - the same picture taken by every project would be a picture of
+     * how engines differ, not of whether the screen changed.
+     */
+    {
+      name: "snapshots-desktop",
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } },
+      testMatch: /e2e[\\/]snapshots[\\/]/,
+    },
+    {
+      name: "snapshots-390",
+      use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 } },
+      testMatch: /e2e[\\/]snapshots[\\/]/,
     },
   ],
   webServer: {

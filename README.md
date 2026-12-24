@@ -5,8 +5,8 @@ is no Node in production. The product name, the domain and the palette live in
 `brand.config.ts` and in `src/messages/` - they do not appear in the code.
 
 **What works today: the findings come back as findings.** A person drops a PDF,
-a `.docx`, a `.txt`, `.md`, `.bib`, `.tex` or `.gls`, sees a card with the
-checks it proposes, opens the text and corrects it, reads the plan, runs the
+a `.docx`, a `.txt`, `.md`, `.bib`, `.tex` or `.gls`, or a LaTeX project in a
+`.zip`, sees a card with the checks it proposes, opens the text and corrects it, reads the plan, runs the
 check, watches it stage by stage, and gets the findings grouped by document -
 each one saying where it is in words, a page, an entry of a bibliography, the
 sentence the module was reading. They mark one as dealt with or turn it down,
@@ -113,9 +113,10 @@ with the server switched off and nothing crossing the network.
 Cite are locked where the checks are ticked rather than after a form has been
 filled in; the lock stays focusable, says why in the words of the reason the
 server gave, and offers the one thing that removes that reason - signing in for
-somebody who is not, and Pro for everybody else. Which checks are paid, what the
-pricing page lists and what the lock's window offers all come out of
-`src/lib/entitlements.ts`, so the three cannot drift apart. Nothing is counted
+somebody who is not, and Pro for everybody else. Which checks are paid and
+what the lock's window offers come out of `src/lib/entitlements.ts`, and a test
+holds the pricing page's list of free checks to the same table, so the three
+cannot drift apart. Nothing is counted
 here: the days of access are spent by the server, `GET /entitlements` answers
 whether access is open right now, and the line under the run button repeats that
 answer and no arithmetic of ours. The lock is a hint and never the protection -
@@ -204,25 +205,26 @@ The browser tests also need `npx playwright install chromium firefox`.
 neither a browser nor the network, and `npm run verify` is that plus the build
 and the browser lane - what to run before opening a pull request.
 
-| Command                 | What it does                                                                              |
-| ----------------------- | ----------------------------------------------------------------------------------------- |
-| `npm run check`         | Formatting, lint, types, the tests, and the contract against its generated output         |
-| `npm run verify`        | `build` plus e2e: everything there is                                                     |
-| `npm run dev`           | Development                                                                               |
-| `npm run build`         | Runs `check` first, then the static build into `out/`, the headers and the bundle budgets |
-| `npm start`             | Serves the built static output (without headers - for a quick look)                       |
-| `npm run typecheck`     | `tsc --noEmit`                                                                            |
-| `npm run lint`          | ESLint directly, not through `next lint`                                                  |
-| `npm test`              | Vitest: architecture tests, contrast, dictionaries, contract                              |
-| `npx playwright test`   | e2e: theme without a flash, CSP violations, headers - desktop and mobile                  |
-| `npm run size`          | The bundle budgets on their own; `npm run build` already runs this                        |
-| `npm run size:update`   | Re-records those sizes after a change that legitimately grew a page                       |
-| `npm run contract`      | Regenerates the wire types, zod schemas and mocks from the contract                       |
-| `npm run fonts`         | Re-vendors the fonts from upstream; never runs during a build                             |
-| `npm run brand:assets`  | Redraws the tab icon and the social image from `brand.config.ts`                          |
-| `npm run pdfjs:assets`  | Copies pdf.js character maps, standard fonts and wasm into `public/pdfjs`                 |
-| `npm run workers:build` | Builds the workers from `src/workers` into `public/workers`                               |
-| `npm run probe:workers` | Serves a page that starts a worker, to check a browser the lane cannot                    |
+| Command                   | What it does                                                                              |
+| ------------------------- | ----------------------------------------------------------------------------------------- |
+| `npm run check`           | Formatting, lint, types, the tests, and the contract against its generated output         |
+| `npm run verify`          | `build` plus e2e: everything there is                                                     |
+| `npm run dev`             | Development                                                                               |
+| `npm run build`           | Runs `check` first, then the static build into `out/`, the headers and the bundle budgets |
+| `npm start`               | Serves the built static output (without headers - for a quick look)                       |
+| `npm run typecheck`       | `tsc --noEmit`                                                                            |
+| `npm run lint`            | ESLint directly, not through `next lint`                                                  |
+| `npm test`                | Vitest: architecture tests, contrast, dictionaries, contract                              |
+| `npx playwright test`     | e2e: theme without a flash, CSP violations, headers - desktop and mobile                  |
+| `npm run size`            | The bundle budgets on their own; `npm run build` already runs this                        |
+| `npm run size:update`     | Re-records those sizes after a change that legitimately grew a page                       |
+| `npm run contract`        | Regenerates the wire types, zod schemas and mocks from the contract                       |
+| `npm run post -- "Title"` | Starts a blog post from the template                                                      |
+| `npm run fonts`           | Re-vendors the fonts from upstream; never runs during a build                             |
+| `npm run brand:assets`    | Redraws the tab icon and the social image from `brand.config.ts`                          |
+| `npm run pdfjs:assets`    | Copies pdf.js character maps, standard fonts and wasm into `public/pdfjs`                 |
+| `npm run workers:build`   | Builds the workers from `src/workers` into `public/workers`                               |
+| `npm run probe:workers`   | Serves a page that starts a worker, to check a browser the lane cannot                    |
 
 `typecheck`, `lint`, `test`, `playwright test`, `size` and `contract` are the
 parts the two commands above are made of. They stay because a failing step is
@@ -241,15 +243,30 @@ default language copied to the root, the headers and the budgets. The fast CI
 lane is that one command and nothing else, which is what keeps CI and a
 developer's machine from slowly disagreeing about what "green" means.
 
-**Three browser projects, and the third runs two files.** `desktop` and `mobile`
-are Chromium and run the suite; `firefox` runs `e2e/shared/worker-start.spec.ts`
-and `e2e/desktop/diff-alignment.spec.ts`. What a second engine answers is
-whether a worker starts and reads a document here, and whether the two panes of
-a comparison stay level - which rests on how the browser measures text, the one
-part of the layout that is a different answer in a different engine. The rest of
-the suite is contrast and wording, which do not turn on the engine. Playwright's Firefox is a patched build that
-quietly ignores `type: "module"`, so what that project exercises is the classic
+**Six browser projects, and the folder says who a test is for.** `desktop` and
+`mobile` are Chromium and run `e2e/shared` plus their own folder. `firefox` runs
+the files whose answer is the engine's: whether a worker starts and reads a
+document, whether the panes of a comparison stay level, a file dragged over the
+window, the zone flying to the strip, a dissertation-sized list of findings, a finished
+check run again over its result, and ten documents at once. Playwright's Firefox is a patched build that quietly
+ignores `type: "module"`, so what that project exercises is the classic
 fallback, which is exactly the path a browser like that takes in the product.
+`reduced-motion` runs the end-to-end flows again with motion turned off, where
+anything that waited for an animation to finish would hang. `snapshots-desktop`
+and `snapshots-390` take pictures of the home page, a buffer and the results in
+both themes and compare them pixel by pixel.
+
+**The pictures are kept per platform.** Text is drawn by the operating system,
+so `e2e/snapshots/screens.spec.ts-snapshots/` holds a Windows and a Linux copy
+of each. The Linux copies are taken in the Playwright image the nightly lane
+runs in, and a change that moves a pixel on purpose updates both:
+
+```sh
+npx playwright test e2e/snapshots --update-snapshots
+docker run --rm --ipc=host -v "$PWD:/work" -w /work \
+  mcr.microsoft.com/playwright:v1.66.1-noble \
+  npx playwright test e2e/snapshots --update-snapshots
+```
 
 **`npm run probe:workers` is the other half**, and it is the one that speaks for
 a real browser: it serves a page that starts a worker and reads a document
@@ -259,7 +276,7 @@ check - the browser on your desk, an old Safari, a phone on the same network.
 `verify` needs a build for e2e and makes one, so run it directly - the
 `scripts/serve-out.mjs` server starts on its own and serves the files with the
 same headers as production. Browsers install once with
-`npx playwright install chromium`.
+`npx playwright install chromium firefox`.
 
 **Which server answers is a variable, not a branch in the code.**
 `NEXT_PUBLIC_API_SOURCE` selects `mock` or `stand`, and both go through the same
@@ -455,7 +472,7 @@ name.**
 | Page               | File                            |
 | ------------------ | ------------------------------- |
 | `/privacy/`        | `content/en/privacy.mdx`        |
-| `/pricing/`        | `content/en/pricing.mdx`        |
+| `/mcp/`            | `content/en/mcp.mdx`            |
 | `/features/scout/` | `content/en/features/scout.mdx` |
 
 Front matter is optional here, but if `title` and `description` are set they
@@ -472,6 +489,145 @@ Such a file creates no new addresses: a page like `/privacy/` is also a
 navigation entry, metadata and a decision about search indexing, so it is
 declared in the list of routes (`src/lib/seo/routes.ts`). The checks are a
 deliberate exception: there a new file is supposed to create a page.
+
+## How to publish a blog post
+
+A post is one file, `content/en/guides/{address}.mdx`, and the file is all there
+is to do. The card in the `/guides/` list, the place on the home page, the page
+of the post with its cover, the "Read next" row under the other posts, the
+sitemap entry and what a search engine is told about the article are all laid
+out from it when the site is built.
+
+### Step by step
+
+1. **Start from the template.** Either let the command make the file, with the
+   title, today's date and the address filled in:
+
+   ```bash
+   npm run post -- "How to cite a preprint"
+   # content/en/guides/how-to-cite-a-preprint.mdx
+   ```
+
+   or copy `content/post-template.mdx` into `content/en/guides/` by hand. The
+   name of the file is the address of the post: lower-case Latin letters, digits
+   and hyphens, ending in `.mdx`.
+
+2. **Fill in the top of the file**, between the two `---` lines. The template
+   explains every field where it stands; lines there that start with `#` are
+   notes and are never shown.
+3. **Write the text** under the second `---`, in place of the sample.
+4. **Look at it**: `npm run dev`, then `http://localhost:3000/en/guides/`.
+5. **Put the file on the `main` branch**, with git or on GitHub with "Add file →
+   Upload files" in the `content/en/guides/` folder. That starts the build, and
+   the build publishes the site.
+
+Steps 1 and 4 need the project installed; the rest does not. A post can be
+written and published from GitHub alone, by copying the template there.
+
+### A whole post
+
+```mdx
+---
+title: "How to cite a preprint"
+summary: "When a preprint may be cited, and what the entry has to say."
+date: 2026-01-15
+tags: [References]
+cover:
+  sign: "v2"
+  note: "published?"
+  mark: circle
+---
+
+The first paragraph is set larger and opens with a tall first letter.
+
+## Is there a published version?
+
+Look it up by title, or run the list through [BibCheck](/features/bibcheck/).
+
+1. Open the preprint's page.
+2. Follow the link to the journal, if there is one.
+```
+
+### The fields
+
+| Field     | Required | What it holds                                                                                         |
+| --------- | -------- | ----------------------------------------------------------------------------------------------------- |
+| `title`   | yes      | The title. Keep it between quotation marks: a bare colon breaks the file.                             |
+| `summary` | yes      | One or two sentences, shown under the title and in search results.                                    |
+| `date`    | yes      | The day of publication, `YYYY-MM-DD`. The newest post opens the list and the home page.               |
+| `updated` | no       | The day of the last revision, shown on the page of the post.                                          |
+| `tags`    | no       | A list. The first is the topic beside the date: References, BibTeX, LaTeX, Submission, AI assistants. |
+| `cover`   | no       | The cover, described below.                                                                           |
+| `quote`   | no       | A line from the post, up to 90 characters, shown in place of the cover's sign.                        |
+
+The time a post takes to read is counted from its text. A post is published as
+soon as its file is built, whatever day `date` names.
+
+### The cover
+
+A cover is written as text and drawn by the build, so there is no picture to
+make. One description serves both themes: the colours come from the theme the
+reader has on.
+
+- **`sign`** - the large sign, up to 8 characters, always between quotation
+  marks. A list of two or three, `["[1]", "[2]", "[3]"]`, becomes a column with
+  every row ticked and the last one ringed.
+- **`note`** - a few words in pencil, up to 32 characters.
+- **`mark`** - what the pencil does to a single sign:
+
+  | `mark`      | What is drawn                                    | Example                                 |
+  | ----------- | ------------------------------------------------ | --------------------------------------- |
+  | `underline` | A stroke under the sign                          | `sign: "DOI"`                           |
+  | `wave`      | A wavy line, as under something doubtful         | `sign: "[?]"`                           |
+  | `circle`    | A ring round the sign, the note below it         | `sign: "[1]"`, `note: "source?"`        |
+  | `arrow`     | An arrow from the note to the sign               | `sign: "@"`, `note: "exists?"`          |
+  | `insert`    | The note written in above the sign, with a caret | `sign: "CNN"`, `note: "neural network"` |
+  | `bubble`    | A speech bubble round the sign                   | `sign: "Ask"`                           |
+
+- **`tone`** - the ground: `peach`, `blue`, `ink`, `pink` or `paper`.
+
+Everything here may be left out. Without `tone` the build picks a ground that
+differs from the neighbouring post's, without `mark` a sign is underlined or,
+when it has a note, gets the note written in above it, and without `cover` at
+all the sign is the first letter of the title.
+
+A quotation takes the place of the sign, and in the list such a post may be
+shown as its quotation. The words between `<em>` and `</em>` are underlined in
+pencil:
+
+```yaml
+quote: "“The fake ones don’t look <em>fake</em>.”"
+```
+
+### The text
+
+Ordinary markdown: paragraphs, `**bold**`, `_italic_`, `` `code` ``, links,
+lists and tables. Three things are worth knowing:
+
+- `## Headings` divide the text into parts. The title is already on the cover and
+  is not repeated in the text.
+- A link to a page of this site is written from the root and ends in a slash:
+  `[BibCheck](/features/bibcheck/)`.
+- `<` and `{` are markup here. Write `\<` and `\{` for the characters themselves:
+  `p \< 0.05`.
+
+### When something is wrong
+
+A misspelt field, a missing date, a file name that cannot be an address or a
+link to a page that does not exist stops the build, and the site stays as it
+was. The error names the file, the field and what is allowed:
+
+```text
+The front matter of en/guides/how-to-cite-a-preprint.mdx has the wrong shape:
+cover.sign.0 - Too big: expected string to have <=8 characters
+```
+
+On GitHub it is in the "Actions" tab, in the run marked red. To see it before
+the file is sent, run `npx vitest run src/test/content.test.ts`.
+
+**Changing a post** means editing its file and setting `updated`; renaming the
+file changes its address. **Removing a post** means deleting its file, as with a
+check.
 
 ## Blocks inside the texts
 

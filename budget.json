@@ -1,10 +1,12 @@
 {
   "comment": "Recorded sizes, not aspirations: each number is what that page actually cost when it was last measured. `npm run build` checks them and says by how much a page went over, along with the command that records a new size. Raising a number here is therefore a line in a diff somebody can ask about, rather than a limit quietly widened to fit.",
-  "measuredAt": "2026-09-09",
+  "measuredAt": "2026-12-24",
   "headroomKb": 24,
   "routes": {
-    "/": 238.4,
-    "/privacy/": 237.6,
-    "on demand": 5761.9
+    "/": 248.1,
+    "/privacy/": 247.3,
+    "/ai-use/": 251.4,
+    "/guides/": 247.3,
+    "on demand": 6191.1
   }
 }
