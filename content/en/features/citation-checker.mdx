@@ -1,0 +1,55 @@
+---
+order: 9
+partOf: bibcheck
+icon: search
+name: Fake citation checker
+summary: Paste a reference list. Each reference is looked up in real scholarly databases.
+title: "Fake citation checker: do these references <em>exist</em>?"
+description: Paste a reference list and see which references real scholarly databases hold, which differ from their record, and which none of them has.
+metaTitle: "Fake Citation Checker: Do These References Exist?"
+metaDescription: Paste references from ChatGPT or any text and see which ones exist in Crossref, OpenAlex, DataCite, arXiv and other databases, and which details are wrong. Free, no account.
+---
+
+<Card title="What the citation checker does">
+
+- Reads a `.bib` file or a plain list in any style.
+- Compares each reference with records from Crossref, DataCite, arXiv, OpenAlex,
+  Semantic Scholar and other databases.
+- Shows which databases were asked about each entry and what each one answered.
+
+</Card>
+
+## What the results mean
+
+| Result                       | Meaning                                                                                          | What to do                                                                    |
+| ---------------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| Verified                     | A database record matches the title and the details we could compare.                            | Read the paper: a real paper can still say something else than your sentence. |
+| Found, but details differ    | The paper exists, but for example the year, an author or the journal is different.               | Correct the reference.                                                        |
+| Could not be fully confirmed | Only a paper with a similar title was found, or a database was too busy to compare every detail. | Compare the two. AI tools often mix parts of real papers.                     |
+| Not found in any registry    | None of the databases has it.                                                                    | Search for it by hand. If nobody has it, remove it.                           |
+| Retracted                    | The paper exists, but it was retracted.                                                          | Do not use it as support.                                                     |
+
+## Not found does not prove that a reference is fake
+
+Books, reports, theses, laws, web pages and older papers are often missing from
+these databases. “Not found in any registry” means: check this one yourself
+first.
+
+## Why AI tools invent references
+
+A chatbot writes text that looks right. It can put a real author, a real journal
+and a likely title together into a paper that nobody wrote. The parts look
+correct, so reading the list is not enough.
+[More about why this happens](/guides/why-ai-hallucinates-citations/).
+
+## Questions people ask
+
+**Does this tool use AI?** No. It compares your reference with the records the
+databases hold.
+
+## Related
+
+The citation checker is part of [BibCheck](/features/bibcheck/). See also
+[check a list for retracted papers](/features/retraction-checker/),
+[find the DOI of each paper](/features/doi/) and
+[the same check inside Claude or ChatGPT](/mcp/).

@@ -1,0 +1,60 @@
+---
+title: Check your references with Claude, ChatGPT or Cursor (free)
+summary: "Connect RefScout's free MCP server and your AI assistant checks each reference against real registries instead of guessing. Setup for each assistant, what to type, and how to read the result."
+date: 2026-12-11
+tags: [AI assistants, References]
+cover:
+  sign: Ask
+  mark: bubble
+  tone: pink
+---
+
+An AI assistant can't check a reference list on its own. Without a tool it can only guess whether a paper exists, and the guess looks exactly as confident as the truth. RefScout's free **MCP server** gives the assistant that tool. (MCP, the Model Context Protocol, is the standard way to plug outside tools into Claude, ChatGPT, Cursor, VS Code and other assistants.) Once it's connected, your assistant looks up every reference in Crossref, DataCite, OpenAlex, arXiv, dblp, Europe PMC and other open registries, then tells you what it found and where.
+
+It's free, needs no account, and RefScout runs no AI model of its own for it: your assistant does the reasoning, and RefScout supplies the registry records.
+
+## Step 1: connect RefScout to your assistant
+
+The server address is the same everywhere: `https://mcp.refscout.app/mcp` (no sign-in). One click: [Add to Claude](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=RefScout&connectorUrl=https%3A%2F%2Fmcp.refscout.app%2Fmcp) · [Install in VS Code](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522refscout%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fmcp.refscout.app%252Fmcp%2522%257D) · [Install in Cursor](cursor://anysphere.cursor-deeplink/mcp/install?name=refscout&config=eyJ1cmwiOiAiaHR0cHM6Ly9tY3AucmVmc2NvdXQuYXBwL21jcCJ9).
+
+- **Claude (claude.ai and the desktop app):** Settings → Connectors → _Add custom connector_, then paste the address.
+- **Claude Code:** run `claude mcp add --scope user --transport http refscout https://mcp.refscout.app/mcp`. With `--scope user` it works in all your projects, not only the current one.
+- **ChatGPT:** Settings → Apps & Connectors → Advanced → turn on Developer mode → _Create_, paste the address, authentication: none. Developer mode depends on your plan.
+- **Cursor:** add `{"mcpServers": {"refscout": {"url": "https://mcp.refscout.app/mcp"}}}` to `~/.cursor/mcp.json`.
+- **VS Code (Copilot):** add `{"servers": {"refscout": {"type": "http", "url": "https://mcp.refscout.app/mcp"}}}` to `.vscode/mcp.json`.
+- **Codex:** in `~/.codex/config.toml` add `[mcp_servers.refscout]` with `url = "https://mcp.refscout.app/mcp"`.
+
+Other clients that support remote MCP servers over Streamable HTTP work the same way. Setup details for each client are on the [MCP page](/mcp/).
+
+## Step 2: ask in plain words
+
+Mention RefScout the first time, so the assistant knows to use it. In Claude Code and other clients that show MCP prompts you can also pick a ready-made one: _Check a reference list_, _Check BibTeX before submission_ or _Find sources for a paragraph_.
+
+- _“Check this reference list with RefScout”_, then paste the list in any style, numbered or not.
+- _“Check my BibTeX with RefScout and find citations missing from the .bib”_, then paste the `.bib` and the LaTeX source.
+- _“Get the exact pages and conference for DOI 10.1109/cvpr.2016.90”_.
+- _“Find real sources for the claims in this paragraph”_.
+
+One call checks up to 50 references (BibTeX: 30 entries online). For a longer list, ask the assistant to check it in parts.
+
+## Step 3: read the result
+
+Every reference comes back with a status, the registry record and the sources that were searched:
+
+- **verified**: the work exists and the title, authors and year match.
+- **verified with differences**: the work exists, but something small differs, such as pages or a year off by one (often the online-first versus print date).
+- **metadata mismatch** or **DOI points to a different work**: your entry mixes up details from two papers. Fix it from the registry record.
+- **DOI not registered**: the DOI doesn't exist. The usual sign of a made-up or mistyped reference.
+- **retracted**: the paper was retracted (Crossref and Retraction Watch data), with the date.
+- **not found**: no registry matched. Check it by hand: books, reports and very new papers are often missing from these indexes, so this is not proof that the reference is fake.
+- **inconclusive** or **couldn't check**: a database was busy or the entry was too vague. Try again later.
+
+## What it doesn't cover
+
+RefScout checks anything registered in Crossref or DataCite: journal and conference papers, preprints, datasets, books with DOIs, IETF RFCs, NIST publications and many ISO/IEC standards. Laws (EUR-Lex), regulator guidelines and plain web pages are usually not in these registries, so check those on the publisher's own site.
+
+## Privacy and limits
+
+Your inputs are processed in memory and not stored, and no AI provider receives them from RefScout. We keep only aggregated usage counts with hashed IP addresses, deleted after 90 days. Fair-use limits apply: about 20 calls per minute and 300 per day per client. Please send bibliographic material only, not personal or confidential data. Details are in section 15 of the [Privacy Policy](/privacy/).
+
+Prefer a web page? Bring your list to [BibCheck](/features/bibcheck/) directly.

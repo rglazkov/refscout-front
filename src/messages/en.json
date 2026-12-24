@@ -3,10 +3,10 @@
     "imageAlt": "The {brandName} logo",
     "home": {
       "title": "{brandName} — check your manuscript before you submit",
-      "description": "Bring a PDF, .docx, .tex or .bib. Every reference is checked against live scholarly databases and you get back the points a reviewer notices first."
+      "description": "Write with any AI. {brandName} checks every reference against the real registries."
     },
     "features": {
-      "title": "Features — {brandName}",
+      "title": "Tools — {brandName}",
       "description": "What {brandName} checks: reference accuracy, source discovery, abbreviation consistency and venue compliance, in one pass over your manuscript."
     },
     "guides": {
@@ -14,8 +14,8 @@
       "description": "Preparing a manuscript, keeping references honest and meeting a venue's rules."
     },
     "pricing": {
-      "title": "Pricing — {brandName}",
-      "description": "What {brandName} costs and what a free run includes."
+      "title": "Pricing: free during the beta — {brandName}",
+      "description": "Everything in {brandName} is free during the beta, with daily limits. See what stays free and what will cost money later. Prices are shown before we charge anything."
     },
     "account": {
       "title": "Account — {brandName}",
@@ -25,13 +25,25 @@
       "title": "Privacy — {brandName}",
       "description": "What {brandName} receives, what stays in your browser and what is stored."
     },
+    "terms": {
+      "title": "Terms of Service — {brandName}",
+      "description": "The terms for using {brandName} and its public MCP server."
+    },
+    "mcp": {
+      "title": "MCP server for checking citations — {brandName}",
+      "description": "Connect {brandName} to Claude, ChatGPT, Cursor or VS Code: free, no account, no key. Your assistant checks references against real registries."
+    },
+    "aiUse": {
+      "title": "AI-use disclosure — {brandName}",
+      "description": "Where {brandName} uses a language model, where it does not, and a statement you can copy into your own manuscript."
+    },
     "receipt": {
       "title": "Verification receipt — {brandName}",
       "description": "Confirms a verification receipt for a checked bibliography: its code, date and counts."
     }
   },
   "nav": {
-    "features": "Features",
+    "features": "Tools",
     "guides": "Blog",
     "pricing": "Pricing",
     "signIn": "Sign in",
@@ -39,7 +51,10 @@
     "menu": "Menu",
     "home": "{brandName} home",
     "privacy": "Privacy",
-    "skipToContent": "Skip to the content"
+    "skipToContent": "Skip to the content",
+    "terms": "Terms",
+    "mcp": "MCP",
+    "aiUse": "AI-use disclosure"
   },
   "theme": {
     "label": "Theme",
@@ -118,6 +133,15 @@
       "label": "Previous check",
       "more": "+{count}",
       "open": "Open"
+    },
+    "publisherCheck": {
+      "title": "Before the publisher’s <em>check</em>",
+      "body": "Facing a required submission check? Make sure your references are real and your PDF shows no <mono>??</mono> first."
+    },
+    "pricingTeaser": {
+      "title": "Every reference check is <em>free</em>",
+      "paid": "Paid checks with Pro: {price}",
+      "link": "See pricing"
     }
   },
   "intake": {
@@ -1099,9 +1123,11 @@
     "generated_glossary": "Generated glossary"
   },
   "footer": {
-    "rights": "© {brandName}",
+    "runBy": "Run by {entity}, {country}",
     "privacy": "Privacy",
-    "support": "Support"
+    "support": "Support",
+    "terms": "Terms",
+    "aiUse": "AI-use disclosure"
   },
   "error": {
     "zoneTitle": "This part of the page stopped working",
@@ -1133,31 +1159,45 @@
     "next": "Read <em>next</em>"
   },
   "features": {
-    "title": "Everything {brandName} checks before you submit",
+    "title": "Everything {brandName} checks <em>before</em> you submit",
     "lead": "Bring your manuscript and its bibliography. {brandName} finds the references that do not exist, the keys that do not resolve, and the venue rules you are about to break — before a reviewer does.",
     "intro": "You do not pick a tool. You drop in what you have — a PDF, a .tex, a .bib — and {brandName} proposes the checks that fit those documents. Below is what those checks are, in case you want to read about one on its own.",
     "readMore": "Read more →",
+    "mcpTitle": "MCP for AI assistants",
+    "mcpBody": "A free public MCP server, so Claude, ChatGPT, Cursor, VS Code and Codex can check references against real registries instead of guessing.",
+    "statementTitle": "AI-use statement",
+    "statementBody": "Tick the tools you used and copy a disclosure statement for your manuscript and cover letter.",
     "openWorkspace": "Open the workspace",
     "back": "All checks"
   },
   "pricing": {
-    "title": "Free during the pilot",
-    "lead": "Pricing is being finalised. Full access is free while {brandName} is in its pilot phase.",
-    "badge": "Pilot",
-    "planName": "Everything, free",
-    "planNote": "Every check is available at no cost while the pilot runs.",
+    "title": "Free during the <em>beta</em>",
+    "lead": "Everything is free right now, with daily limits.",
+    "free": {
+      "title": "What stays free",
+      "note": "Daily limits apply.",
+      "items": {
+        "references": "Reference checks",
+        "retractions": "Retraction checks",
+        "doi": "DOI lookup",
+        "bibcheck": "BibCheck",
+        "glossary": "Glossary",
+        "diffchecker": "DiffChecker",
+        "scout": "Scout",
+        "mcp": "MCP server"
+      }
+    },
+    "later": {
+      "title": "What will cost money later",
+      "items": {
+        "fullCheck": "The full details of Full Check, which runs every check in one pass",
+        "ai": "AI features such as Cite, above a small free amount"
+      }
+    },
+    "promise": "We’ll show the prices here before we charge anything. You don’t need a payment method today.",
+    "start": "Start using {brandName}",
     "connect": "Connect Pro",
-    "manage": "Manage subscription",
-    "footnote": "Pricing will be announced here before any charges begin. No payment method is required during the pilot."
-  },
-  "pricingPlan": {
-    "scout": "Scout — find real academic sources",
-    "cite": "Cite — sources for the claims in your text",
-    "bibcheck": "BibCheck — duplicates, orphans, retractions",
-    "presubmit": "PreSubmit — venue-readiness checks",
-    "glossary": "Glossary — LaTeX acronym handling",
-    "diffchecker": "DiffChecker — compare two LaTeX versions",
-    "download": "Download in the format you brought — Word, BibTeX, LaTeX, Markdown, plain text — and a bibliography as RIS for Zotero, Mendeley and EndNote"
+    "manage": "Manage subscription"
   },
   "account": {
     "title": "Your account",
@@ -1169,7 +1209,7 @@
       "github": "Continue with GitHub",
       "orcid": "Continue with ORCID"
     },
-    "freeWithoutAccount": "The free checks need no account and have no usage limits at all.",
+    "freeWithoutAccount": "The free checks need no account.",
     "signedInAs": "Signed in as",
     "accessLabel": "Paid checks",
     "accessChecking": "Checking access…",

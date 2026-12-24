@@ -29,7 +29,6 @@ export const shellNamespaces = [
   "nav",
   "page",
   "pricing",
-  "pricingPlan",
   "theme",
   "workspace",
 ] as const;

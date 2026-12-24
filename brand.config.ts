@@ -12,8 +12,12 @@
 export const brand = {
   name: "RefScout",
   supportEmail: "support@refscout.app",
-  /** Legal entity shown on the /privacy page. */
+  /** The public server an AI assistant connects to. */
+  mcpServer: "https://mcp.refscout.app/mcp",
+  /** Legal entity shown on the /privacy page and in the footer of every page. */
   legalEntity: "Insectivora Oy",
+  /** Where that entity is registered, named beside it in the footer. */
+  legalCountry: "Finland",
   /**
    * The browser address-bar colour for each theme. This is the only place
    * outside src/app/tokens.css where a colour is written as a literal value:

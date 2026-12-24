@@ -74,9 +74,7 @@ export function RunFailureNotice({ failure }: { readonly failure: Failure }) {
 
       {remedy === "sign-in" || remedy === "upgrade" ? (
         <Button asChild size="sm" variant="outlined" data-testid="run-failure-action">
-          <Link
-            href={localizedPath(remedy === "sign-in" ? "/account/" : "/pricing/", locale)}
-          >
+          <Link href={localizedPath("/account/", locale)}>
             {remedy === "sign-in" ? t("signIn") : t("seePro")}
           </Link>
         </Button>

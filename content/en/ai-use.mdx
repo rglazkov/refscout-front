@@ -1,0 +1,128 @@
+---
+title: AI-use disclosure
+description: Where RefScout uses a language model, where it does not, and a statement you can copy into your own manuscript.
+---
+
+Last updated: 2026-12-24.
+
+<Callout>
+
+**Short version:** a language model works in two checks, Cite and PreSubmit.
+Every reference is checked against the registries, with no model involved.
+
+Need a statement for your manuscript? [Write it here](#statement).
+
+</Callout>
+
+## Where a model works
+
+- **Cite.** A model picks the claims in your text that need a source and
+  writes the search query for each. The candidates it shows are records from
+  scholarly registries, not text the model wrote.
+- **PreSubmit.** A model reads your manuscript together with the venue's
+  requirements when it checks the one against the other. The score is computed
+  by fixed rules, not by the model.
+
+## Where no model works
+
+- **Reference checks.** BibCheck looks every entry up in the registries and
+  reports what they hold: retractions, DOIs that lead nowhere, details that
+  differ from the record.
+- **Glossary.** Acronyms are found and checked by fixed rules.
+- **Scout.** The search returns what the databases return.
+- **DiffChecker.** The comparison runs in your browser.
+
+## How model-written text is marked
+
+In Cite, a claim chosen by the model and a query it wrote carry the label
+**AI-written**, and the page marks them in its markup as well, in a form other
+software can read. The Cite tile on the home page says **AI-assisted**.
+
+## What the model receives
+
+The model receives the text of your manuscript and, for PreSubmit, the venue's
+requirements, as data to read. Your manuscript is not used to train AI models.
+More on what happens to your text is in the [privacy policy](/privacy/).
+
+<section id="statement">
+
+## A statement for your manuscript
+
+Many journals ask authors to say which AI tools they used and how. The
+[ICMJE recommendations](https://www.icmje.org/recommendations/) ask for it in
+both the cover letter and the manuscript. Tick what you used, copy the two texts
+and adapt them: your journal may have its own wording.
+
+<DisclosureForm
+  labels={{
+    tools: "Which RefScout tools did you use?",
+    other: "Other AI tools you used (optional)",
+    otherExample: "e.g. Grammarly for grammar checking",
+    statement: "For the manuscript: methods or acknowledgements",
+    coverLetter: "For the cover letter",
+    empty: "Tick at least one tool.",
+    copy: "Copy",
+    copied: "Copied",
+  }}
+  tools={[
+    {
+      name: "Scout",
+      does: "Searched scholarly databases for papers.",
+      sentence:
+        "Scout was used to search scholarly databases for papers; its results are the databases' own records.",
+    },
+    {
+      name: "BibCheck",
+      does: "Checked the reference list.",
+      sentence:
+        "BibCheck was used to find errors in the reference list and to compare its entries with scholarly registries.",
+    },
+    {
+      name: "Cite",
+      does: "Found claims that need a source, and candidates for each. Uses a language model.",
+      sentence:
+        "Cite was used to find claims that may need a citation and candidate sources for them; a language model (Anthropic Claude) picked the claims and wrote the search queries, and the candidate sources are records from scholarly databases.",
+      model: true,
+    },
+    {
+      name: "PreSubmit",
+      does: "Checked the manuscript before submission. Uses a language model.",
+      sentence:
+        "PreSubmit was used to check the manuscript against structural and venue requirements; a language model (Anthropic Claude) read the manuscript together with the requirements and flagged possible problems.",
+      model: true,
+    },
+    {
+      name: "NeurIPS checklist",
+      does: "Compared your checklist answers with the manuscript. Uses a language model.",
+      sentence:
+        "The NeurIPS checklist check was used to compare the checklist answers written by the author(s) with the manuscript; a language model (Anthropic Claude) flagged possible mismatches.",
+      model: true,
+    },
+    {
+      name: "Glossary",
+      does: "Found abbreviations and prepared their definitions.",
+      sentence:
+        "Glossary was used to find abbreviations in the text and to prepare their definitions.",
+    },
+    {
+      name: "DiffChecker",
+      does: "Compared two versions of your text.",
+      sentence: "DiffChecker was used to compare two versions of the text.",
+    },
+  ]}
+  phrases={{
+    opening:
+      "During the preparation of this manuscript, the author(s) used RefScout (refscout.app), a manuscript and reference checker.",
+    coverOpening:
+      "During the preparation of this manuscript, the author(s) used the following RefScout (refscout.app) tools: {tools}.",
+    model: "A language model (Anthropic Claude) works in {tools}.",
+    noModel: "No language model works in {tools}.",
+    other: "Other AI tools used: {other}.",
+    closing:
+      "The author(s) reviewed all output, decided on every change, checked every cited source, and take(s) full responsibility for the content of this work.",
+    coverClosing:
+      "The author(s) reviewed all output and take(s) full responsibility for the content of this work.",
+  }}
+/>
+
+</section>

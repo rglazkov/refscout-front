@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { FeatureCards } from "@/components/marketing/feature-cards";
 import { Button } from "@/components/ui/button";
 import { site } from "@/lib/brand";
-import { type Locale } from "@/lib/i18n";
+import { richTags, type Locale } from "@/lib/i18n";
 import { localizedPath } from "@/lib/seo";
 import { JsonLd, softwareApplicationJsonLd } from "@/lib/seo/json-ld";
 
@@ -28,7 +28,7 @@ export async function FeaturesPage({ locale }: { readonly locale: Locale }) {
 
       <div className="flex flex-col gap-2">
         <h1 className="text-3xl leading-tight font-bold tracking-display text-balance">
-          {t("title", { brandName: site.name })}
+          {t.rich("title", { ...richTags, brandName: site.name })}
         </h1>
         <p className="max-w-[60ch] text-lg text-muted-foreground">
           {t("lead", { brandName: site.name })}

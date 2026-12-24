@@ -100,9 +100,8 @@ function SignIn() {
 
 function SignedIn({ session }: { readonly session: Session }) {
   const t = useTranslations("account");
-  // The words of the payment button belong to the offer, and the pricing card
-  // presses the same button: two spellings of "Connect Pro" would be two
-  // spellings of the same errand.
+  // The words of the payment button belong to the offer, so they stand with
+  // the rest of what the product says about its price.
   const plan = useTranslations("pricing");
   const errors = useTranslations();
   const queries = useQueryClient();

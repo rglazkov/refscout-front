@@ -41,7 +41,6 @@ export function AccessDialog() {
   if (moduleId === null) return null;
   const reason = entitlements?.modules[moduleId].lockReason;
   const action = lockActionFor(reason);
-  const target = action === "sign-in" ? "/account/" : "/pricing/";
 
   return (
     <Dialog open onOpenChange={(open) => !open && close()}>
@@ -80,7 +79,7 @@ export function AccessDialog() {
             </Button>
           </DialogClose>
           <Button asChild data-testid="lock-action" data-action={action}>
-            <Link href={localizedPath(target, locale)} onClick={close}>
+            <Link href={localizedPath("/account/", locale)} onClick={close}>
               {action === "sign-in" ? t("signIn") : t("upgrade")}
             </Link>
           </Button>

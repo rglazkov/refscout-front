@@ -6,6 +6,9 @@ import { listGuides } from "@/lib/content/guides";
 import { defaultLocale, locales } from "@/lib/i18n";
 import { serializeJsonLd } from "@/lib/seo/json-ld";
 import { routes } from "@/lib/seo";
+import { llmsText } from "@/lib/seo/llms";
+
+import messages from "../messages/en.json";
 
 /**
  * What a crawler is served. Two things are checked here and neither shows up in
@@ -29,6 +32,21 @@ describe("structured data", () => {
       name: "</script><script>alert(1)</script>",
       featureList: ["a <b> c"],
     });
+  });
+});
+
+describe("the description for assistants", () => {
+  it("names every check and every post, and the same free list as the pricing page", () => {
+    const text = llmsText();
+    for (const { path } of [
+      ...listFeatures(defaultLocale),
+      ...listGuides(defaultLocale),
+    ]) {
+      expect(text).toContain(`${path})`);
+    }
+    for (const line of Object.values(messages.pricing.free.items)) {
+      expect(text.toLowerCase()).toContain(line.toLowerCase());
+    }
   });
 });
 

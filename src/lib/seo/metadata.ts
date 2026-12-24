@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { absoluteUrl, site } from "@/lib/brand";
-import { defaultLocale, locales, type Locale } from "@/lib/i18n";
+import { defaultLocale, locales, unaccented, type Locale } from "@/lib/i18n";
 import { publicPath } from "@/lib/public-path";
 
 import { routes, type RouteId } from "./routes";
@@ -133,8 +133,8 @@ function alternates(path: string, locale: Locale) {
 
 /**
  * Metadata for a check's page. The title and description come from the front
- * matter of its file, and failing that from the dictionary - the same strings
- * that appear on the cards.
+ * matter of its file: the pair written for search results where there is one,
+ * and the page's own heading and subtitle otherwise.
  */
 export async function buildFeatureMetadata(
   feature: {
@@ -144,12 +144,14 @@ export async function buildFeatureMetadata(
     readonly summary: string;
     readonly title?: string;
     readonly description?: string;
+    readonly metaTitle?: string;
+    readonly metaDescription?: string;
   },
   locale: Locale,
 ): Promise<Metadata> {
   const t = await getTranslations({ locale, namespace: "meta" });
-  const title = `${feature.title ?? feature.name} — ${site.name}`;
-  const description = feature.description ?? feature.summary;
+  const title = `${feature.metaTitle ?? unaccented(feature.title ?? feature.name)} — ${site.name}`;
+  const description = feature.metaDescription ?? feature.description ?? feature.summary;
   const links = alternates(feature.path, locale);
   const images = socialImages(t("imageAlt", { brandName: site.name }));
 

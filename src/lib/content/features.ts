@@ -42,9 +42,25 @@ const featureFrontmatterSchema = z.object({
   title: z.string().min(1).optional(),
   /** The page subtitle, and the description used in search results. */
   description: z.string().min(1).optional(),
+  /**
+   * What a search engine is shown, where that has to say more than the page's
+   * own heading: people search for "BibTeX checker", not for the check's name.
+   * Without them the title and the description above are used.
+   */
+  metaTitle: z.string().min(1).optional(),
+  metaDescription: z.string().min(1).optional(),
   /** Position in the lists. Without it the check goes to the end. */
   order: z.number().int().optional(),
   icon: z.enum(featureIcons).optional(),
+  /**
+   * The check this page describes one part of: "bibcheck" for the DOI lookup
+   * that runs inside it. The page stands in the list beside the checks, and
+   * the list says which check it belongs to.
+   */
+  partOf: z
+    .string()
+    .regex(/^[a-z0-9-]+$/)
+    .optional(),
 });
 
 export type Feature = {
@@ -54,8 +70,12 @@ export type Feature = {
   readonly summary: string;
   readonly title?: string;
   readonly description?: string;
+  readonly metaTitle?: string;
+  readonly metaDescription?: string;
   readonly order: number;
   readonly icon: FeatureIcon;
+  /** The check this page belongs to: its own id for a check, another for a part of one. */
+  readonly check: string;
 };
 
 export function featurePath(id: string): string {
@@ -88,10 +108,15 @@ export function listFeatures(locale: Locale = defaultLocale): readonly Feature[]
         path: featurePath(id),
         order: data.order ?? Number.MAX_SAFE_INTEGER,
         icon: data.icon ?? "check",
+        check: data.partOf ?? id,
         name: data.name,
         summary: data.summary,
         ...(data.title === undefined ? {} : { title: data.title }),
         ...(data.description === undefined ? {} : { description: data.description }),
+        ...(data.metaTitle === undefined ? {} : { metaTitle: data.metaTitle }),
+        ...(data.metaDescription === undefined
+          ? {}
+          : { metaDescription: data.metaDescription }),
       };
       return feature;
     })

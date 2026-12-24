@@ -24,13 +24,12 @@ import { useEntitlementsStore, useUiStore } from "@/stores";
 import messages from "../messages/en.json";
 
 /**
- * One table of rights, read by three places.
+ * One table of rights, held to by three places.
  *
  * The pricing page, the lock on a check and the window the lock opens all say
- * where the paid boundary runs. Written out three times they agree until the
- * first change of plan, and the disagreement is found by whoever is paying - so
- * each of the three is checked here against the table rather than against a
- * list repeated in the test.
+ * where the paid boundary runs. The disagreement between them is found by
+ * whoever is paying - so each of the three is checked here against the table
+ * rather than against a list repeated in the test.
  */
 afterEach(cleanup);
 
@@ -83,13 +82,15 @@ beforeEach(() => {
 });
 
 describe("the pricing page", () => {
-  it("lists exactly what the table lists", () => {
-    // The page maps over the table, so its lines and the table's entries are
-    // the same set: an entry added without a line of its own fails here, and a
-    // line left behind after an entry goes fails the dictionary test.
-    expect(Object.keys(messages.pricingPlan).sort()).toEqual(
-      capabilities.map((capability) => capability.id).sort(),
-    );
+  it("promises to keep free exactly the checks the table calls free", () => {
+    // The page names more than the checks - a part of one, the public server -
+    // so what is compared is the checks themselves: a check that moves tiers
+    // without its line moving fails here, in either direction.
+    const promised = Object.keys(messages.pricing.free.items);
+    for (const { id, tier } of capabilities) {
+      if (!(id in messages.capabilities)) continue;
+      expect([id, promised.includes(id)]).toEqual([id, tier === "free"]);
+    }
   });
 
   it("takes the price from the table rather than from the wording", () => {
@@ -99,14 +100,12 @@ describe("the pricing page", () => {
     expect(JSON.stringify(messages.pricing)).not.toMatch(/[$€£]\s?\d/);
   });
 
-  it("names no check of its own accord", () => {
-    // What the plan covers is the list under the card, and that list is built
-    // from the table. A check named in the sentence above it would go on being
-    // named there the day it moved tiers, and nothing would point at it.
-    for (const { id } of capabilities) {
-      const name = messages.capabilities[id as keyof typeof messages.capabilities];
-      if (name !== undefined) expect(messages.pricing.planNote).not.toContain(name);
-    }
+  it("keeps the home page's promise that every reference check is free", () => {
+    // The block at the foot of the home page says so in a sentence, and the
+    // sentence is only true while the table puts the reference check on the
+    // free side. The day it moves, this fails before the page goes on saying it.
+    expect(isPaidModule("bibcheck")).toBe(false);
+    expect(messages.workspace.pricingTeaser.title).toContain("free");
   });
 });
 

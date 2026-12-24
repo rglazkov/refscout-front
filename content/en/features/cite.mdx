@@ -3,8 +3,9 @@ order: 3
 icon: message
 name: Cite
 summary: Paste your text, get real candidate sources for each claim, export a .bib.
-title: Cite — find real sources for your claims
-description: Paste your text and get real candidate sources for each citation-worthy claim, then export a .bib.
+title: Cite — find <em>real</em> sources for your claims
+description: Paste your text, get sources for each claim, then export a .bib. An AI model picks the sentences that need a source; the sources themselves come from scholarly databases.
+metaDescription: Paste your text and get real source suggestions for each citation-worthy claim, then export a .bib. Suggestions come from live scholarly databases, never invented.
 ---
 
 <Card title="What Cite does">
@@ -25,9 +26,9 @@ support, and searches the same live scholarly databases Scout uses to suggest
 sources for each one. Every suggestion is a real record from a database, not a
 model-generated citation.
 
-Claim-splitting and source-matching are LLM-assisted, so review each suggestion
-before you accept it: the model decides which sentences need a source, and the
-databases decide what the source is.
+An AI model (Anthropic Claude) picks the sentences that need a source and writes
+the search queries; those parts are marked “AI-written”. The sources themselves
+come from scholarly databases. Review each suggestion before you accept it.
 
 ## Examples
 
@@ -37,9 +38,12 @@ accept the ones that fit and export them as a `.bib`.
 
 ## Questions people ask
 
-**Does Cite write citations with AI?** It uses a model only to identify which
-sentences need a citation. Every suggested source is a real record returned by a
-scholarly database, never invented.
+**Does Cite write citations with AI?** It uses a model only to pick the
+sentences that need a citation and to write the search queries. Every suggested
+source is a real record returned by a scholarly database, never invented.
+
+**Do I need an account?** Yes, a free one: Cite is more resource-intensive than
+Scout. It is free during the beta.
 
 **Will it cite every sentence?** No. It targets statements that actually warrant
 a source, and you choose which suggestions to accept.

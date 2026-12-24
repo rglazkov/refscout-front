@@ -105,6 +105,14 @@ describe("checks", () => {
       [...features.map((feature) => feature.order)].sort((a, b) => a - b),
     );
   });
+
+  it("a page about a part of a check names a check that has a page", () => {
+    const features = listFeatures(defaultLocale);
+    const checks = new Set(
+      features.filter((feature) => feature.check === feature.id).map((f) => f.id),
+    );
+    for (const feature of features) expect(checks).toContain(feature.check);
+  });
 });
 
 /** The internal links of a text, both markdown-style and via href. */

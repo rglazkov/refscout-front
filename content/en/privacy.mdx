@@ -3,8 +3,8 @@ title: Privacy Policy
 description: What happens to your manuscript — read in your browser, checked as text, kept nowhere afterwards — plus the GDPR legal bases, the processors involved, retention and your rights.
 ---
 
-Last updated: 2026-09-08. This document describes RefScout as it currently
-operates during its pilot phase and is updated as the product changes.
+Last updated: 2026-12-24. This document describes RefScout as it currently
+operates during its beta and is updated as the product changes.
 
 <Callout>
 
@@ -58,6 +58,10 @@ and nothing in this section is sent to us.
   the findings that came back and the marks you put on them. They stay until you
   remove them. Anything you have not touched for **30 days** is removed by the
   application itself the next time you open it.
+- **Your previous check.** Starting a new check sets the finished one aside, with
+  its documents, findings and marks, so that you can open it again from the first
+  screen. There is room for one: the next new check deletes it, and asks you
+  first.
 - **That period is the limit of our own housekeeping, not a promise that your
   documents will be waiting.** Your browser decides how long it keeps this: it
   clears storage when the device runs short of room, some browsers clear it for
@@ -92,10 +96,12 @@ first and says how much it is about to remove, because the extracted text is the
 only copy of your document there is. **Sign out** does the same and clears the
 sign-in cookie and the cached answers from our server with it — that is what
 that button is for, since the reason it exists is a shared computer. Removing a
-document from the list, _Clear all_ and starting a new check each remove what
-they say they remove. Turning off _Send error reports automatically_ in the
-footer deletes the collected reports on its own. The theme setting is removed
-with your browser's own "clear site data", along with everything above.
+document from the list and _Clear all_ each remove what they say they remove;
+neither touches the previous check, which goes when a later check replaces it,
+when its 30 days are up, or with one of the two buttons above. Turning off _Send
+error reports automatically_ in the footer deletes the collected reports on its
+own. The theme setting is removed with your browser's own "clear site data",
+along with everything above.
 
 Nothing here is used to track you, no advertising or cross-site cookie is set,
 and no third-party script is loaded when you simply visit the site — which is
@@ -106,6 +112,9 @@ why there is no cookie banner to click away.
 - **The text you submitted for checking**, for as long as the check is running.
 - **The settings of that check** — which checks you asked for and the options
   you set on each document.
+- **Usage counts.** Which part of our API was called and when, not the content of
+  what was sent, to apply the daily limits fairly. For visitors who are not signed
+  in, the count is kept by IP address.
 - **Server logs.** Standard web-server logs — IP address, timestamp, HTTP
   method, path, response code — for security and debugging.
 
@@ -129,11 +138,10 @@ using, which screen you were on, your language and appearance, the size of the
 window, how many pages a document had, which step failed, and the names of the
 last few actions you took with the outcome of each.
 
-Never included, in an automatic report or in one you send yourself: the text of
-a document, any fragment of it, a file name, a DOI, a search you typed, or a PDF
-password. This is enforced in the code by the type of the record itself and by
-tests over what actually leaves the browser, rather than by care at each place
-that writes one.
+Never included in an automatic report: the text of a document, any fragment of
+it, a file name, a DOI, a search you typed, or a PDF password. This is enforced
+in the code by the type of the record itself and by tests over what actually
+leaves the browser, rather than by care at each place that writes one.
 
 **Switching it off.** There is a checkbox in the footer of every page — _Send
 error reports automatically_. Turning it off stops collection and deletes
@@ -141,6 +149,12 @@ anything collected and not yet sent. "Report a problem", beside it, still works:
 there you write the message yourself, and the form shows you every field before
 it goes, with a tick beside each one you can clear. A fragment of your text is
 attached only if you select it yourself and confirm.
+
+**"This result is wrong".** This button opens the same form for one result. If
+the result is about an entry in your bibliography, the form also lists that
+entry as a line of its own: its title, its DOI and the address of the registry
+record it was matched to, so that we can repeat the check. Clear the tick and
+the line is not sent.
 
 ## 5. What we do not do
 
@@ -171,8 +185,8 @@ check:
   sent to Anthropic to produce the findings. Not used to train their models
   under the API terms.
 - **Academic search providers** — Semantic Scholar, OpenAlex, Crossref, DBLP,
-  Europe PMC, arXiv, DOAJ, HAL, IETF, CORE, bioRxiv/medRxiv and Unpaywall
-  receive the titles, DOIs and search terms taken from your references in order
+  Europe PMC, arXiv, DOAJ, HAL, IETF, CORE, bioRxiv/medRxiv, Open Library and
+  Unpaywall receive the titles, DOIs and search terms taken from your references in order
   to return matches. They do not receive your identity.
 - **Google, GitHub and ORCID** — whichever one you choose to sign in with
   receives the fact that you are signing in to us, and returns your email
@@ -180,14 +194,15 @@ check:
 - **Stripe** — takes the payment and holds the card details, which never reach
   us. It receives your email address and what you bought.
 - **Cloudflare** — serves the site and protects it from abuse.
+- **Hetzner Online** — hosts our servers in the EU (Germany).
 
 ## 8. International transfers
 
 Some providers process data in the United States. Where we transfer personal
 data outside the EU and EEA, we rely on an appropriate safeguard:
 
-- **Cloudflare and Google** — certified under the **EU-US Data Privacy
-  Framework**.
+- **Stripe, Google, GitHub and Cloudflare** — certified under the **EU-US Data
+  Privacy Framework**.
 - **Anthropic** — not certified under that framework; transfers are covered by
   the European Commission's **Standard Contractual Clauses** in Anthropic's
   data-processing terms.
@@ -202,10 +217,14 @@ change.
 - **Your account** — for as long as the account exists. Deleting it removes what
   the server holds about you, apart from the payment records we are obliged to
   keep for accounting.
+- **Usage counts** — up to 90 days.
+- **"This result is wrong" reports** — up to 180 days. A report is not linked to
+  your account or your IP address.
 - **Server logs** — up to 30 days.
+- **The public MCP server** — see section 15.
 - **Backups** — purged on a rolling cycle of no more than six months.
 
-These periods are our current defaults for the pilot and may be adjusted as the
+These periods are our current defaults for the beta and may be adjusted as the
 service matures.
 
 ## 10. Your rights
@@ -262,7 +281,111 @@ account. The reading of your file happens in your browser, inside a worker with 
 access to the network — which is also what makes the promise at the top of this
 page enforceable rather than a matter of trust.
 
-## 15. Changes to this policy
+<section id="mcp">
+
+## 15. Public MCP server for AI assistants (mcp.refscout.app)
+
+RefScout offers a free, public [MCP server](/mcp/) at `https://mcp.refscout.app/mcp` that
+AI assistants and other software — Claude, ChatGPT, Cursor, VS Code or Codex, for
+example — can call to search, verify and cite scholarly works. No account is
+needed and no cookies are set. The controller is Insectivora Oy (see the box at
+the top). Use of the MCP server is also governed by the
+[Terms of Service, MCP section](/terms/#mcp).
+
+RefScout runs no AI model for these requests. Nothing sent to the MCP server is
+passed by us to Anthropic, OpenAI or any other AI provider.
+
+### 15.1 What we process
+
+- **Tool inputs** that your assistant sends: search terms, titles, DOIs or other
+  identifiers, reference lists, BibTeX or LaTeX text.
+- **Connection data:** the IP address the request comes from (often an AI
+  platform's server rather than your own device), the time, the tool called, the
+  name and version the calling app reports (for example "Claude"), and the HTTP
+  user-agent.
+- **Optional OpenAlex key**, only if you configure one (see 15.5).
+
+The MCP server is meant for bibliographic data. Please do not send personal data
+about yourself or others beyond the author names that are part of a citation, and
+never send special categories of data (health, political opinions and the like) or
+confidential material. We cannot see who is behind a request and we do not try to
+identify you.
+
+### 15.2 How long we keep it
+
+| Data                                                                                                            | Kept                                                                                                                       |
+| --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Tool inputs (your search terms, reference lists, text)                                                          | Not stored. Processed in memory and discarded when the answer is sent.                                                     |
+| Fair-use counters (per IP address)                                                                              | In memory only; reset daily and whenever the service restarts.                                                             |
+| Usage statistics: date, tool, calling app name, success, duration, and a salted one-way hash of the IP address  | Up to 90 days, then deleted.                                                                                               |
+| Cached answers from scholarly databases (public bibliographic records)                                          | Up to 30 days. Each entry is filed under a one-way hash of the lookup, so your search terms are not kept in readable form. |
+| Web-server access logs (IP address, time, path, status, user-agent; no request content)                         | Up to 14 days.                                                                                                             |
+| Error and system logs (short technical messages; in rare cases they may contain a fragment of a failed request) | Up to 30 days.                                                                                                             |
+
+### 15.3 Who receives data
+
+- **Open scholarly databases.** Only the search terms and identifiers needed for
+  the lookup go to OpenAlex, Crossref, DataCite/doi.org, arXiv, dblp, Europe PMC,
+  DOAJ, HAL, IETF and Open Library. Requests are sent from our server, so these
+  services do not receive your IP address or identity from us.
+- **Cloudflare and Hetzner**, as our processors for delivery, security and hosting
+  (see sections 7 and 8).
+- **Nobody else.** We do not sell, rent or share MCP data for advertising, and we
+  do not combine it with RefScout account data.
+
+### 15.4 Your AI assistant is a separate service
+
+The assistant or app you use (for example Claude by Anthropic or ChatGPT by
+OpenAI) decides what to send to RefScout and processes your conversation under its
+own terms and privacy policy, as a separate controller. RefScout only receives
+what that app sends to our tools, and we are not responsible for how the app or
+its provider handles your data.
+
+### 15.5 Optional OpenAlex key
+
+If you add your own OpenAlex API key (HTTP header `X-OpenAlex-Key`), it is used
+only to send your requests to OpenAlex and is then discarded. It is never stored
+or logged; only a short one-way fingerprint appears in our internal usage
+counters, so we can see how much of OpenAlex's allowance a key has used. You are
+responsible for your key and for OpenAlex's terms for its use.
+
+### 15.6 Legal basis and your rights
+
+We process this data on the basis of our legitimate interests (GDPR Art.
+6(1)(f)): operating a free public research service, keeping it reliable, and
+protecting it and the underlying databases from abuse. We have weighed these
+interests against yours: the processing is limited to what the service needs,
+inputs are not stored, statistics use hashed IP addresses, and no profiling takes
+place.
+
+You have the rights listed in section 10, including the right to object to this
+processing at any time on grounds relating to your situation. Because we keep no
+inputs and only hashed IP addresses, we usually cannot link stored data to you
+(GDPR Art. 11). If you want us to check, send the IP address and the approximate
+times of your requests to
+[support@refscout.app](mailto:support@refscout.app). You can also simply stop using
+the MCP server or remove it from your assistant.
+
+### 15.7 No profiling, tracking or automated decisions
+
+We do not build profiles, track users across services, use the data for
+advertising, or use it to train AI models. Results are bibliographic evidence for
+you or your assistant to evaluate, not decisions about you (see section 13).
+
+### 15.8 Children
+
+The MCP server is a research tool for adults and students. It is not directed at
+children under 13, and we do not knowingly process their data.
+
+### 15.9 Security
+
+All connections use HTTPS. The MCP server runs as a separate, restricted service
+with no access to RefScout account data, enforces per-client rate limits and
+request-size limits, and validates the origin of browser requests.
+
+</section>
+
+## 16. Changes to this policy
 
 We may update this policy as the service changes. The "last updated" date at the
 top reflects the most recent revision.

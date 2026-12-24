@@ -87,16 +87,20 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
     code: ({ className, ...props }: Props<"code">) => (
       <code
         className={cn(
-          "rounded-sm bg-muted px-1.5 py-0.5 font-mono text-[0.85em]",
+          "rounded-sm bg-muted px-1.5 py-0.5 font-mono text-[0.85em] wrap-anywhere",
           className,
         )}
         {...props}
       />
     ),
+    // The compiler wraps a block's text in `code` as well. In a line of prose
+    // that element is a tinted chip that may break anywhere; inside the block
+    // it is the block's own text, so the chip is taken off here.
     pre: ({ className, ...props }: Props<"pre">) => (
       <pre
         className={cn(
           "mt-6 overflow-x-auto rounded-lg border border-border bg-card p-4 font-mono text-sm",
+          "[&>code]:rounded-none [&>code]:bg-transparent [&>code]:p-0 [&>code]:text-[1em]",
           className,
         )}
         {...props}
@@ -109,12 +113,21 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
     ),
     th: ({ className, ...props }: Props<"th">) => (
       <th
-        className={cn("border-b border-border pb-2 text-start font-semibold", className)}
+        className={cn(
+          "border-b border-border pe-4 pb-2 text-start font-semibold last:pe-0",
+          className,
+        )}
         {...props}
       />
     ),
     td: ({ className, ...props }: Props<"td">) => (
-      <td className={cn("border-b border-border py-2 align-top", className)} {...props} />
+      <td
+        className={cn(
+          "border-b border-border py-2 pe-4 align-top last:pe-0 [&_code]:whitespace-nowrap",
+          className,
+        )}
+        {...props}
+      />
     ),
     a: ({ href, className, ...props }: Props<"a">) => {
       // A content file names a page by its address in the default language,
@@ -126,9 +139,16 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
           : href.startsWith("/")
             ? localizedPath(href, defaultLocale)
             : href;
-      const classes = cn("text-primary underline-offset-4 hover:underline", className);
-      // External links go out as a plain <a> with rel; internal ones use next/link.
-      return /^https?:/.test(target) ? (
+      // Underlined always, not only under the pointer: the link colour is within
+      // a shade of the text around it, and a touch screen has no pointer.
+      const classes = cn(
+        "text-primary underline decoration-foreground/40 underline-offset-4 hover:decoration-primary",
+        className,
+      );
+      // An address with a scheme goes out as a plain <a> with rel - another
+      // site, a letter, an application such as an editor opened by its own
+      // scheme; the site's own pages use next/link.
+      return /^[a-z][a-z0-9+.-]*:/i.test(target) ? (
         <a href={target} rel="noreferrer noopener" className={classes} {...props} />
       ) : (
         <Link href={target} className={classes} {...props} />

@@ -1,0 +1,71 @@
+---
+order: 7
+partOf: bibcheck
+icon: check
+name: DOI lookup
+summary: Paste a reference list and get the DOI of every work the registries confirm.
+title: DOI lookup — the right <em>DOI</em> for every reference
+description: Paste a reference list or bring a .bib, and get the DOI of every work the scholarly registries confirm, ready to copy.
+metaTitle: "DOI Finder: Get the DOI of Every Paper in a Reference List"
+metaDescription: Paste a reference list or a .bib file and get the DOI of each paper. A DOI is shown as found only when the record matches your reference. Free, no account.
+---
+
+<Card title="What DOI lookup does">
+
+- Reads a reference list in any shape: a `.bib`, RIS, CSL-JSON or a plain list
+  pasted as text.
+- Looks every entry up in the live scholarly registries and gives the DOI of
+  each work they confirm.
+- Copies all confirmed DOIs at once, one per line, in the order of your list.
+- Marks the DOI of a work whose details differ from your entry as one to check
+  by hand, beside the differences themselves.
+
+</Card>
+
+## Why this matters
+
+Many journals ask for a DOI on every reference, and adding them by hand means a
+search per entry. DOI lookup runs inside the bibliography check: the same pass
+that confirms each reference exists also returns its DOI, so the list you get is
+made of DOIs the registries hold for the works you cite.
+
+## When is a DOI shown as found?
+
+Only when the title matches a registry record and nothing we can compare
+(authors, year, volume, pages, journal) disagrees. If something differs, you see
+a possible DOI and what differs.
+
+The records come from Crossref, DataCite, arXiv, OpenAlex and Semantic Scholar.
+No AI model is used.
+
+## Examples
+
+**One reference.** In: `LeCun, Y., Bengio, Y., & Hinton, G. (2015). Deep
+learning. Nature, 521(7553), 436-444.` Out: `10.1038/nature14539`.
+
+**A plain list.** Paste the references section of a draft. Each entry the
+registries confirm comes back with its DOI; an arXiv preprint gets its arXiv DOI,
+starting with `10.48550/`.
+
+**A DOI already in your entry.** When your entry carries a DOI and the registry
+holds the same one, the entry is shown as verified with that DOI.
+
+## Questions people ask
+
+**Why does a reference have no DOI?** Many works never got one: older papers,
+some conference proceedings, reports, standards, laws and web pages. Cite these
+with a stable link. Never guess a DOI.
+
+**What about entries the registries do not hold?** They are listed with what was
+asked and what each registry answered, so you can see where the entry was looked
+for. A work with no DOI in the registries is shown as found, without one.
+
+**Can I trust a suggested DOI?** A DOI for an entry whose details differ from the
+record is a suggestion: open the record and compare before you use it.
+
+## Related
+
+DOI lookup is part of [BibCheck](/features/bibcheck/), which also finds duplicate
+keys, missing citations and retracted work in the same bibliography. For one
+question only: [do these references exist?](/features/citation-checker/) or
+[are any of them retracted?](/features/retraction-checker/)

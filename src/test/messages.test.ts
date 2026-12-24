@@ -76,8 +76,9 @@ function referencedKeys(): string[] {
 const dynamicKeys: readonly RegExp[] = [
   // buildMetadata: t(`${id}.title`) over the list of routes.
   /^meta\./,
-  // The pricing card: item(id) over its list of lines.
-  /^pricingPlan\./,
+  // What stays free after the beta and what will be charged for:
+  // t(`free.items.${id}`) and t(`later.items.${id}`) over their lists.
+  /^pricing\.(free|later)\.items\./,
   // The theme toggle: t(value) over the two positions.
   /^theme\.(light|dark)$/,
   // A page whose title is a navigation item: nav(titleKey).

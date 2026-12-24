@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import type { MDXProps } from "mdx/types";
 import type { ComponentType } from "react";
 import { z } from "zod";
 
@@ -78,7 +79,7 @@ export function readPageFrontmatter(
 export async function loadPageBody(
   name: string,
   locale: Locale = defaultLocale,
-): Promise<ComponentType | null> {
+): Promise<ComponentType<MDXProps> | null> {
   if (!hasPageContent(name, locale)) return null;
 
   // A file with front matter only is a page that has been created but not yet
@@ -91,7 +92,7 @@ export async function loadPageBody(
   if (content.trim() === "") return null;
 
   const mdx = (await import(`../../../content/${locale}/${name}.mdx`)) as {
-    default: ComponentType;
+    default: ComponentType<MDXProps>;
   };
   return mdx.default;
 }

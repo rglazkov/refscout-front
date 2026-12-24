@@ -25,9 +25,19 @@ test("the workspace screen and the list of checks show the same set", async ({
   expect(onWorkspace.length).toBeGreaterThan(0);
 
   await page.goto("/features/");
-  const onList = await featureLinks(page);
+  // A page about one part of a check - the DOI lookup inside BibCheck - names
+  // the check it belongs to, and is counted as that check.
+  const onList = await page
+    .getByRole("main")
+    .locator("a[data-check]")
+    .evaluateAll((links) =>
+      links.map((link) => `/features/${link.getAttribute("data-check") ?? ""}/`),
+    );
 
-  expect([...onList].sort()).toEqual([...onWorkspace].sort());
+  // The workspace screen may lead to one check from two tiles - the reference
+  // check and the clean-up of a .bib are both BibCheck - so what is compared is
+  // the set of checks, not the number of links.
+  expect([...new Set(onList)].sort()).toEqual([...new Set(onWorkspace)].sort());
 });
 
 test("every card leads to a check page that exists", async ({ page }) => {
@@ -57,7 +67,7 @@ test("a row on the workspace screen opens on click and responds to a press", asy
    * all, and neither :hover nor :active applies - which is a flapping test rather
    * than a product that failed to answer.
    */
-  await expect(page.locator("[data-workspace-screen]")).toBeVisible();
+  await expect(page.getByTestId("drop-zone")).toBeVisible();
 
   const [href] = await featureLinks(page);
   expect(href).toBeDefined();

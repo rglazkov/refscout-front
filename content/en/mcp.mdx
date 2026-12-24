@@ -1,0 +1,189 @@
+---
+title: RefScout in your <em>AI assistant</em>
+description: Ask your assistant to check a reference list or find sources, and it calls RefScout for you. Free, no account, no key.
+---
+
+## Server address
+
+<ServerAddress url="https://mcp.refscout.app/mcp" copy="Copy" copied="Copied" />
+
+The server speaks Streamable HTTP and needs no sign-in. It is listed in the
+official MCP Registry as `app.refscout/refscout` and on
+[Glama](https://glama.ai/mcp/connectors/app.refscout/refscout).
+
+## Set it up
+
+<Assistants
+  label="Assistant"
+  options={[
+    { value: "claude", label: "Claude" },
+    { value: "chatgpt", label: "ChatGPT" },
+    { value: "cursor", label: "Cursor" },
+    { value: "vscode", label: "VS Code" },
+  ]}
+>
+
+<Assistant id="claude">
+
+In one click: [Add to Claude](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=RefScout&connectorUrl=https%3A%2F%2Fmcp.refscout.app%2Fmcp).
+By hand, on claude.ai or in the desktop app:
+
+1. Open **Settings → Connectors** and choose **Add custom connector**.
+2. Name it **RefScout** and paste the server address.
+
+In Claude Code, run the command below. With `--scope user` RefScout is available
+in all your projects.
+
+```
+claude mcp add --scope user --transport http refscout https://mcp.refscout.app/mcp
+```
+
+</Assistant>
+
+<Assistant id="chatgpt">
+
+1. Open **Settings → Apps & Connectors → Advanced** and turn on **Developer mode**.
+2. Choose **Create**, paste the server address and set authentication to **none**.
+
+In Codex, run:
+
+```
+codex mcp add refscout --url https://mcp.refscout.app/mcp
+```
+
+Or add this to `~/.codex/config.toml`:
+
+```
+[mcp_servers.refscout]
+url = "https://mcp.refscout.app/mcp"
+```
+
+</Assistant>
+
+<Assistant id="cursor">
+
+In one click: [Install in Cursor](cursor://anysphere.cursor-deeplink/mcp/install?name=refscout&config=eyJ1cmwiOiAiaHR0cHM6Ly9tY3AucmVmc2NvdXQuYXBwL21jcCJ9).
+By hand, add RefScout to `~/.cursor/mcp.json`:
+
+```
+{
+  "mcpServers": {
+    "refscout": { "url": "https://mcp.refscout.app/mcp" }
+  }
+}
+```
+
+</Assistant>
+
+<Assistant id="vscode">
+
+In one click: [Install in VS Code](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522refscout%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fmcp.refscout.app%252Fmcp%2522%257D).
+By hand, add RefScout to `.vscode/mcp.json` in your project:
+
+```
+{
+  "servers": {
+    "refscout": { "type": "http", "url": "https://mcp.refscout.app/mcp" }
+  }
+}
+```
+
+</Assistant>
+
+</Assistants>
+
+Then ask: _“Check this reference list with RefScout”_ or _“Get the exact pages and
+conference for DOI 10.1109/cvpr.2016.90”_. In clients that show MCP prompts, for
+example as slash commands in Claude Code, pick _Check a reference list_, _Check
+BibTeX before submission_ or _Find sources for a paragraph_.
+
+New to this? Read the step-by-step guide:
+[Check your references with Claude, ChatGPT or Cursor](/guides/check-references-with-ai-assistants/).
+
+## What the assistant can do
+
+Your AI assistant gets reliable scholarly data instead of guessing. RefScout
+checks real registries and indexes (Crossref, DataCite, OpenAlex, arXiv, dblp,
+Europe PMC, DOAJ, HAL, IETF) and returns evidence with its sources; your
+assistant does the reasoning. No AI model runs on the server.
+
+- **verify_references** — paste a reference list in any style; each entry is
+  checked: whether it exists, whether its metadata matches (title, authors, year,
+  pages), whether it was retracted, and its DOI.
+- **get_paper** — the full record for a DOI or arXiv id: authors, venue, volume,
+  issue, pages, conference name, place and dates, publisher, retractions and a
+  legal open-access link.
+- **format_citation** — BibTeX, APA, IEEE or any CSL style, built from registry
+  data.
+- **find_paper**, **search_literature**, **citation_network** — find works and
+  their citations, with a status for every source.
+- **check_bibliography** — BibTeX checks: duplicates, malformed entries, missing
+  citations, online verification.
+- **find_sources_for_claims**, **get_evidence** — candidate sources for a claim
+  and the abstract sentences closest to it. No verdicts: your assistant judges.
+- **glossary_check**, **diff_texts** — LaTeX helpers.
+
+## What an answer looks like
+
+Three references sent to `verify_references` on 23 December 2026, shortened:
+
+- _LeCun, Bengio, Hinton (2014). Deep learning. Nature._ →
+  `verified_with_differences`: the year is off by one (registry: 2015), DOI
+  10.1038/nature14539.
+- _Wakefield et al. (1998). Ileal-lymphoid-nodular hyperplasia… Lancet._ →
+  `retracted`, 6 February 2010, with the link to the notice.
+- _Nobody (2019). Purple llamas and the thermodynamics of invented citations._ →
+  `not_found` in Crossref and OpenAlex: a warning sign, not proof that it is fake.
+
+## What it can check
+
+Anything registered in Crossref or DataCite, and works indexed by OpenAlex,
+arXiv, dblp, Europe PMC, DOAJ or HAL: journal and conference papers, preprints,
+datasets, books with DOIs, IETF RFCs, NIST publications and many ISO/IEC
+standards. Laws, regulator guidelines and plain web pages are usually not in these
+registries.
+
+## Fair use and limits
+
+Free for everyone, with fair-use limits per client: about 20 calls per minute and
+300 per day. AI platforms share a larger pool. Reference lists are checked up to
+50 entries per call, and BibTeX files up to 30 entries online.
+
+Heavy users can add their own free OpenAlex key
+([get one](https://openalex.org/settings/api-key)) as the HTTP header
+`X-OpenAlex-Key` in clients that support custom headers: Claude Code, Cursor, VS
+Code and Codex. If the key fails, RefScout's shared key answers and the result
+says so.
+
+Results are evidence, not verdicts: “not found” means no index matched, not proof
+that a work is fabricated. Check the source status in each answer.
+
+## Privacy
+
+Your inputs are processed in memory and not stored; no AI provider receives them
+from us. We keep only aggregated usage counts with hashed IP addresses, deleted
+after 90 days. Please send bibliographic material only, not personal or
+confidential data. Details are in
+[section 15 of the Privacy Policy](/privacy/#mcp).
+
+## Terms of use
+
+Free, with no account and no guarantee of availability. Fair-use limits apply;
+don't circumvent them, bulk-download or resell the service. Results are evidence
+from third-party databases, not verdicts: check them before relying on them.
+RefScout is not affiliated with Anthropic, OpenAI or the data sources. The full
+text is in the [Terms of Service, Public MCP server](/terms/#mcp).
+
+## Data sources and credits
+
+Data from [OpenAlex](https://openalex.org) (CC0),
+[Crossref](https://www.crossref.org) (including Retraction Watch data),
+[DataCite](https://datacite.org), [arXiv](https://arxiv.org),
+[dblp](https://dblp.org), [Europe PMC](https://europepmc.org),
+[DOAJ](https://doaj.org), [HAL](https://hal.science) and the IETF Datatracker.
+Thank you to these open infrastructures.
+
+## Support
+
+Questions, problems or ideas:
+[support@refscout.app](mailto:support@refscout.app).

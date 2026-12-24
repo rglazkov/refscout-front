@@ -1,76 +1,91 @@
-import { getFormatter, getTranslations } from "next-intl/server";
+import Link from "next/link";
+import { CheckIcon } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 
-import { UpgradeMount } from "@/components/shell/upgrade-mount";
+import { Button } from "@/components/ui/button";
 import { site } from "@/lib/brand";
-import { capabilities, planPrice } from "@/lib/entitlements";
+import { richTags, type Locale } from "@/lib/i18n";
+import { localizedPath } from "@/lib/seo";
+
+/** What stays free after the beta, in the order the page lists it. */
+const staysFree = [
+  "references",
+  "retractions",
+  "doi",
+  "bibcheck",
+  "glossary",
+  "diffchecker",
+  "scout",
+  "mcp",
+] as const;
+
+/** What is free today and will be charged for later. */
+const paidLater = ["fullCheck", "ai"] as const;
+
+const CARD = "flex flex-col gap-4 rounded-[2rem] px-7 py-6";
+const TITLE =
+  "font-serif text-xl leading-[1.2] font-semibold tracking-display text-balance";
 
 /**
- * Pricing is not a long text but a single card, so the page is assembled from
- * components rather than from a file in content/: its strings live in the
- * dictionary like the rest of the interface text.
+ * Pricing is two short lists rather than a long text, so the page is assembled
+ * from components and its strings live in the dictionary like the rest of the
+ * interface text.
  *
- * What the plan covers is read from the one table of rights rather than written
- * out again here. A boundary stated in three places - this page, the lock on a
- * check and the window the lock opens - moves in one of them first, and the
- * disagreement is found by the person paying.
- *
- * The card is served as text, with one live control in it: the button is the
- * end of the offer, so it goes to the payment provider rather than anywhere on
- * this site.
+ * Nothing is sold here while everything is free: the page says what stays free
+ * and what will not, and its one button leads into the product. A subscription
+ * is bought and managed on the account page.
  */
-export async function PricingPage() {
+export async function PricingPage({ locale }: { readonly locale: Locale }) {
   const t = await getTranslations("pricing");
-  const item = await getTranslations("pricingPlan");
-  const format = await getFormatter();
 
   return (
     <div
       data-region="reading"
-      className="mx-auto flex max-w-3xl flex-col gap-6 px-6 py-8"
+      className="mx-auto flex max-w-4xl flex-col gap-8 px-6 py-8"
     >
       <div className="flex flex-col items-center gap-2 text-center">
         <h1 className="text-3xl leading-tight font-bold tracking-display text-balance">
-          {t("title")}
+          {t.rich("title", richTags)}
         </h1>
-        <p className="max-w-[60ch] text-lg text-muted-foreground">
-          {t("lead", { brandName: site.name })}
-        </p>
+        <p className="max-w-[60ch] text-lg text-muted-foreground">{t("lead")}</p>
       </div>
 
-      <div className="mx-auto flex w-full max-w-[26rem] flex-col gap-3 rounded-xl border border-primary/40 bg-card p-6 font-sans shadow-sm">
-        <span className="self-start rounded-sm border border-primary/35 bg-primary-soft px-1.5 py-0.5 text-xs font-medium text-primary">
-          {t("badge")}
-        </span>
+      {/* What a person is deciding on a free page is what happens afterwards,
+          so the two answers stand side by side. */}
+      <div className="grid gap-3 font-sans nav:grid-cols-2">
+        <section className={`${CARD} border border-primary/40 bg-card`}>
+          <h2 className={TITLE}>{t("free.title")}</h2>
+          <ul className="grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
+            {staysFree.map((id) => (
+              <li key={id} className="flex items-start gap-2">
+                <CheckIcon className="mt-1 size-4 shrink-0 text-ok" aria-hidden="true" />
+                {t(`free.items.${id}`)}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-auto text-sm text-muted-foreground">{t("free.note")}</p>
+        </section>
 
-        <div>
-          <p className="text-lg font-semibold">{t("planName")}</p>
-          <p className="text-3xl leading-none font-bold tracking-tight text-primary">
-            {format.number(planPrice.amount, {
-              style: "currency",
-              currency: planPrice.currency,
-              // A whole number of currency units: "$0.00" on a card reads as an
-              // invoice, and the pilot's figure has no cents in it to lose.
-              maximumFractionDigits: 0,
-            })}
-          </p>
-        </div>
-
-        <p className="text-sm leading-relaxed text-muted-foreground">{t("planNote")}</p>
-
-        <ul className="ms-4 flex list-disc flex-col gap-1.5 text-sm">
-          {capabilities.map(({ id }) => (
-            <li key={id} className="ps-1">
-              {item(id)}
-            </li>
-          ))}
-        </ul>
-
-        <UpgradeMount />
+        <section className={`${CARD} border border-transparent bg-card`}>
+          <h2 className={TITLE}>{t("later.title")}</h2>
+          <ul className="ms-4 flex list-disc flex-col gap-2.5">
+            {paidLater.map((id) => (
+              <li key={id} className="ps-1">
+                {t(`later.items.${id}`)}
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
 
-      <p className="mx-auto max-w-[36rem] text-center text-sm text-muted-foreground">
-        {t("footnote")}
-      </p>
+      <div className="flex flex-col items-center gap-5 text-center">
+        <p className="max-w-[60ch] text-lg text-pretty">{t("promise")}</p>
+        <Button asChild>
+          <Link href={localizedPath("/", locale)}>
+            {t("start", { brandName: site.name })}
+          </Link>
+        </Button>
+      </div>
     </div>
   );
 }

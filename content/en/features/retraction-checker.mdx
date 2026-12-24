@@ -1,0 +1,60 @@
+---
+order: 8
+partOf: bibcheck
+icon: shield
+name: Retraction checker
+summary: Paste a reference list and see which papers have been retracted.
+title: Check a reference list for <em>retracted</em> papers
+description: Paste your references or bring a .bib, and see which of the papers you cite have been retracted.
+metaTitle: "Retraction Checker: Find Retracted Papers in Your Reference List"
+metaDescription: Paste a reference list or a .bib file and see which papers have been retracted, with a link to the registry record. Free, no account.
+---
+
+<Card title="What the retraction checker does">
+
+- Reads a `.bib` file or a plain list in any style.
+- Looks every paper up in Crossref, which holds the notices publishers register
+  and the Retraction Watch database.
+- Names each retracted paper and links to its registry record.
+
+</Card>
+
+## What the results mean
+
+| Result                    | Meaning                                                                                                    |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Retracted                 | The registry record of this paper carries a retraction.                                                    |
+| Verified                  | A registry holds this paper, and its record carries no retraction today.                                   |
+| Found, but details differ | A paper was found, but for example the year or an author is different. Make sure it is the paper you mean. |
+| Not found in any registry | No matching paper was found, so nothing can be said about a retraction.                                    |
+| Could not be checked      | A database was busy. Check the entry again later.                                                          |
+
+## Where the retraction data comes from
+
+From Crossref. It holds the notices that publishers register and the Retraction
+Watch database. No AI model is used.
+
+## What it cannot see
+
+A retraction that is not registered yet, and papers that are not in Crossref: a
+preprint, for example, can exist while Crossref does not list it. A clean result
+is therefore not a guarantee. For a key reference, open the publisher's page as
+well.
+
+## An example
+
+The 1998 Lancet paper by Wakefield and others, which linked the MMR vaccine to
+autism, was retracted in 2010. A list with that reference in it comes back with
+the paper marked as retracted.
+
+## Questions people ask
+
+**Can I still cite a retracted paper?** Yes, when you write about the retraction
+itself or the history of the topic. Say in the text and in the reference that the
+paper is retracted. Do not use it as support for a claim.
+
+## Related
+
+The retraction check is part of [BibCheck](/features/bibcheck/). See also
+[do these references exist?](/features/citation-checker/) and
+[how to check your references before you submit](/guides/check-references-before-submission/).

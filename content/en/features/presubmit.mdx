@@ -3,8 +3,9 @@ order: 4
 icon: shield
 name: PreSubmit
 summary: "Venue compliance and submission readiness: anonymity, page limits, leftover template text, broken labels."
-title: PreSubmit — venue compliance and submission readiness
+title: PreSubmit — venue compliance and submission <em>readiness</em>
 description: The final readiness pass before you submit to a venue or a funding platform, returned as a prioritized issue list.
+metaDescription: Final readiness check before submitting to a venue or funding platform. Venue compliance, anonymity heuristics, bibliography and document structure checks for PDF, DOCX or LaTeX manuscripts.
 ---
 
 <Card title="What PreSubmit does">
@@ -18,6 +19,8 @@ description: The final readiness pass before you submit to a venue or a funding 
 - Leftover template text: lorem ipsum, placeholder author and title, stray
   `\todo` notes.
 - `\ref` and `\label` integrity — orphan references and duplicate labels.
+- NeurIPS checklist cross-check, for the venues that ask for one: your answers
+  are compared with what the manuscript contains.
 - Venue profiles for IEEE, ACM, NeurIPS, ICML and ACL, or your own pasted
   requirements.
 
@@ -42,8 +45,8 @@ authors detected", grouped by area so you work top-down.
 
 ## Questions people ask
 
-**What can I bring?** LaTeX source and the common manuscript formats. A scanned
-or image-only PDF with no extractable text is detected and reported rather than
+**What can I bring?** PDF, DOCX, `.tex`, plain text, or the `.zip` of a LaTeX
+project, for example from Overleaf. A scanned or image-only PDF with no extractable text is detected and reported rather than
 silently passed.
 
 **Is my manuscript stored?** No manuscript text is kept after the check
@@ -55,6 +58,8 @@ issues, not the quality or novelty of your research.
 **Can it check venue-specific rules?** Supply a venue's requirements and
 PreSubmit checks against them; without one it applies general
 submission-readiness checks.
+
+**Do I need an account?** Yes, a free one. PreSubmit is free during the beta.
 
 ## Related
 

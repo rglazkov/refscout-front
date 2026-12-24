@@ -2,31 +2,64 @@
 order: 2
 icon: code
 name: BibCheck
-summary: Duplicate keys, broken cite keys, orphan entries and retracted work in your .bib.
-title: BibCheck — bibliography and citation checking
-description: Check your .bib and your citations against your manuscript and against live scholarly databases.
+summary: Finds duplicates, broken cite keys and malformed entries, then checks each reference for wrong details, missing papers and retractions.
+title: Free <em>BibTeX</em> checker
+description: "BibCheck checks your .bib file at two levels: the file itself (duplicates, broken keys, malformed entries) and the references in it (does each paper exist, do the details match, has it been retracted). No sign-up needed."
+metaTitle: "Free BibTeX Checker: Fake, Retracted and Wrong References"
+metaDescription: Free BibTeX checker. Finds duplicates, broken cite keys and malformed entries, then checks each reference against Crossref, DataCite, arXiv, OpenAlex and Semantic Scholar for wrong details, missing papers and retractions. No sign-up.
 ---
 
 <Card title="What BibCheck does">
 
 - Flags duplicate keys and matching titles, broken cite keys, and missing
   references.
-- Missing and orphan citation checks against your manuscript text: entries you
-  never cite, and citations with no `.bib` entry.
-- Optional verification against live scholarly databases — roughly a second per
-  reference, about a minute for a large bibliography.
-- Retraction detection: flags a cited work that Crossref reports as retracted.
+- Checks citations against your manuscript text: entries you never cite, and
+  citations with no `.bib` entry.
+- Checks your entries against live scholarly databases, at one to four seconds
+  per reference.
+- Reads a plain reference list too, in APA, IEEE, Vancouver and other styles,
+  or an RIS or CSL-JSON export.
+- Free, with no sign-up. Daily limits apply for fair use.
 
 </Card>
+
+## What BibCheck checks
+
+### The file
+
+- Duplicate entries: the same key twice, or two keys with the same DOI or title.
+- Malformed entries, such as an `@article` without a journal or an entry without
+  a title.
+- With your manuscript added: citations that have no entry, and entries you
+  never cite.
+
+### The references
+
+With “Verify against live databases” on, BibCheck:
+
+- Looks up each entry in Crossref, DataCite (through doi.org), arXiv, OpenAlex
+  and Semantic Scholar.
+- Flags entries that no index matched. These are the ones to check by hand: a
+  made-up (for example AI-generated) reference ends up here, but so can a real
+  report or thesis that these indexes don't cover.
+- Flags entries whose details differ from the record (for example the year, or a
+  DOI that belongs to another paper), or whose title and authors only partly
+  match it.
+- Flags retracted papers, found by DOI or by title, when Crossref has a
+  retraction notice for them. This includes the Retraction Watch data.
+
+The result always says how many entries were checked.
+
+Most BibTeX tools check only the first part: they tidy and deduplicate the file
+but never ask whether the papers are real. See
+[how BibTeX checkers compare](/guides/bibtex-checkers-compared/).
 
 ## Why this matters
 
 A single duplicate key, or an entry you cite but forgot to define, can bounce a
 submission or silently drop a reference. BibCheck reads your `.bib` and your
-manuscript and returns a line-by-line problem report: duplicate keys and
-matching titles, broken cite keys, entries you never cite, and citations with no
-matching entry. Verification against live databases catches the references that
-do not resolve at all.
+manuscript and returns a line-by-line problem report. Verification against live
+databases catches the references that do not resolve at all.
 
 ## Examples
 
@@ -40,21 +73,52 @@ it — reported as an uncited entry, so you can drop it before submission.
 ## Questions people ask
 
 **Do I need the manuscript, or just the .bib?** The `.bib` alone covers
-duplicates, broken keys and malformed entries. Add the manuscript to also get
-missing-citation and orphan checks.
+duplicates, broken keys and malformed entries. Add your `.tex` or plain text to
+also get missing-citation and orphan checks.
 
-**What does verification against databases do?** It checks your entries against
-live scholarly databases and adds up to about a minute for a large
-bibliography. It flags entries that do not resolve; it does not rewrite them.
+**What does “Verify against live databases” do?** It checks your entries against
+live scholarly databases. This takes one to four seconds per reference, so a
+long list can take several minutes. It flags entries that don't resolve; it does
+not rewrite them.
 
-**Is my bibliography stored?** No manuscript or bibliography text is kept after
-the check completes.
+**Can it find AI-hallucinated references?** It finds references that no index
+matched, which is where made-up references end up. “Not found” is not proof that
+a reference is fake: open a not-found entry and check it by hand before you
+delete it.
+
+**Does it check for retracted papers?** Yes. An entry is flagged when the paper
+it matches, by DOI or by title, has a retraction notice in Crossref. An entry
+that no index matched can't be checked for retraction.
+
+**How do I find references that are never cited in the text?** Bring both the
+`.bib` file and the LaTeX text, and keep “Report entries nothing cites” on. It
+lists every entry that no `\cite` command uses. A citation inside a commented-out
+line does not count unless you turn that on. This needs LaTeX: a PDF has no cite
+keys to compare.
+
+**Is it free?** Yes, with no account. Daily limits apply.
+
+**Is my bibliography stored?** No manuscript or bibliography text is stored after
+processing. If you press “This result is wrong” and send it, we keep that one
+reference for up to 180 days.
 
 **Does it fix problems automatically?** No. BibCheck reports issues so you stay
 in control of the edits; it does not silently change your file.
 
 ## Related
 
-Once the bibliography is clean, [PreSubmit](/features/presubmit/) covers the
-rest of the venue-readiness pass. Building a bibliography from scratch instead?
-[Cite](/features/cite/) produces a `.bib` you can bring straight back here.
+Once the bibliography is clean, run [PreSubmit](/features/presubmit/) for a full
+venue-readiness pass. Building a bibliography from scratch?
+[Cite](/features/cite/) exports a `.bib` you can bring straight back here.
+
+Only one question about a plain list?
+[Do these references exist?](/features/citation-checker/) ·
+[Are any of them retracted?](/features/retraction-checker/) ·
+[What are their DOIs?](/features/doi/)
+
+Related reading:
+
+- [How to check your references before you submit](/guides/check-references-before-submission/)
+- [BibTeX checkers compared](/guides/bibtex-checkers-compared/)
+- [The .bib errors that quietly wreck a submission](/guides/bib-errors-that-wreck-submissions/)
+- [Why your AI assistant keeps making up citations](/guides/why-ai-hallucinates-citations/)

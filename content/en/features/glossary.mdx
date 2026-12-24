@@ -3,8 +3,10 @@ order: 5
 icon: type
 name: Glossary
 summary: Detect LaTeX abbreviations; generate \newacronym + \gls{} output with sourced expansions.
-title: Glossary — LaTeX abbreviations and acronyms
+title: Glossary — LaTeX <em>abbreviations</em> and acronyms
 description: Detect the abbreviations in your LaTeX text and get \newacronym definitions with \gls{} wrapping, ready to paste back.
+metaTitle: "LaTeX Acronym Generator: \\newacronym and \\gls from Your Text"
+metaDescription: Paste LaTeX text and get \newacronym definitions for every abbreviation, with \gls{} put in the text. Includes a short guide to acronym commands. Free, no sign-up.
 ---
 
 <Card title="What Glossary does">
@@ -17,6 +19,7 @@ description: Detect the abbreviations in your LaTeX text and get \newacronym def
   skipped.
 - Draws candidate expansions from academic papers and Wikipedia with source
   evidence, never fabricated.
+- Free, with no sign-up. Daily limits apply for fair use.
 
 </Card>
 
@@ -34,6 +37,37 @@ generates the `\newacronym` definitions, and rewrites first and later uses with
 vision tasks. A CNN is fine-tuned on our data.` Glossary emits
 `\newacronym{cnn}{CNN}{convolutional neural network}` and rewrites later
 mentions as `\gls{cnn}`.
+
+## LaTeX acronym commands in short
+
+With the `glossaries` package you define an acronym once and let LaTeX write the
+long form at first use and the short form after that. A minimal document:
+
+```latex
+\usepackage[acronym]{glossaries}
+\makeglossaries
+\newacronym{cnn}{CNN}{convolutional neural network}
+
+\begin{document}
+A \gls{cnn} was trained.          % convolutional neural network (CNN)
+The \gls{cnn} has 5 layers.       % CNN
+\printglossary[type=\acronymtype] % the list of abbreviations
+\end{document}
+```
+
+- `\gls{cnn}`: long form with the short form in brackets at first use, then the
+  short form. `\Gls` starts with a capital letter, `\glspl` gives the plural.
+- `\acrshort{cnn}`: always the short form.
+- `\acrlong{cnn}`: always the long form.
+- `\acrfull{cnn}`: always both.
+- `\glsresetall`: the next use of every acronym counts as the first again, for
+  example after the abstract.
+
+If the list of abbreviations stays empty, run `makeglossaries` on your file
+between two LaTeX runs. Overleaf does this for you. Only acronyms used in the
+text are listed; `\glsaddall` adds the rest. More examples, and the `acronym` and
+`acro` packages:
+[LaTeX acronyms compared](/guides/latex-acronyms/).
 
 ## Questions people ask
 

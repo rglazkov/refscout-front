@@ -1,7 +1,8 @@
+import type { MDXComponents } from "mdx/types";
 import { getTranslations } from "next-intl/server";
 
 import { contentNameFor, loadPageBody, readPageFrontmatter } from "@/lib/content/pages";
-import { type Locale } from "@/lib/i18n";
+import { accented, type Locale } from "@/lib/i18n";
 
 type PageContentProps = {
   /** The page address; the name of the text file is derived from it. */
@@ -9,6 +10,8 @@ type PageContentProps = {
   /** The dictionary key for the title, for when the front matter does not set one. */
   readonly titleKey: string;
   readonly locale: Locale;
+  /** Blocks only this page's text uses, beside the ones every text may. */
+  readonly components?: MDXComponents;
 };
 
 /**
@@ -17,7 +20,12 @@ type PageContentProps = {
  * honestly that the text is being prepared, instead of showing an empty screen
  * that looks like a breakage.
  */
-export async function PageContent({ route, titleKey, locale }: PageContentProps) {
+export async function PageContent({
+  route,
+  titleKey,
+  locale,
+  components,
+}: PageContentProps) {
   const name = contentNameFor(route);
   const nav = await getTranslations("nav");
   const t = await getTranslations("page");
@@ -31,7 +39,7 @@ export async function PageContent({ route, titleKey, locale }: PageContentProps)
     >
       <div className="flex flex-col gap-2">
         <h1 className="text-3xl leading-tight font-bold tracking-display text-balance">
-          {front.title ?? nav(titleKey)}
+          {accented(front.title ?? nav(titleKey))}
         </h1>
         {front.description === undefined ? null : (
           <p className="max-w-[60ch] text-lg text-muted-foreground">
@@ -47,7 +55,7 @@ export async function PageContent({ route, titleKey, locale }: PageContentProps)
         // src/mdx-components.tsx, and a selector in this file would silently
         // outrank it.
         <div>
-          <Body />
+          <Body {...(components === undefined ? {} : { components })} />
         </div>
       )}
     </div>
