@@ -96,7 +96,8 @@ afterEach(() => server.resetHandlers());
 
 function mounted(handle?: JobHandle) {
   const client = new QueryClient({
-    defaultOptions: { queries: { retryDelay: 0 } },
+    // As the screen has it: a refusal is an answer and is not asked for again.
+    defaultOptions: { queries: { retry: false, retryDelay: 0 } },
   });
   return renderHook(() => useJob(handle ?? { jobId: JOB_ID, jobToken: "tok" }), {
     wrapper: ({ children }: { readonly children: React.ReactNode }) => (
@@ -139,7 +140,7 @@ describe("a result address a retry has replaced", () => {
 });
 
 describe("restoring a job from local storage", () => {
-  it("uses the stored status without polling the server and keeps results visible", async () => {
+  it("shows the stored status at once and asks the server about it only once", async () => {
     const status = statusBody(currentRef);
     const { result } = mounted({ jobId: JOB_ID, jobToken: "tok", status });
 
@@ -150,7 +151,48 @@ describe("restoring a job from local storage", () => {
       expect(result.current.job?.results[resultKey(DOC_ID, "bibcheck")]).toBeDefined(),
     );
 
-    expect(polls).toBe(0);
+    // Once, because a check can have been started again by a request whose
+    // answer this browser never received; a final job is then left alone.
+    await waitFor(() => expect(polls).toBe(1));
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    expect(polls).toBe(1);
+  });
+
+  it("keeps a finished check as it was when the server no longer has the job", async () => {
+    server.use(
+      http.get(`*/jobs/${JOB_ID}`, () => {
+        polls += 1;
+        return HttpResponse.json(scenarios.getJob.jobNotFound.body, { status: 404 });
+      }),
+    );
+    const status = statusBody(currentRef);
+    const { result } = mounted({ jobId: JOB_ID, jobToken: "tok", status });
+
+    await waitFor(() => expect(polls).toBe(1));
+    await waitFor(() =>
+      expect(result.current.job?.results[resultKey(DOC_ID, "bibcheck")]).toBeDefined(),
+    );
+    expect(result.current.job?.status).toEqual(status);
+    expect(result.current.gone).toBe(false);
+    expect(result.current.error).toBeNull();
+  });
+
+  it("says nothing about a finished check the server could not be asked about", async () => {
+    server.use(
+      http.get(`*/jobs/${JOB_ID}`, () => {
+        polls += 1;
+        return HttpResponse.error();
+      }),
+    );
+    const status = statusBody(currentRef);
+    const { result } = mounted({ jobId: JOB_ID, jobToken: "tok", status });
+
+    await waitFor(() => expect(polls).toBeGreaterThan(0));
+    await waitFor(() =>
+      expect(result.current.job?.results[resultKey(DOC_ID, "bibcheck")]).toBeDefined(),
+    );
+    expect(result.current.job?.status).toEqual(status);
+    expect(result.current.error).toBeNull();
   });
 
   it("keeps existing findings visible when an in-flight check is reported gone by the server", async () => {

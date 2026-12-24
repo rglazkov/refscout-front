@@ -4,7 +4,7 @@ import { castDraft } from "immer";
 import { create } from "zustand";
 import { immer } from "zustand/middleware/immer";
 
-import { type JobStatus, type ModuleId, type RunIntent } from "@/lib/domain";
+import { type JobStatus, type ModuleId, type RunIntent, resultKey } from "@/lib/domain";
 
 /**
  * The run: the intention behind it, the job it created, and the marks the
@@ -52,6 +52,14 @@ export type JobState = {
    * is for is the bibliography assembled at the end of the Cite overlay.
    */
   readonly accepted: Marks;
+  /**
+   * Checks somebody has asked to run again, by document and check: the request
+   * that is on its way, or the refusal that came back. Once the server has
+   * taken a request the job's own state carries it, so this holds only the two
+   * moments that state cannot, and it lives as long as the tab does.
+   */
+  readonly rechecks: Readonly<Record<string, Recheck>>;
+  readonly setRecheck: (docId: string, module: ModuleId, recheck: Recheck | null) => void;
   readonly beginIntent: (key: string, payloadHash: string) => RunIntent;
   readonly setInflight: (inflight: boolean) => void;
   readonly clearIntent: () => void;
@@ -70,6 +78,14 @@ export type JobState = {
   readonly toggleIgnored: (docId: string, module: ModuleId, issueId: string) => void;
   readonly toggleAccepted: (docId: string, issueId: string, candidateId: string) => void;
   readonly reset: () => void;
+};
+
+export type Recheck = {
+  readonly state: "asking" | "refused";
+  /** The entry the button was pressed on; absent for the card's own button. */
+  readonly referenceId?: string;
+  /** Why it was refused, as the server or the network named it. */
+  readonly code?: string;
 };
 
 /**
@@ -104,6 +120,14 @@ export const useJobStore = create<JobState>()(
     fixed: {},
     ignored: {},
     accepted: {},
+    rechecks: {},
+
+    setRecheck: (docId, module, recheck) =>
+      set((state) => {
+        const key = resultKey(docId, module);
+        if (recheck === null) delete state.rechecks[key];
+        else state.rechecks[key] = recheck;
+      }),
 
     /**
      * One key per press of the button. A press whose payload hash matches the
@@ -200,6 +224,7 @@ export const useJobStore = create<JobState>()(
         state.fixed = {};
         state.ignored = {};
         state.accepted = {};
+        state.rechecks = {};
       }),
   })),
 );

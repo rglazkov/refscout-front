@@ -42,7 +42,31 @@ export type ModuleStatus = {
   /** The address of the result body; it appears together with a terminal state. */
   readonly resultRef?: string;
   readonly finishedAt?: string;
+  /**
+   * The check is running again over a result that stands. Everything above
+   * keeps describing the standing result until the new one has arrived, so the
+   * score, the counters and the findings on screen never go away for the time
+   * the sources are asked once more. It does not exist on the wire: the server
+   * reports the module as `running`, and the client puts the two together.
+   */
+  readonly again?: ModuleRerun;
+  /**
+   * Every run this check allows has been made, so nothing offers another one.
+   * The number is the server's own, when it sent one.
+   */
+  readonly spent?: { readonly attempts?: number };
 };
+
+export type ModuleRerun =
+  /** The sources are being asked; the module has not finished. */
+  | { readonly state: "running"; readonly referenceId?: string }
+  /** The module has finished and its new body is on the way. */
+  | {
+      readonly state: "landed";
+      readonly next: ModuleStatus;
+      /** The one entry being checked again, when it is one entry. */
+      readonly referenceId?: string;
+    };
 
 export type JobStage = {
   readonly id: string;
