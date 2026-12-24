@@ -40,7 +40,9 @@ import { ClaimCoverage } from "./check-again";
  * it does not fit in a card in a grid beside three cards of findings.
  *
  * So the card opens an overlay instead of unfolding in place, and the overlay
- * is the size of the window.
+ * is nearly the size of the window: a strip of the page stays in view on every
+ * side, on a phone and a tablet too, so it reads as a card lying over the
+ * results rather than as another page.
  */
 export function CiteOverlay({
   open,
@@ -84,7 +86,7 @@ export function CiteOverlay({
       <DialogContent
         data-testid="cite-overlay"
         style={frame}
-        className="flex h-[var(--overlay-height)] max-w-none flex-col gap-0 rounded-none p-0 sm:h-[calc(var(--overlay-height)-1rem)] sm:max-w-5xl sm:rounded-lg"
+        className="flex h-[calc(var(--overlay-height)-1rem)] max-w-[calc(100%-1rem)] flex-col gap-0 p-0 sm:max-w-[min(64rem,calc(100%-2rem))]"
       >
         <div className="flex flex-wrap items-center gap-3 border-b p-4">
           <div className="min-w-0 flex-1">

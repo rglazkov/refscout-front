@@ -234,6 +234,21 @@ test.describe("from a file to a downloaded report", () => {
     await page.getByTestId("open-cite").click();
     const overlay = page.getByTestId("cite-overlay");
     await expect(overlay).toBeVisible();
+
+    // A strip of the page stays in view on both sides of it, on a phone and on
+    // a tablet held either way.
+    const viewport = page.viewportSize();
+    for (const width of [360, 768, 1024]) {
+      await page.setViewportSize({ width, height: 800 });
+      await expect
+        .poll(async () => {
+          const box = await overlay.boundingBox();
+          return box === null ? 0 : Math.min(box.x, width - box.x - box.width);
+        })
+        .toBeGreaterThanOrEqual(width < 640 ? 8 : 16);
+    }
+    if (viewport !== null) await page.setViewportSize(viewport);
+
     // A claim is named by the sentence it was made in, and that sentence comes
     // out of the manuscript that was sent rather than out of the check.
     const claim = overlay.getByTestId("cite-claim").first().locator("p").first();

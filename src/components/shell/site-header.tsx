@@ -43,7 +43,11 @@ export function SiteHeader({ locale }: { readonly locale: Locale }) {
           className="size-7 text-primary nav:size-8"
           title={t("home", { brandName: site.name })}
         />
-        <span>{site.name}</span>
+        {/* On the narrowest phones the mark stands alone. The name and three
+            controls set far enough apart to be hit do not fit there together,
+            and the name is the one of them nobody has to press. The mark's own
+            title still names the link. */}
+        <span className="max-[374px]:hidden">{site.name}</span>
       </Link>
 
       <SiteNavLinks />
@@ -53,8 +57,13 @@ export function SiteHeader({ locale }: { readonly locale: Locale }) {
           control that asks a question with one answer. The parts it needs are
           in place - the locale list, `unlocalizedPath` and its words in the
           dictionary - so it arrives with the second language rather than
-          before it. */}
-      <div className="ms-auto flex min-w-0 items-center gap-1 nav:gap-2">
+          before it.
+
+          The controls stand clear of each other, so that a finger aimed at one
+          does not land on its neighbour. Each also answers a press above and
+          below itself, over the height of the pill, which is taller than a
+          fingertip needs while the controls drawn in it are not. */}
+      <div className="ms-auto flex min-w-0 items-center gap-2.5 nav:gap-4 [&_:is(a,button)]:relative [&_:is(a,button)]:after:absolute [&_:is(a,button)]:after:inset-x-0 [&_:is(a,button)]:after:-inset-y-2">
         <SiteNavMenu />
         <ThemeToggle />
         {/* The one control in the header whose word depends on the server's

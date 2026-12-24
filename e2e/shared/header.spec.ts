@@ -26,6 +26,18 @@ test.describe("wide screen", () => {
     await expect(page.getByRole("button", { name: "Menu" })).toBeHidden();
   });
 
+  test("the theme switch and the account stand apart", async ({ page }) => {
+    await page.goto("/");
+    const theme = await page.getByRole("group", { name: "Theme" }).boundingBox();
+    const account = await page
+      .locator("header")
+      .getByTestId("account-link")
+      .boundingBox();
+    expect(theme).not.toBeNull();
+    expect(account).not.toBeNull();
+    expect(account!.x - (theme!.x + theme!.width)).toBeGreaterThanOrEqual(16);
+  });
+
   test("the current section is marked on its own page", async ({ page }) => {
     await page.goto("/");
     const first = page.getByRole("navigation").getByRole("link").first();
@@ -96,6 +108,58 @@ test.describe("narrow screen", () => {
       await header.evaluate((el) => el.scrollWidth - el.clientWidth),
     ).toBeLessThanOrEqual(0);
   });
+
+  for (const width of [320, 360, 375, 390, 700]) {
+    test(`the controls stand apart and are tall enough to hit at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto("/");
+      const header = page.locator("header");
+      // "Account" is the longer of the control's two words, so it is the one
+      // that has to fit.
+      await expect(header.getByTestId("account-link")).toHaveText("Account");
+
+      const boxes = await Promise.all(
+        [
+          header.getByRole("link").first(),
+          header.getByRole("button", { name: "Menu" }),
+          header.getByRole("group", { name: "Theme" }),
+          header.getByTestId("account-link"),
+        ].map((control) => control.boundingBox()),
+      );
+      const [home, ...controls] = boxes.map((box) => {
+        expect(box).not.toBeNull();
+        return box!;
+      });
+      expect(controls[0]!.x - (home!.x + home!.width)).toBeGreaterThanOrEqual(8);
+      for (const [index, next] of controls.slice(1).entries()) {
+        const before = controls[index]!;
+        expect(next.x - (before.x + before.width)).toBeGreaterThanOrEqual(10);
+      }
+
+      // The page does not scroll sideways because of the header.
+      expect(
+        await header.evaluate((el) => el.scrollWidth - el.clientWidth),
+      ).toBeLessThanOrEqual(0);
+
+      // A press that lands a little above or below a control still reaches it.
+      const missed = await header.evaluate((el) =>
+        [...el.querySelectorAll<HTMLElement>("button, [data-testid=account-link]")]
+          .filter((control) => control.getBoundingClientRect().width > 0)
+          .filter((control) => {
+            const box = control.getBoundingClientRect();
+            const x = box.left + box.width / 2;
+            const middle = box.top + box.height / 2;
+            return [middle - 22, middle + 22].some(
+              (y) => !control.contains(document.elementFromPoint(x, y)),
+            );
+          })
+          .map((control) => control.textContent),
+      );
+      expect(missed).toEqual([]);
+    });
+  }
 
   test("pressing a menu item is visible without hover too", async ({ page }) => {
     await page.goto("/");
