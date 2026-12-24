@@ -94,7 +94,13 @@ export type IntakeRefusal =
    * hangs off it, taken together.
    */
   | { readonly code: "CHECK_TOO_LARGE"; readonly chars: number; readonly limit: number }
-  | { readonly code: "UNSUPPORTED_FORMAT"; readonly extension: string };
+  | { readonly code: "UNSUPPORTED_FORMAT"; readonly extension: string }
+  /** A `.zip` the browser would not hand over. */
+  | { readonly code: "FILE_UNREADABLE" }
+  /** A `.zip` that does not open, or holds no LaTeX file that starts a document. */
+  | { readonly code: "PROJECT_UNREADABLE" }
+  | { readonly code: "PROJECT_NO_MAIN" }
+  | { readonly code: "PROJECT_TOO_LARGE"; readonly limit: number };
 
 /** Checked before the file is read, so a 400 MB video is refused without being loaded. */
 export function refuseBySize(size: number): IntakeRefusal | null {

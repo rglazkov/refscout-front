@@ -196,6 +196,21 @@ export type BufferItem = {
   readonly options: CheckOptions;
   readonly extract: ExtractInfo;
   readonly localFindings: readonly LocalFinding[];
+  /** Set when the text was put together from a LaTeX project's archive. */
+  readonly project?: ProjectInfo;
+};
+
+/**
+ * Where a document assembled from a LaTeX project came from: the archive, its
+ * main file, how many of its files went into the text, and the files the main
+ * file includes that the archive did not hold - without them the check reads
+ * part of the work, so the card names them.
+ */
+export type ProjectInfo = {
+  readonly archive: string;
+  readonly main: string;
+  readonly joined: number;
+  readonly missing: readonly string[];
 };
 
 /**

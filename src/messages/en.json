@@ -104,7 +104,11 @@
       "jobTooLarge": "That would make {chars} characters in the buffer, and the limit is {limit}.",
       "checkTooLarge": "That would make {chars} characters for one check to read, counting the document and everything it reads alongside it, and the limit is {limit}.",
       "attachmentTooLarge": "{name} has {chars} characters, and a {slot} may have {limit}.",
-      "unsupported": "{name} is a .{extension} file, which is not read. Bring it as PDF, Word, .txt, .md, .tex, .bib or .gls, or paste the text."
+      "unsupported": "{name} is a .{extension} file, which is not read. Bring it as PDF, Word, .txt, .md, .tex, .bib, .gls or a LaTeX project in .zip, or paste the text.",
+      "fileUnreadable": "{name} could not be read. Choose the file again.",
+      "projectUnreadable": "{name} could not be opened as a .zip archive. Download the project again — in Overleaf: Menu, Download, Source.",
+      "projectNoMain": "{name} holds no .tex file that starts a document with \\documentclass. Add the main file to the archive, or bring the .tex files on their own.",
+      "projectTooLarge": "{name} unpacks to more than {limitMb} MB of LaTeX and bibliography files."
     },
     "paste": {
       "title": "Paste or type text",
@@ -317,6 +321,10 @@
       "instructions": "Instructions for Cite"
     },
     "lockedCheck": "{check} — {name} — locked, paid check",
+    "project": {
+      "joined": "Put together from {count, plural, one {# file} other {# files}} of {archive}; main file <mono>{main}</mono>.",
+      "missing": "{count, plural, one {# file the project includes is} other {# files the project includes are}} not in the archive, so the check reads the text without {count, plural, one {it} other {them}}: <mono>{files}</mono>."
+    },
     "local": {
       "BIB_DUPLICATE_KEY": "Two entries share the key <mono>{key}</mono>. Only one of them is what a citation reaches.",
       "BIB_UNREADABLE": "This file did not read as a bibliography, so nothing was checked here before the run. Open the text to see where it breaks — it is sent and checked as it is."

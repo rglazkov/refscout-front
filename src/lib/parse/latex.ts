@@ -34,16 +34,19 @@ type Node = {
 };
 
 export function readLatex(text: string): Reading {
+  const from = whereToRead(text);
+  if (from === null) return emptyReading();
+
   let root: Node;
   try {
-    root = getParser().parse(text);
+    root = getParser().parse(from === 0 ? text : text.slice(from));
   } catch {
     return unreadable();
   }
 
   const bibEntries: BibSpan[] = [];
   for (const bibliography of environments(root, "thebibliography")) {
-    bibEntries.push(...entriesOf(bibliography));
+    bibEntries.push(...entriesOf(bibliography, from));
   }
   if (bibEntries.length === 0) return emptyReading();
 
@@ -55,22 +58,80 @@ export function readLatex(text: string): Reading {
 }
 
 /**
+ * Where in the source the tree has to start for it to find every bibliography
+ * the whole tree would find, or null when there is nothing for it to find.
+ *
+ * The tree is the expensive part of reading a LaTeX file, and almost all of it
+ * is spent on prose. unified-latex makes a node of every word and remembers
+ * every attempt of its grammar at every position, so a dissertation of a
+ * million characters takes tens of seconds and gigabytes of short-lived
+ * objects to read in full - and this reading runs before the document's card
+ * appears and again after every edit. What it is asked for lives in one place:
+ * the `thebibliography` environment, which sits at the end of nearly every
+ * source that has one.
+ *
+ * - A source with no `\bibitem` written in it has no entry to map, whatever the
+ *   tree would say about it: a command is a node only where its name is
+ *   written. Most dissertations are of this kind, because their bibliography
+ *   is a `.bib` file of its own.
+ * - Otherwise the tree starts at the line of the first `\begin` that could open
+ *   a bibliography, and reads to the end. Starting at a line keeps a `%` written
+ *   earlier on that line in front of the parser. Nothing written above that line
+ *   changes which commands and environments the tree finds below it, with one
+ *   kind of exception: a verbatim construct, inside which
+ *   `\begin{thebibliography}` is only characters. unified-latex knows the ones
+ *   in `VERBATIM_OPENERS`. Where any of them is written above that line, the
+ *   whole source is read, as it always was.
+ */
+function whereToRead(text: string): number | null {
+  if (!text.includes("\\bibitem")) return null;
+
+  const name = text.indexOf("thebibliography");
+  if (name === -1) return null;
+
+  const begin = text.lastIndexOf("\\begin", name);
+  const line = text.lastIndexOf("\n", begin === -1 ? name : begin) + 1;
+  const above = text.slice(0, line);
+  return VERBATIM_OPENERS.some((opener) => above.includes(opener)) ? 0 : line;
+}
+
+/**
+ * How unified-latex's grammar opens a stretch it reads as characters rather
+ * than as LaTeX: the inline commands, whose delimiters may be on a later line,
+ * and the environments, whose name it reads straight after `\begin{`.
+ * `\mint` covers `\mintinline` as well.
+ */
+const VERBATIM_OPENERS: readonly string[] = [
+  "\\verb",
+  "\\lstinline",
+  "\\mint",
+  "\\begin{verbatim",
+  "\\begin{filecontents",
+  "\\begin{comment",
+  "\\begin{lstlisting",
+  "\\begin{minted",
+];
+
+/**
  * Where each `\bibitem` of one bibliography sits. An entry runs from its own
  * command to the next one, and the last runs to the end of what the environment
  * holds - which is how the environment is laid out on the page and how a reader
  * of the file understands it.
+ *
+ * `shift` is where in the source the tree began: its positions count from
+ * there, and the map counts from the start of the document.
  */
-function entriesOf(bibliography: Node): readonly BibSpan[] {
+function entriesOf(bibliography: Node, shift: number): readonly BibSpan[] {
   const items: { key: string; from: number }[] = [];
   for (const macro of macros(bibliography)) {
     if (macro.content !== "bibitem") continue;
     const key = firstMandatory(macro);
-    const from = macro.position?.start.offset;
-    if (key === undefined || from === undefined) continue;
-    items.push({ key, from });
+    const start = macro.position?.start.offset;
+    if (key === undefined || start === undefined) continue;
+    items.push({ key, from: start + shift });
   }
 
-  const end = lastOffset(bibliography);
+  const end = lastOffset(bibliography) + shift;
   return items.map((item, index) => ({
     key: item.key,
     from: asDocOffset(item.from),

@@ -3,12 +3,14 @@ import {
   isParseFailure,
   parseDocument,
   readBibliography,
+  readLatexProject,
   readStructure,
   writeBibliography,
   writeDocx,
   type BibliographyRequest,
   type ParseRequest,
   type Parsed,
+  type ProjectAnswer,
   type Reading,
 } from "@/lib/parse";
 
@@ -17,6 +19,8 @@ import {
   bibliographyCall,
   citationsCall,
   type parseCall,
+  projectCall,
+  type ProjectRequest,
   readCall,
   readyReply,
   type AssembleRequest,
@@ -48,10 +52,16 @@ type Work =
   | { readonly type: typeof readCall; readonly payload: ReadRequest }
   | { readonly type: typeof assembleCall; readonly payload: AssembleRequest }
   | { readonly type: typeof citationsCall; readonly payload: CitationsRequest }
-  | { readonly type: typeof bibliographyCall; readonly payload: BibliographyRequest };
+  | { readonly type: typeof bibliographyCall; readonly payload: BibliographyRequest }
+  | { readonly type: typeof projectCall; readonly payload: ProjectRequest };
 
 type Answer =
-  Parsed | Reading | Uint8Array<ArrayBuffer> | readonly CitationRecord[] | string;
+  | Parsed
+  | Reading
+  | Uint8Array<ArrayBuffer>
+  | readonly CitationRecord[]
+  | string
+  | ProjectAnswer;
 
 type Scope = {
   readonly addEventListener: (
@@ -94,6 +104,15 @@ scope.addEventListener("message", (event) => {
 
   if (event.data.type === bibliographyCall) {
     void writeBibliography(event.data.payload).then(done, failed);
+    return;
+  }
+
+  if (event.data.type === projectCall) {
+    try {
+      done(readLatexProject(event.data.payload.bytes));
+    } catch (cause) {
+      failed(cause);
+    }
     return;
   }
 

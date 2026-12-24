@@ -14,8 +14,15 @@ import {
   sourceFileOf,
   type IntakeRefusal,
 } from "@/lib/docs";
-import { type BufferItem, type FilledSlot, type SourceFormat } from "@/lib/domain";
+import {
+  type BufferItem,
+  type FilledSlot,
+  type ProjectInfo,
+  type SourceFormat,
+} from "@/lib/domain";
 import { newId } from "@/lib/webcrypto";
+
+import { expandProjects, holdsProject } from "./project";
 import { type ParseProgress } from "@/workers";
 import { totalChars, useBufferStore } from "@/stores";
 
@@ -40,6 +47,8 @@ import {
  * three-hundred-page PDF takes seconds, and those seconds belong on the card of
  * the document they are being spent on, with a button that stops them.
  */
+const NO_PROJECTS: ReadonlyMap<File, ProjectInfo> = new Map();
+
 export type RefusalNotice = { readonly name: string; readonly refusal: IntakeRefusal };
 
 /**
@@ -191,11 +200,20 @@ export function useIntake(): IntakeApi {
   );
 
   const addFiles = React.useCallback(
-    async (files: readonly File[]) => {
-      if (files.length === 0) return;
+    async (dropped: readonly File[]) => {
+      if (dropped.length === 0) return;
       setBusy(true);
       setRefusals([]);
       try {
+        // A LaTeX project's archive enters as the files it holds: the main
+        // file with its inclusions written in, and the bibliographies it names.
+        // Without one, the placeholders go up in this same turn.
+        const expanded = holdsProject(dropped)
+          ? await expandProjects(dropped)
+          : { files: dropped, projects: NO_PROJECTS, refusals: [] };
+        const { files, projects } = expanded;
+        if (expanded.refusals.length > 0) setRefusals([...expanded.refusals]);
+        if (files.length === 0) return;
         const { items } = useBufferStore.getState();
         // Counted over every text held in the browser. What hangs off a
         // document is not a row in the list, but it takes the same room: a
@@ -259,6 +277,10 @@ export function useIntake(): IntakeApi {
             continue;
           }
           await readInto(entry.placeholder.id, entry.file);
+          const project = projects.get(entry.file);
+          if (project !== undefined) {
+            useBufferStore.getState().setProject(entry.placeholder.id, project);
+          }
         }
       } finally {
         setBusy(false);

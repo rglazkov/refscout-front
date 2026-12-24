@@ -56,6 +56,39 @@ export function openContainer(
   readonly container: Uint8Array;
   readonly report: ArchiveReport;
 } {
+  const { parts, report } = unpack(bytes, (name) => WANTED.has(name), ceilings);
+  if (
+    parts["word/document.xml"] === undefined &&
+    parts["[Content_Types].xml"] === undefined
+  ) {
+    // Not a Word file at all, or a container whose main part is missing. Either
+    // way there is nothing here to convert.
+    throw new ParseFailure("DOCX_UNREADABLE");
+  }
+
+  return {
+    // Rebuilt stored rather than deflated: the converter reads it once, in this
+    // tab, and compressing bytes on their way from one function to another buys
+    // nothing.
+    container: zipSync(parts, { level: 0 }),
+    report,
+  };
+}
+
+/**
+ * Takes the entries `wanted` names out of an archive, under every ceiling in
+ * `limits.archive`, counted over what is really produced. It serves the Word
+ * container and the LaTeX project alike: both are a stranger's zip, and both
+ * are opened the same careful way.
+ */
+export function unpack(
+  bytes: Uint8Array,
+  wanted: (name: string) => boolean,
+  ceilings: typeof limits.archive = limits.archive,
+): {
+  readonly parts: Record<string, Uint8Array>;
+  readonly report: ArchiveReport;
+} {
   const parts: Record<string, Uint8Array> = {};
   let entries = 0;
   let unpacked = 0;
@@ -73,7 +106,7 @@ export function openContainer(
       });
       return;
     }
-    if (failure !== null || !WANTED.has(file.name)) return;
+    if (failure !== null || !wanted(file.name)) return;
 
     // The catalogue's own numbers, used for the cheap refusals: they cost
     // nothing to read and they turn away the obvious cases before a single
@@ -140,22 +173,7 @@ export function openContainer(
   }
 
   if (failure !== null) throw failure;
-  if (
-    parts["word/document.xml"] === undefined &&
-    parts["[Content_Types].xml"] === undefined
-  ) {
-    // Not a Word file at all, or a container whose main part is missing. Either
-    // way there is nothing here to convert.
-    throw new ParseFailure("DOCX_UNREADABLE");
-  }
-
-  return {
-    // Rebuilt stored rather than deflated: the converter reads it once, in this
-    // tab, and compressing bytes on their way from one function to another buys
-    // nothing.
-    container: zipSync(parts, { level: 0 }),
-    report: { entries, unpacked },
-  };
+  return { parts, report: { entries, unpacked } };
 }
 
 function join(chunks: readonly Uint8Array[], length: number): Uint8Array {

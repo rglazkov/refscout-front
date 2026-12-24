@@ -6,7 +6,7 @@
 import { type ResolveRequest, type ResolveResult } from "@/lib/anchor/resolve";
 import { type CitationRecord } from "@/lib/domain";
 import { type DiffResult } from "@/lib/diff/text";
-import { type BibliographyRequest } from "@/lib/parse";
+import { type BibliographyRequest, type ProjectAnswer } from "@/lib/parse";
 import { type Reading } from "@/lib/parse/reading";
 import { type ParseRequest, type Parsed, type PdfResources } from "@/lib/parse/types";
 import { publicPath } from "@/lib/public-path";
@@ -21,11 +21,13 @@ import {
   compressCall,
   diffCall,
   parseCall,
+  projectCall,
   readCall,
   reportCall,
   resolveCall,
   type AssembleRequest,
   type CitationsRequest,
+  type ProjectRequest,
   type ReadRequest,
 } from "./protocol";
 import { type ReportRequest } from "./report.worker";
@@ -270,6 +272,19 @@ export function readBibliographyOf(
     options,
   );
 }
+
+/**
+ * Puts a LaTeX project back together out of its archive, in the parsers' pool:
+ * a stranger's zip is opened in the box every other container is opened in.
+ */
+export function readProjectOf(
+  request: ProjectRequest,
+  options: RunOptions = {},
+): Promise<ProjectAnswer> {
+  return parser.ask<ProjectRequest, ProjectAnswer>(projectCall, request, options);
+}
+
+export { type ProjectAnswer };
 
 /**
  * Sets a bibliography in a citation style, or writes its entries out as

@@ -51,6 +51,21 @@ export function RefusalLine({ notice }: { readonly notice: RefusalNotice }) {
           })}
         </>
       );
+    case "FILE_UNREADABLE":
+      return <>{t("fileUnreadable", { name })}</>;
+    case "PROJECT_UNREADABLE":
+      return <>{t("projectUnreadable", { name })}</>;
+    case "PROJECT_NO_MAIN":
+      return <>{t("projectNoMain", { name })}</>;
+    case "PROJECT_TOO_LARGE":
+      return (
+        <>
+          {t("projectTooLarge", {
+            name,
+            limitMb: Math.round(refusal.limit / (1024 * 1024)),
+          })}
+        </>
+      );
     default:
       return <>{t("unsupported", { name, extension: refusal.extension })}</>;
   }

@@ -28,6 +28,12 @@ export {
   type TextStats,
 } from "./quality";
 export { openContainer, type ArchiveReport } from "./zip";
+export {
+  readLatexProject,
+  type LatexProject,
+  type ProjectAnswer,
+  type ProjectRefusal,
+} from "./project";
 export { parseText } from "./text";
 export { type Reading, emptyReading } from "./reading";
 export {

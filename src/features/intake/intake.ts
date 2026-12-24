@@ -40,6 +40,7 @@ import {
 } from "@/workers";
 
 import { assessText } from "./assess";
+import { bytesOf, UnreadableFile } from "./file-bytes";
 
 /**
  * Intake and extraction. This module takes a file and gives back the result of
@@ -137,7 +138,7 @@ export async function acceptFile(
   if (!parsed.ok) {
     return {
       ok: true,
-      item: failedItem({ id, file, format, failure: parsed.failure }),
+      item: failedItem({ id, file, format, ...parsed }),
       content: emptyContent(),
     };
   }
@@ -228,7 +229,7 @@ export async function acceptAttachmentFile(
     holdSourceFile(id, file);
     return {
       ok: true,
-      item: { ...failedItem({ id, file, format, failure: parsed.failure }), checks: [] },
+      item: { ...failedItem({ id, file, format, ...parsed }), checks: [] },
       content: emptyContent(),
     };
   }
@@ -325,12 +326,19 @@ async function read(
   file: File,
   format: SourceFormat,
   options: ExtractOptions,
-): Promise<{ ok: true; value: Parsed } | { ok: false; failure: ParseFailure }> {
+): Promise<
+  { ok: true; value: Parsed } | { ok: false; failure: ParseFailure; reason?: string }
+> {
   let bytes: Uint8Array;
   try {
-    bytes = new Uint8Array(await file.arrayBuffer());
-  } catch {
-    return { ok: false, failure: new ParseFailure("FILE_UNREADABLE") };
+    bytes = await bytesOf(file, options.signal);
+  } catch (cause) {
+    if (isParseFailure(cause)) return { ok: false, failure: cause };
+    return {
+      ok: false,
+      failure: new ParseFailure("FILE_UNREADABLE"),
+      ...(cause instanceof UnreadableFile ? { reason: cause.reason } : {}),
+    };
   }
 
   try {
@@ -369,10 +377,14 @@ function failedItem(input: {
   readonly file: File;
   readonly format: SourceFormat;
   readonly failure: ParseFailure;
+  /** What the browser called its refusal to hand the file over. */
+  readonly reason?: string;
 }): BufferItem {
   const { code, params } = input.failure;
   track("extract_failed", {
-    code: `PARSE_FAILED:${code}`,
+    // The browser's word for it goes along: "could not be read" is what the
+    // person needs, and which of several refusals it was is what we need.
+    code: `PARSE_FAILED:${code}${input.reason === undefined ? "" : `:${input.reason}`}`,
     context: { bytes: input.file.size, ...(params ?? {}) },
   });
   return {

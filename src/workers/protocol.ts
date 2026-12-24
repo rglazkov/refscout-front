@@ -78,6 +78,15 @@ export type CitationsRequest = { readonly text: string };
  */
 export const bibliographyCall = "bibliography" as const;
 
+/**
+ * Putting a LaTeX project back together out of its archive: the main file with
+ * its inclusions written in, and the bibliographies it names. It is here because
+ * opening a stranger's zip belongs in the box the other containers are opened in.
+ */
+export const projectCall = "project" as const;
+
+export type ProjectRequest = { readonly bytes: Uint8Array };
+
 export type ReadRequest = {
   readonly text: string;
   readonly format: SourceFormat;

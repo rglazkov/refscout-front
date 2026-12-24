@@ -11,6 +11,7 @@ import {
   type ExtractInfo,
   type FilledSlot,
   type LocalFinding,
+  type ProjectInfo,
   type ModuleId,
   type VenueRef,
   moduleIds,
@@ -89,6 +90,8 @@ export type BufferState = {
    * would be worse than none.
    */
   readonly setLocalFindings: (docId: string, findings: readonly LocalFinding[]) => void;
+  /** Where a document assembled from a LaTeX project's archive came from. */
+  readonly setProject: (docId: string, project: ProjectInfo) => void;
   /**
    * The finished document in place of the card that stood there while it was
    * being read. It is a replacement rather than a patch because extraction
@@ -260,6 +263,12 @@ export const useBufferStore = create<BufferState>()(
         const item = state.items.find((candidate) => candidate.id === docId);
         if (item === undefined) return;
         item.localFindings = castDraft(findings);
+      }),
+    setProject: (docId, project) =>
+      set((state) => {
+        const item = state.items.find((candidate) => candidate.id === docId);
+        if (item === undefined) return;
+        item.project = castDraft(project);
       }),
   })),
 );

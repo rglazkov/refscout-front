@@ -126,4 +126,52 @@ describe("a LaTeX source", () => {
     expect(reading.localFindings).toEqual([]);
     expect(reading.complete).toBe(true);
   });
+
+  it("maps a bibliography at the end of a long source to where it is in the whole source", () => {
+    const prose =
+      "A sentence of the argument, with a citation \\cite{smith2019}.\n\n".repeat(400);
+    const short = readLatex(TEX_WITH_BIBLIOGRAPHY);
+    const long = readLatex(prose + TEX_WITH_BIBLIOGRAPHY);
+    expect(long.bibEntries).toEqual(
+      short.bibEntries.map((entry) => ({
+        ...entry,
+        from: entry.from + prose.length,
+        to: entry.to + prose.length,
+      })),
+    );
+    for (const entry of long.bibEntries) {
+      expect((prose + TEX_WITH_BIBLIOGRAPHY).slice(entry.from)).toMatch(/^\\bibitem/);
+    }
+  });
+
+  it("does not map a bibliography that is commented out above the real one", () => {
+    const source = TEX_WITH_BIBLIOGRAPHY.replace(
+      "As shown",
+      "% \\begin{thebibliography}{9} \\bibitem{draft2018}\nAs shown",
+    );
+    const keys = readLatex(source).bibEntries.map((entry) => entry.key);
+    expect(keys).toEqual(["smith2019", "jones2020"]);
+  });
+
+  it("does not map a bibliography shown as an example in a verbatim block", () => {
+    const example = [
+      "\\begin{verbatim}",
+      "\\begin{thebibliography}{9}",
+      "\\bibitem{example2000} An example entry.",
+      "\\end{thebibliography}",
+      "\\end{verbatim}",
+      "",
+    ].join("\n");
+    const source = TEX_WITH_BIBLIOGRAPHY.replace("As shown", `${example}As shown`);
+    const keys = readLatex(source).bibEntries.map((entry) => entry.key);
+    expect(keys).toEqual(["smith2019", "jones2020"]);
+  });
+
+  it("does not map an example whose inline verbatim runs across lines", () => {
+    const example =
+      "See \\verb|\n\\begin{thebibliography}{9}\\bibitem{example2000}| above.\n";
+    const source = TEX_WITH_BIBLIOGRAPHY.replace("As shown", `${example}As shown`);
+    const keys = readLatex(source).bibEntries.map((entry) => entry.key);
+    expect(keys).toEqual(["smith2019", "jones2020"]);
+  });
 });
