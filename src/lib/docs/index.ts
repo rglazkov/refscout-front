@@ -42,11 +42,18 @@ export {
   downloadName,
   sanitizeDocumentName,
 } from "./names";
+export {
+  keepPrivateFields,
+  privateFieldNames,
+  returnPrivateFields,
+  withholdPrivateFields,
+} from "./private-fields";
 export { roleFromChecks, selfKind, type SelfKind } from "./role";
 export { placesOf, type PlaceSummary } from "./places";
 export { bibSpanOf, lineAt, lineOf, lineStarts, pageOf } from "./spans";
 export {
   clearSnapshots,
+  editedSinceSent,
   forgetSnapshot,
   observeSnapshots,
   recordSnapshot,

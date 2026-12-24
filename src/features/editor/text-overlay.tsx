@@ -34,6 +34,7 @@ import {
   countCodePoints,
   downloadFormatsOf,
   countWords,
+  keepPrivateFields,
   lineStarts,
   proposeChecks,
   recordEdits,
@@ -633,11 +634,19 @@ function OverlayBody({
     if (created === null || range === undefined || finding.replacement === undefined) {
       return;
     }
+    const from = Math.min(range.from, created.state.doc.length);
+    const to = Math.min(range.to, created.state.doc.length);
     created.dispatch({
       changes: {
-        from: Math.min(range.from, created.state.doc.length),
-        to: Math.min(range.to, created.state.doc.length),
-        insert: finding.replacement.value,
+        from,
+        to,
+        // The check was not shown the private fields of a bibliography, so the
+        // ones in this stretch are carried over rather than written over.
+        insert: keepPrivateFields(
+          created.state.doc.toString(),
+          { from, to },
+          finding.replacement.value,
+        ),
       },
     });
   };

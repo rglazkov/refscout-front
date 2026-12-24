@@ -83,6 +83,7 @@ export function writeView(view: StoredView): Promise<void> {
  */
 export type StoredSnapshot = {
   readonly textSha256: string;
+  readonly docSha256?: string;
   readonly cpLength: number;
   /** Written as ordinary numbers: a typed array does not survive every browser's structured clone of an old record. */
   readonly astral: readonly number[] | null;

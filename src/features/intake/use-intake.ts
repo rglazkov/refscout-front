@@ -9,6 +9,7 @@ import {
   holdSourceFile,
   refuseByCount,
   refuseBySize,
+  returnPrivateFields,
   sanitizeDocumentName,
   sourceFileOf,
   type IntakeRefusal,
@@ -40,6 +41,28 @@ import {
  * the document they are being spent on, with a button that stops them.
  */
 export type RefusalNotice = { readonly name: string; readonly refusal: IntakeRefusal };
+
+/**
+ * The bibliography BibCheck corrected, with the private fields put back. They
+ * were kept out of the copy the check was sent, and the file the person takes
+ * away has to be their whole file. They come from the document itself and from
+ * the bibliography attached to it, whichever of the two the check was run on.
+ */
+function withPrivateFields(input: {
+  readonly docId: string;
+  readonly module: string;
+  readonly format: SourceFormat;
+  readonly text: string;
+}): string {
+  if (input.module !== "bibcheck" || input.format !== "bib") return input.text;
+  const item = useBufferStore
+    .getState()
+    .items.find((candidate) => candidate.id === input.docId);
+  const original = [input.docId, item?.companions.bibcheck]
+    .flatMap((id) => (id === undefined ? [] : [docRegistry.get(id)?.text ?? ""]))
+    .join("\n\n");
+  return returnPrivateFields(original, input.text);
+}
 
 /**
  * What a check on this document already reads: the document itself and every
@@ -378,6 +401,7 @@ export function useIntake(): IntakeApi {
       readonly text: string;
     }) => {
       const id = artifactId(input.docId, input.module);
+      const text = withPrivateFields(input);
       const known = useBufferStore
         .getState()
         .items.some((candidate) => candidate.id === id);
@@ -386,8 +410,8 @@ export function useIntake(): IntakeApi {
       // all. A file the browser assembled from a changing selection does
       // change, and then the earlier one is left alone and a new text is made -
       // overwriting it would throw away whatever was corrected in it.
-      if (known && docRegistry.get(id)?.text === input.text) return id;
-      const { item, content } = await acceptArtifact(input);
+      if (known && docRegistry.get(id)?.text === text) return id;
+      const { item, content } = await acceptArtifact({ ...input, text });
       const fresh = known ? { ...item, id: newId() } : item;
       docRegistry.put(fresh.id, content);
       useBufferStore.getState().add(fresh);

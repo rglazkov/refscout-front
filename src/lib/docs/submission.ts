@@ -8,6 +8,7 @@ import {
 import { astralIndex } from "@/lib/anchor/units";
 
 import { forgetEdits } from "./edits";
+import { withholdPrivateFields } from "./private-fields";
 import { docRegistry } from "./registry";
 import { recordSnapshot } from "./snapshot";
 import { sha256Hex } from "./units";
@@ -20,7 +21,10 @@ import { sha256Hex } from "./units";
  *
  * The text goes out verbatim. Nothing is normalised on the way: the person gets
  * the file back, several checks look for exactly the characters a tidy-up would
- * remove, and every offset in the answer is counted over this string.
+ * remove, and every offset in the answer is counted over this string. The one
+ * thing kept back is what a reference manager wrote into a bibliography about
+ * the person rather than the work, and it is blanked in place, so the sent text
+ * and the document stay the same length and share every offset.
  */
 export type Submission = {
   readonly request: SubmitJobRequest;
@@ -56,7 +60,9 @@ export async function buildSubmission(
       ),
     ];
 
-    const textSha256 = await sha256Hex(content.text);
+    const text = withholdPrivateFields(content.text);
+    const textSha256 = await sha256Hex(text);
+    const docSha256 = text === content.text ? textSha256 : await sha256Hex(content.text);
     /*
      * One walk of the text answers both questions. The index says where the
      * characters that take two units of a string are, which is what an answer's
@@ -65,15 +71,15 @@ export async function buildSubmission(
      * only right because canonicalisation has already been through the text and
      * left no unpaired halves in it.
      */
-    const astral = astralIndex(content.text);
-    const cpLength = content.text.length - (astral?.length ?? 0);
+    const astral = astralIndex(text);
+    const cpLength = text.length - (astral?.length ?? 0);
     /*
      * Kept before the request is built, and kept for every document that goes
      * out. When the answer comes back declaring what the server counted over,
      * this is the only thing left to compare it with: the text itself may have
      * been corrected since, and its hash then answers a different question.
      */
-    recordSnapshot(item.id, { textSha256, cpLength, astral });
+    recordSnapshot(item.id, { textSha256, docSha256, cpLength, astral });
     // And the counting of what is typed from here on starts over: what has to
     // be caught up with is the edits made after this text left, not before.
     forgetEdits(item.id);
@@ -87,7 +93,7 @@ export async function buildSubmission(
       checks: item.checks,
       ...(uses.length === 0 ? {} : { uses }),
       options: item.options,
-      text: content.text,
+      text,
       textSha256,
       cpLength,
       // A venue whose requirements never arrived is not a venue for the check:

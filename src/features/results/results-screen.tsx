@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { checkIds } from "@/features/checks";
 import { cn } from "@/lib/cn";
+import { editedSinceSent } from "@/lib/docs";
 import {
   type Counts,
   type Job,
@@ -263,7 +264,8 @@ function DocumentResults({
    * right.
    */
   const movedUnderFindings =
-    item !== undefined && item.extract.sha256 !== document.textSha256;
+    item !== undefined &&
+    editedSinceSent(item.id, document.textSha256, item.extract.sha256);
 
   const volume =
     item !== undefined &&

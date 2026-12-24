@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/dialog";
 import { checkIds } from "@/features/checks";
 import { cn } from "@/lib/cn";
-import { withCompanions } from "@/lib/docs";
+import { editedSinceSent, withCompanions } from "@/lib/docs";
 import { type BufferItem, type Job, type ModuleId } from "@/lib/domain";
 import { useOnline } from "@/lib/offline";
 import { CheckToggle } from "@/features/buffer/check-toggle";
@@ -65,7 +65,9 @@ export function addableDocuments(
     const sent = job.status.documents.find((document) => document.docId === item.id);
     const available = checkIds().filter((module) => sent?.modules[module] === undefined);
     if (available.length === 0) return [];
-    const edited = sent !== undefined && sent.textSha256 !== item.extract.sha256;
+    const edited =
+      sent !== undefined &&
+      editedSinceSent(item.id, sent.textSha256, item.extract.sha256);
     return [{ item, available, edited }];
   });
 }

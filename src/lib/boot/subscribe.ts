@@ -91,6 +91,9 @@ export function watchState(): void {
         ? null
         : {
             textSha256: snapshot.textSha256,
+            ...(snapshot.docSha256 === undefined
+              ? {}
+              : { docSha256: snapshot.docSha256 }),
             cpLength: snapshot.cpLength,
             astral: snapshot.astral === null ? null : [...snapshot.astral],
           },

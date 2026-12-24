@@ -16,6 +16,12 @@
  */
 export type TextSnapshot = {
   readonly textSha256: string;
+  /**
+   * The hash of the document at that moment, which is another hash wherever
+   * something in it was kept back from the sent copy. A snapshot written before
+   * anything was kept back has none, and there the two are one.
+   */
+  readonly docSha256?: string;
   readonly cpLength: number;
   /**
    * The positions of the characters that take two units of a JavaScript string,
@@ -56,6 +62,25 @@ export function snapshotDocIds(): readonly string[] {
 
 export function snapshotOf(docId: string): TextSnapshot | undefined {
   return snapshots.get(docId);
+}
+
+/**
+ * Whether a document has been changed since the text a job names was sent.
+ *
+ * The job knows the sent copy by its hash and the card knows the document by
+ * its own, so the two are compared through the snapshot that holds both. A
+ * snapshot of another sending says nothing about this one, and then the hashes
+ * are compared as they are.
+ */
+export function editedSinceSent(
+  docId: string,
+  sentSha256: string,
+  documentSha256: string,
+): boolean {
+  const snapshot = snapshots.get(docId);
+  const then =
+    snapshot?.textSha256 === sentSha256 ? (snapshot.docSha256 ?? sentSha256) : sentSha256;
+  return then !== documentSha256;
 }
 
 /** Puts back what a previous session recorded as it sent each document. */
