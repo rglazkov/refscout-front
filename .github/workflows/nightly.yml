@@ -12,7 +12,17 @@ on:
 jobs:
   e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
+    # The browsers, their system libraries and the fonts the operating system
+    # draws text with all come from Playwright's own image, pinned to the
+    # version in package.json. The pictures of the screens are compared pixel
+    # by pixel, and the Linux ones in the repository were taken in this same
+    # image: a runner that drew a letter half a pixel differently would fail
+    # every picture without anything on the screen having changed. Both
+    # engines the suite declares are in it - Firefox is where the one defect
+    # this milestone shipped, a worker that would not start, was caught.
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -20,12 +30,6 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Browsers
-        # Both engines the suite declares. A project whose browser is missing
-        # fails before the application runs, and Firefox is where the one
-        # defect this milestone shipped - a worker that would not start -
-        # was caught.
-        run: npx playwright install --with-deps chromium firefox
       # `verify` is the build - which runs the checks first - followed by the
       # browser lane, and it is the same one command a person runs locally
       # before opening a pull request.
@@ -63,8 +67,12 @@ jobs:
   # standing one up is a repository setting and not a pull request.
   contract:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     if: ${{ vars.API_STAND_URL != '' }}
+    # The same image as above, for the same reason: this lane runs the whole
+    # suite, the pictures of the screens included.
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -72,9 +80,6 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Browsers
-        # Both engines, as above.
-        run: npx playwright install --with-deps chromium firefox
       # The same path the fast lane runs against the mock, pointed at the stand:
       # switching the source is a variable, and the application contains no
       # branch about which of the two answered.

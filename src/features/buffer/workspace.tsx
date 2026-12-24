@@ -100,25 +100,21 @@ export default function Workspace() {
   );
 
   /*
-   * The data source is started before the screen is drawn: a request that left
-   * before the mock was intercepting would go to the real address.
+   * The data source is started as the screen is drawn, and the screen does not
+   * wait for it. Every request waits for it instead, so none can leave for the
+   * real address before the mock is in control.
    *
-   * A source that will not start does not hold the screen back, and that is
-   * what makes the difference visible offline. Against the real server this
-   * call does nothing at all; against the mock it registers a worker, which
-   * needs the network - so a tab opened with no signal would otherwise sit at a
-   * blank screen with somebody's manuscript in the storage behind it. The
-   * screen appears either way, and what actually needs a server says so where
-   * it is pressed.
+   * Against the real server this call does nothing at all; against the mock it
+   * registers a service worker, and how long that takes is the browser's
+   * business - seconds on a busy machine, for ever with no network or a
+   * registration that never answers. A screen that waited for it was a blank
+   * tab for all that time, with somebody's manuscript in the storage behind
+   * it. Started here, it is usually in control before anybody presses
+   * anything; what actually needs a server says so where it is pressed.
    */
-  const [ready, setReady] = React.useState(false);
   React.useEffect(() => {
-    void startApiSource()
-      .catch(() => undefined)
-      .then(() => setReady(true));
+    void startApiSource().catch(() => undefined);
   }, []);
-
-  if (!ready) return null;
 
   return (
     <QueryClientProvider client={client}>

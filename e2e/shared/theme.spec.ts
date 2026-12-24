@@ -7,7 +7,7 @@ import { expect, test, type Page } from "@playwright/test";
  * ground.
  *
  * The test knows no colour values: it asks the page what the --background token
- * resolved to. Otherwise editing the palette would break the tests, and the
+ * resolved to. Otherwise editing a colour would break the tests, and the
  * colours would live in two places - in the tokens and here.
  */
 async function backgroundToken(page: Page): Promise<string> {
@@ -19,6 +19,33 @@ async function backgroundToken(page: Page): Promise<string> {
     probe.remove();
     return value;
   });
+}
+
+/**
+ * Waits until the page is served by the mock API's worker. A test build answers
+ * the API from a service worker, and the mock library reloads any tab that
+ * opens uncontrolled while its worker is already registered - which is exactly
+ * the second tab of a test that opens two. Acting before that reload has
+ * happened acts on a document that is about to be thrown away.
+ */
+async function settled(page: Page): Promise<void> {
+  // The reload can land while the question is being asked, and then the
+  // document being asked is gone before it answers. That is the reload this
+  // waits for, not a failure: the answer is "not yet", and the next poll asks
+  // the document that replaced it.
+  await expect
+    .poll(
+      () =>
+        page
+          .evaluate(() => navigator.serviceWorker.controller !== null)
+          .catch((error: unknown) => {
+            if (String(error).includes("Execution context was destroyed")) return false;
+            throw error;
+          }),
+      { timeout: 10_000 },
+    )
+    .toBe(true);
+  await page.waitForLoadState("load");
 }
 
 async function bodyBackground(page: Page): Promise<string> {
@@ -83,6 +110,7 @@ test.describe("theme", () => {
       await page.emulateMedia({ colorScheme: "light" });
       await page.goto("/");
     }
+    for (const page of [first, second]) await settled(page);
 
     await first
       .getByRole("group", { name: "Theme" })

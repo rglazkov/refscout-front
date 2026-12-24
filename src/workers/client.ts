@@ -65,6 +65,29 @@ const DEFAULT_TIMEOUT_MS = 120_000;
  */
 const START_TIMEOUT_MS = 3_000;
 
+/**
+ * Which way of starting a worker has answered in this browser, shared by every
+ * kind of worker that is handed the same one.
+ *
+ * Whether a module worker starts is a fact about the browser, not about the
+ * script: one that refuses the parser's refuses the resolver's as well. Without
+ * this every kind found that out on its own, paying the same three seconds of
+ * silence each - and the resolver pays them after an answer has arrived, so a
+ * card of findings stood without its places for that long on every browser
+ * that takes the fallback, after the parser had already found out.
+ *
+ * It decides only where a kind begins the first time it starts a worker: a way
+ * this browser has already refused is not offered again. Everything else is
+ * still each kind's own - how large its pool may grow, and the way it has
+ * proved for itself. The kinds sharing one must list their ways in the same
+ * order, because the verdict is a position in that list.
+ */
+export type StartingWay = { answered: number | null };
+
+export function startingWay(): StartingWay {
+  return { answered: null };
+}
+
 /** Whether a failure is the person's own decision rather than a defect. */
 function isCancellation(cause: unknown): boolean {
   return cause instanceof ParseFailure && cause.code === "CANCELLED";
@@ -148,6 +171,8 @@ export function createWorkerClient<Request, Result>(
   spawns: readonly (() => Worker)[],
   type: string,
   poolSize = 1,
+  /** What other kinds of worker have found out about this browser, if anything. */
+  browser: StartingWay = startingWay(),
 ): WorkerClient<Request, Result> {
   const pool: Instance[] = [];
   /*
@@ -342,6 +367,7 @@ export function createWorkerClient<Request, Result>(
           // This kind of worker starts in this browser, so the pool may grow.
           // Anybody who was made to wait for that answer is woken to ask again.
           proven = spawnIndex;
+          browser.answered = spawnIndex;
           wake();
           resolve(worker);
         };
@@ -381,7 +407,8 @@ export function createWorkerClient<Request, Result>(
       // A second instance only once a first has proved that this kind of worker
       // starts here at all.
       if (pool.length < poolSize && (proven !== null || pool.length === 0)) {
-        const index = proven ?? attempt;
+        // A way this browser refused for another kind is not asked again here.
+        const index = proven ?? Math.max(attempt, browser.answered ?? 0);
         const start = spawns[index];
         if (start === undefined) throw exhausted();
         return spawn(start, index, startTimeout(index));

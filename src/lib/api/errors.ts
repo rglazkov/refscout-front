@@ -81,7 +81,17 @@ export function isKnownErrorCode(code: string): code is ErrorCode {
   return (errorCodes as readonly string[]).includes(code);
 }
 
+/**
+ * The one failure that is ours to name: no answer came at all. It is no code of
+ * the server's, so it stands apart from the list, and it has a sentence of its
+ * own, because "check your connection" is advice and "the server refused" would
+ * be untrue.
+ */
+const NO_ANSWER = "NETWORK_FAILED";
+
 /** The dictionary key the interface looks the phrase up under. */
 export function messageKeyFor(code: string): string {
-  return isKnownErrorCode(code) ? `errors.codes.${code}` : "errors.unknown";
+  return isKnownErrorCode(code) || code === NO_ANSWER
+    ? `errors.codes.${code}`
+    : "errors.unknown";
 }

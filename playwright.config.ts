@@ -35,7 +35,33 @@ export default defineConfig({
   workers: 2,
   use: {
     baseURL: `http://localhost:${PORT}`,
-    trace: "on-first-retry",
+    /*
+     * A local run has no retries, so a trace recorded only on a retry is never
+     * recorded at all - and a failure that does not come back when the test is
+     * run again leaves nothing to find its cause in. Locally every test is
+     * traced and the trace is kept only when the test fails. CI retries once
+     * and records that retry, which is cheaper for the same evidence.
+     */
+    trace: process.env.CI ? "on-first-retry" : "retain-on-failure",
+  },
+  expect: {
+    /*
+     * Longer than the default of five seconds, which a busy machine reaches with
+     * nothing wrong. The page is painted at once and its controls follow when
+     * the scripts have run: about two seconds in the second engine on an idle
+     * machine, and three to five and a half when every core is taken, with the
+     * scripts still arriving the whole time. A passing check does not wait for
+     * this, so what the number decides is only how long a real absence takes to
+     * be called one.
+     */
+    timeout: 15_000,
+    /*
+     * A picture is compared with motion stopped and the caret hidden, at one
+     * pixel per CSS pixel: an animation caught halfway or a blinking caret is a
+     * difference nobody made, and a phone's device pixel ratio would make every
+     * picture four times the size for no extra information.
+     */
+    toHaveScreenshot: { animations: "disabled", caret: "hide", scale: "css" },
   },
   /*
    * The folder says who the test is for, and each project runs its own folder

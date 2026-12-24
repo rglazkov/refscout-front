@@ -73,8 +73,19 @@ export function registerShell(basePath: string): void {
   // The applied version takes the page with it, once. Reloading here rather
   // than leaving two versions of the code addressing one database is the whole
   // reason the update was made to wait in the first place.
+  //
+  // Only a page that was already served by a worker has an old version to
+  // leave. A page that had no worker at all is running the current code, and a
+  // worker that takes it over - the mock API's in a test build claims every
+  // open tab the moment it starts - must not reload it: that would throw away
+  // whatever the person did in the first seconds, a dropped file included.
+  let controlled = navigator.serviceWorker.controller !== null;
   let reloading = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!controlled) {
+      controlled = true;
+      return;
+    }
     if (reloading) return;
     reloading = true;
     window.location.reload();

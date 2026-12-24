@@ -63,6 +63,11 @@ describe("the dictionary of refusals covers the contract", () => {
     expect(dictionary.errors.unknown).not.toBe("");
   });
 
+  it("a request that never reached the server is not called a refusal", () => {
+    expect(messageKeyFor("NETWORK_FAILED")).toBe("errors.codes.NETWORK_FAILED");
+    expect(dictionary.errors.codes.NETWORK_FAILED).toContain("did not reach");
+  });
+
   it("a known code is looked up under its own key", () => {
     expect(messageKeyFor("RATE_LIMITED")).toBe("errors.codes.RATE_LIMITED");
   });

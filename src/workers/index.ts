@@ -10,7 +10,7 @@ import { type Reading } from "@/lib/parse/reading";
 import { type ParseRequest, type Parsed, type PdfResources } from "@/lib/parse/types";
 import { publicPath } from "@/lib/public-path";
 
-import { createWorkerClient, type RunOptions } from "./client";
+import { createWorkerClient, startingWay, type RunOptions } from "./client";
 import { type DiffRequest } from "./diff.worker";
 import { type CompressRequest, type CompressResult } from "./gzip";
 import {
@@ -126,6 +126,13 @@ const PARSE_POOL_SIZE = Math.max(
   Math.min(3, (globalThis.navigator?.hardwareConcurrency ?? 4) - 1),
 );
 
+/**
+ * Whether this browser runs a module worker, found out by whichever kind starts
+ * first and then known to all of them. Every kind below lists the module worker
+ * first and the classic script second, which is what lets the answer be shared.
+ */
+const browser = startingWay();
+
 const parser = createWorkerClient<ParseRequest, Parsed>(
   [
     () => new Worker(PARSE_WORKER, { type: "module" }),
@@ -133,6 +140,7 @@ const parser = createWorkerClient<ParseRequest, Parsed>(
   ],
   parseCall,
   PARSE_POOL_SIZE,
+  browser,
 );
 
 const compressor = createWorkerClient<CompressRequest, CompressResult>(
@@ -141,6 +149,8 @@ const compressor = createWorkerClient<CompressRequest, CompressResult>(
     () => new Worker(CLASSIC_GZIP_WORKER),
   ],
   compressCall,
+  1,
+  browser,
 );
 
 const comparator = createWorkerClient<DiffRequest, DiffResult>(
@@ -149,6 +159,8 @@ const comparator = createWorkerClient<DiffRequest, DiffResult>(
     () => new Worker(CLASSIC_DIFF_WORKER),
   ],
   diffCall,
+  1,
+  browser,
 );
 
 const resolver = createWorkerClient<ResolveRequest, ResolveResult>(
@@ -157,6 +169,8 @@ const resolver = createWorkerClient<ResolveRequest, ResolveResult>(
     () => new Worker(CLASSIC_RESOLVE_WORKER),
   ],
   resolveCall,
+  1,
+  browser,
 );
 
 const reporter = createWorkerClient<ReportRequest, Uint8Array<ArrayBuffer>>(
@@ -165,6 +179,8 @@ const reporter = createWorkerClient<ReportRequest, Uint8Array<ArrayBuffer>>(
     () => new Worker(CLASSIC_REPORT_WORKER),
   ],
   reportCall,
+  1,
+  browser,
 );
 
 /**

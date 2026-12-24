@@ -143,7 +143,18 @@ async function facesInside(bytes: Uint8Array): Promise<readonly Uint8Array[]> {
   return programs;
 }
 
-describe("the report comes out as a PDF somebody can read", () => {
+/*
+ * Every case here writes a complete file and most read it back, and that is
+ * CPU work of a fixed size: embedding the four whole faces means compressing
+ * nearly a megabyte of font programs, about half a second on an idle machine,
+ * and the first case also loads the reader. When the checks share the machine
+ * with a build or a second test run, the same case takes several times as long
+ * - fourteen seconds has been measured for the first one with every core
+ * oversubscribed twice over. The runner's default of five seconds is a budget
+ * for tests that do no such work, so these carry one sized to theirs. It is
+ * still a limit, and a writer that hangs still fails the run.
+ */
+describe("the report comes out as a PDF somebody can read", { timeout: 60_000 }, () => {
   it("is set in the four faces the worker was given", () => {
     // Without this the list above could match nothing and every case below
     // would be testing a report with no faces in it at all.
@@ -317,7 +328,9 @@ describe("the report comes out as a PDF somebody can read", () => {
     expect(pages).toBeGreaterThan(100);
     expect(text).toContain("Finding number 1");
     expect(text).toContain("Finding number 3000");
-  }, 120_000);
+    // Over a hundred pages written and read back: about half a minute on an
+    // idle machine, and three times that on a loaded one.
+  }, 300_000);
 
   it("carries faces that can actually draw the letters, not only name them", async () => {
     /*

@@ -46,6 +46,7 @@ const NOT_PRECACHED = [
   "workers/**",
   "pdfjs/**",
   "mockServiceWorker.js",
+  "mock-api-worker.js",
   "**/*.map",
   "**/*.txt",
 ];
@@ -135,7 +136,12 @@ try {
    * the size alone would not say which of them had come along.
    */
   const written = readFileSync(destination, "utf8");
-  const smuggled = ["/workers/", "/pdfjs/", "mockServiceWorker"].filter(
+  const smuggled = [
+    "/workers/",
+    "/pdfjs/",
+    "mockServiceWorker",
+    "mock-api-worker",
+  ].filter(
     (path) => written.includes(`"url":"${path}`) || written.includes(`url: "${path}`),
   );
   if (smuggled.length > 0) {

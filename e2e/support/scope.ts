@@ -21,10 +21,10 @@ import type { BrowserContext } from "@playwright/test";
  * Refusing the registration rather than unregistering afterwards is what makes
  * it stick: the mock is started once per document, so a page that is reloaded
  * would otherwise put it straight back. The refusal is a rejection rather than
- * a promise left pending, and the difference is the whole screen: a source that
- * will not start is something the application is built to carry on without, but
- * one that never answers holds the workspace at nothing drawn, with somebody's
- * manuscript in the storage behind it.
+ * a promise left pending, and the difference is every request the page makes:
+ * each of them waits for the source to be in control, so a source that will not
+ * start lets them go at once, while one that never answers holds each of them
+ * for its whole ceiling.
  *
  * A test that needs the mock first can bring its document in and call this
  * before it takes the scope: pages already open are covered as well as the ones
@@ -44,7 +44,7 @@ export async function keepTheMockOffTheScope(context: BrowserContext): Promise<v
       url: string | URL,
       options?: RegistrationOptions,
     ) =>
-      String(url).includes("mockServiceWorker")
+      String(url).includes("mock-api-worker")
         ? Promise.reject(
             new Error("the shell holds this scope for the length of this test"),
           )

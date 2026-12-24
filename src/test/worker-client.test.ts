@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { isParseFailure } from "@/lib/parse/failure";
-import { createWorkerClient } from "@/workers/client";
+import { createWorkerClient, startingWay } from "@/workers/client";
 import { type WorkerCall, type WorkerReply } from "@/workers/protocol";
 
 /**
@@ -117,6 +117,39 @@ describe("finding a worker to run on", () => {
     const second = client.run("second", { timeoutMs: 60_000 });
     await pass(600);
     await expect(second).resolves.toBe("read");
+  });
+
+  it("a way the browser refused for one kind of worker is not asked again by another", async () => {
+    // The parser finds out that module workers stay silent here. The resolver,
+    // started after it, goes straight to the way that answered - its places
+    // would otherwise wait three more seconds behind a question already settled.
+    const browser = startingWay();
+    let askedSilent = 0;
+    const counted = () => {
+      askedSilent += 1;
+      return silent();
+    };
+    const parser = createWorkerClient<string, string>(
+      [counted, slow(500)],
+      "parse",
+      1,
+      browser,
+    );
+    const read = parser.run("a document", { timeoutMs: 60_000 });
+    await pass(5_000);
+    await expect(read).resolves.toBe("read");
+    expect(askedSilent).toBe(1);
+
+    const resolver = createWorkerClient<string, string>(
+      [counted, slow(500)],
+      "resolve",
+      1,
+      browser,
+    );
+    const placed = resolver.run("an answer", { timeoutMs: 60_000 });
+    await pass(600);
+    await expect(placed).resolves.toBe("read");
+    expect(askedSilent).toBe(1);
   });
 
   it("stops waiting for a worker to say hello when the person says stop", async () => {

@@ -11,11 +11,22 @@ on:
 jobs:
   guard:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
+    # The browser lane below includes the pictures of the screens, so it runs
+    # in the same Playwright image as the nightly lane, where the Linux
+    # pictures were taken. The image carries both engines but not git, which
+    # the step that reads the diff of the lock file needs.
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
     steps:
+      - name: Git
+        run: apt-get update && apt-get install -y --no-install-recommends git
       - uses: actions/checkout@v7
         with:
           fetch-depth: 2
+      # The checkout belongs to a different user than the container's root,
+      # and git refuses to read a repository it does not own.
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -33,10 +44,6 @@ jobs:
         run: npm ci
       - if: steps.touched.outputs.run == 'true'
         run: npm run build
-      - if: steps.touched.outputs.run == 'true'
-        name: Browsers
-        # Both engines the suite declares, as in the nightly lane.
-        run: npx playwright install --with-deps chromium firefox
       - if: steps.touched.outputs.run == 'true'
         # `npm run build` above has already run the corpus - it is part of the
         # fast tests - so what is left here is the browser lane, where the

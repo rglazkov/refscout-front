@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { READING_MS } from "../support/reading";
+import { keepTheMockOffTheScope } from "../support/scope";
 
 /**
  * The application without a network, asked of the cache.
@@ -26,15 +27,13 @@ const SHELL = "/sw.js";
 test.describe("the shell without a network", () => {
   test("the shell keeps everything a page is made of", async ({ page, context }) => {
     /*
-     * Automatic reports off for this context, and it is the scope that needs
-     * it rather than the privacy of a test. A batch falling due starts the mock
-     * to find out which server to send to, the mock registers its own worker at
-     * this same scope, and a scope belongs to one worker - so the shell under
-     * test would be replaced from underneath it by something the test never
-     * asked for. Which is the same fact the product acts on by registering the
-     * shell only where the mock is absent.
+     * The mock is kept off the scope, because it would otherwise take it on this
+     * page too: the account control in the header asks who is here, and the first
+     * request starts the mock. `ready` resolves for whichever worker holds the
+     * scope first, so with the mock there it can answer while the shell is still
+     * filling its cache.
      */
-    await context.addInitScript(() => localStorage.setItem("telemetry", "off"));
+    await keepTheMockOffTheScope(context);
 
     await page.goto("/privacy/");
     await page.evaluate(async (script) => {

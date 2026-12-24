@@ -27,7 +27,6 @@ const AccountScreen = dynamic(
 export function AccountMount() {
   const locale = useLocale();
   const [messages, setMessages] = React.useState<AbstractIntlMessages | null>(null);
-  const [ready, setReady] = React.useState(false);
   // One client for this screen. It holds the session and the answer about
   // access, and both are the server's state rather than the browser's.
   const [client] = React.useState(
@@ -49,13 +48,15 @@ export function AccountMount() {
     };
   }, [locale]);
 
-  // The data source is started before the screen is drawn: a request that left
-  // before the mock was intercepting would go to the real address.
+  // The data source is started as the screen is drawn, and the screen does not
+  // wait for it: every request waits for it instead, so none leaves for the
+  // real address early, while a mock slow to start - or one that never does -
+  // is no longer a page with nothing on it.
   React.useEffect(() => {
-    void startApiSource().then(() => setReady(true));
+    void startApiSource().catch(() => undefined);
   }, []);
 
-  if (messages === null || !ready) return null;
+  if (messages === null) return null;
 
   return (
     <NextIntlClientProvider locale={locale} messages={messages}>

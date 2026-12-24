@@ -20,6 +20,7 @@ import { COMPRESS_ABOVE_BYTES, compressBody } from "@/workers";
 import { requestArrived, requestFailed } from "@/lib/offline";
 
 import { ApiError, NetworkError } from "./errors";
+import { apiSourceToWaitFor } from "./source";
 import {
   fromSubmitJobRequest,
   toEntitlements,
@@ -113,6 +114,37 @@ type Requested = {
   readonly timeoutMs?: number;
 } & Options;
 
+/**
+ * Waits until the data source is in control of the tab, on the request's own
+ * clocks.
+ *
+ * This is where the waiting for the mock happens, rather than before the screen
+ * is drawn: a request that left earlier would go to the real address, but a
+ * screen that waited showed nothing at all for as long as the mock took to
+ * start - and starting it means registering a service worker, which takes as
+ * long as the browser takes. "Stop" and the request's ceiling reach this wait
+ * as they reach the request, so a mock that never starts costs a request its
+ * ceiling and nothing more. A mock that fails to start is not waited on: the
+ * request goes, and meets whatever is at the address, as it would with no
+ * network.
+ */
+function inControl(source: Promise<void>, signal: AbortSignal): Promise<void> {
+  return new Promise<void>((resolve, reject) => {
+    if (signal.aborted) {
+      reject(signal.reason as Error);
+      return;
+    }
+    const onAbort = (): void => reject(signal.reason as Error);
+    signal.addEventListener("abort", onAbort, { once: true });
+    void source
+      .catch(() => undefined)
+      .then(() => {
+        signal.removeEventListener("abort", onAbort);
+        resolve();
+      });
+  });
+}
+
 async function send(requested: Requested): Promise<Response> {
   const headers = new Headers({ Accept: "application/json" });
   if (requested.body !== undefined) headers.set("Content-Type", "application/json");
@@ -143,6 +175,9 @@ async function send(requested: Requested): Promise<Response> {
     requested.signal === undefined
       ? timeout
       : AbortSignal.any([requested.signal, timeout]);
+
+  const source = apiSourceToWaitFor();
+  if (source !== null) await inControl(source, signal);
 
   const init: RequestInit = {
     method: requested.method,

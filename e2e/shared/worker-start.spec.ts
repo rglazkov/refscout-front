@@ -187,3 +187,115 @@ test("the workers ship without their source maps", async ({ request }) => {
   const map = await request.get("/workers/parse.worker.js.map");
   expect(map.status()).toBe(404);
 });
+
+/**
+ * Every request the mock's service worker takes is handed to the page, and the
+ * page is told about it with a message. That message is what this test listens
+ * for, so what it collects is exactly what the mock took.
+ */
+function recordWhatTheMockTakes(): void {
+  const taken: string[] = [];
+  (window as unknown as { taken: string[] }).taken = taken;
+  // A page that is not on a document yet has no service workers to speak of.
+  if (!("serviceWorker" in navigator)) return;
+  navigator.serviceWorker.addEventListener("message", (event: MessageEvent) => {
+    const data = event.data as { type?: unknown; payload?: { url?: unknown } } | null;
+    if (data?.type === "REQUEST" && typeof data.payload?.url === "string") {
+      taken.push(new URL(data.payload.url).pathname);
+    }
+  });
+}
+
+/**
+ * The mock answers the API and nothing else, and the files a worker is built
+ * from are the case that makes this more than tidiness.
+ *
+ * A module worker fetches the files it imports before it has started, and
+ * those requests are its own. The mock's worker, handed one, asks the browser
+ * which tab it came from, and Firefox answers that question about a worker
+ * only once the worker has started - which it cannot do until those very files
+ * arrive. So in Firefox the module worker never started while the mock was
+ * running, and every first document waited out the silence before the larger
+ * fallback build was fetched in its place.
+ *
+ * No engine this suite drives can show that wait itself: the driver's Firefox
+ * builds a module worker as a classic one, and Chromium answers the question at
+ * once. What every engine can show is whether the mock took such a request at
+ * all - and with none taken, there is nothing to wait on.
+ */
+test("the mock leaves the files the page and its workers are built from to the network", async ({
+  page,
+}) => {
+  await page.addInitScript(recordWhatTheMockTakes);
+  await page.goto("/");
+
+  const taken = (): Promise<string[]> =>
+    page
+      .evaluate(() => (window as unknown as { taken: string[] }).taken)
+      // A document that is being replaced has nothing to say yet.
+      .catch(() => []);
+
+  // The mock is in control, and the recording works: the first screen's own
+  // question about the plan went to it.
+  await expect
+    .poll(async () => (await taken()).includes("/entitlements"), { timeout: 20_000 })
+    .toBe(true);
+
+  // A document read, so the parse worker and the files it imports are fetched
+  // while the mock is in control.
+  await page.getByTestId("file-input").setInputFiles({
+    name: "paper.tex",
+    mimeType: "text/plain",
+    buffer: Buffer.from(MANUSCRIPT, "utf8"),
+  });
+  await expect(page.getByTestId("document-card")).toContainText("characters", {
+    timeout: 60_000,
+  });
+
+  const files = (await taken()).filter((path) =>
+    /^\/(workers|_next|pdfjs|fonts)\//.test(path),
+  );
+  expect(files).toEqual([]);
+});
+
+/**
+ * The mock's own worker is a worker that has to start too, and the first
+ * screen no longer waits for it.
+ *
+ * It used to: the screen was not drawn until the mock was in control, so that
+ * no request could leave for the real address before it. A mock slow to start,
+ * or one whose registration never answered, was a tab with nothing in it - on a
+ * deployment that runs on the mock, the first thing a visitor saw. Now the
+ * screen is drawn at once and the requests are what wait, so the guarantee is
+ * kept where it matters and a document can be read in the meantime.
+ */
+test("the first screen is drawn while the mock has still not started", async ({
+  page,
+}) => {
+  const left: string[] = [];
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (/^\/(entitlements|auth\/|jobs)/.test(path)) left.push(path);
+  });
+  // A registration that never answers: the mock never takes control.
+  await page.addInitScript(() => {
+    if (!("serviceWorker" in navigator)) return;
+    navigator.serviceWorker.register = () =>
+      new Promise<ServiceWorkerRegistration>(() => undefined);
+  });
+
+  await page.goto("/");
+  await expect(page.getByTestId("drop-zone")).toBeVisible();
+
+  await page.getByTestId("file-input").setInputFiles({
+    name: "paper.tex",
+    mimeType: "text/plain",
+    buffer: Buffer.from(MANUSCRIPT, "utf8"),
+  });
+  await expect(page.getByTestId("document-card")).toContainText("characters", {
+    timeout: 60_000,
+  });
+
+  // And nothing meant for the API went to the address behind it meanwhile.
+  expect(left).toEqual([]);
+});
