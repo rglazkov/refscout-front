@@ -100,9 +100,11 @@ describe("what is proposed is read from the content", () => {
     expect(selfKind("tex", "latex")).toBe("other");
   });
 
-  it("a LaTeX manuscript gets PreSubmit and Cite, and BibCheck when it carries a bibliography", () => {
+  it("a LaTeX manuscript gets BibCheck, PreSubmit and Cite", () => {
+    // BibCheck with or without a bibliography command: a visitor may run it,
+    // and the two others need an account.
     const bare = "\\documentclass{article}\n\\begin{document}Hello\\end{document}";
-    expect(proposeChecks(bare, "tex")).toEqual(["presubmit", "cite"]);
+    expect(proposeChecks(bare, "tex")).toEqual(["bibcheck", "presubmit", "cite"]);
 
     const withBibliography = `${bare}\n\\bibliography{refs}`;
     expect(proposeChecks(withBibliography, "tex")).toEqual([
@@ -118,11 +120,33 @@ describe("what is proposed is read from the content", () => {
     expect(proposeChecks(gls, "gls")).toEqual(["glossary"]);
   });
 
-  it("markdown with headings is a manuscript, and plain prose is not", () => {
-    expect(proposeChecks("# Title\n\nText.", "md")).toEqual(["presubmit", "cite"]);
-    // Long prose with no markup is most often a venue's requirements pasted in,
-    // and that is an input to a check rather than a check: nothing is ticked.
-    expect(proposeChecks("Manuscripts must be anonymised.", "txt")).toEqual([]);
+  it("markdown with headings is a manuscript", () => {
+    expect(proposeChecks("# Title\n\nText.", "md")).toEqual([
+      "bibcheck",
+      "presubmit",
+      "cite",
+    ]);
+  });
+
+  it("every text that is brought in has the reference check ticked", () => {
+    // A PDF and a Word file: BibCheck reads their reference list, and it is the
+    // one check of the three a visitor can run.
+    expect(
+      proposeChecks("Some text. References [1] A. Author. A title. 2020.", "pdf"),
+    ).toEqual(["bibcheck", "presubmit", "cite"]);
+    expect(proposeChecks("Some text.", "docx")).toEqual([
+      "bibcheck",
+      "presubmit",
+      "cite",
+    ]);
+    // A pasted reference list is plain text with no markup at all.
+    const list =
+      "[1] A. Vaswani et al. Attention is all you need. NeurIPS, 2017.\n" +
+      "[2] Y. LeCun, Y. Bengio, G. Hinton. Deep learning. Nature, 2015.";
+    expect(proposeChecks(list, "txt")).toEqual(["bibcheck"]);
+    expect(proposeChecks(list, "typed")).toEqual(["bibcheck"]);
+    // Nothing is proposed on a text with nothing in it.
+    expect(proposeChecks("  \n", "txt")).toEqual([]);
   });
 });
 

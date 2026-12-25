@@ -14,12 +14,16 @@ import {
  * Nothing here forbids anything. Every check is available on every document -
  * the automatic proposal decides what to suggest and never what to allow. A row
  * of the table only says which boxes start ticked.
+ *
+ * One box starts ticked on every text there is: BibCheck. It is the check a
+ * person comes for, it is free for everybody, and it reads a reference list out
+ * of a PDF, a Word file or a pasted list as well as out of a `.bib` - so a
+ * document that arrives with nothing ticked, or with only the checks that need
+ * an account, is a button that cannot run for no reason the person can see.
  */
 const BIBTEX_ENTRY =
   /^\s*@(article|inproceedings|book|incollection|misc|phdthesis|techreport)\s*\{/im;
 const LATEX_CLASS = /\\documentclass\s*(\[[^\]]*\])?\s*\{/;
-const LATEX_BIBLIOGRAPHY =
-  /\\(bibliography|addbibresource|printbibliography|begin\{thebibliography\})/;
 const LATEX_ACRONYM = /\\(newacronym|newglossaryentry|acrshort|acrlong)\b/g;
 const MARKDOWN_HEADING = /^#{1,6}\s+\S/m;
 
@@ -92,20 +96,20 @@ export function proposeChecks(text: string, format: SourceFormat): readonly Modu
   if (isManuscript) {
     proposed.add("presubmit");
     proposed.add("cite");
-    if (LATEX_BIBLIOGRAPHY.test(text)) proposed.add("bibcheck");
   }
 
   // A glossary is a file where acronym declarations are what the file is made
   // of, rather than a manuscript that happens to declare three of them.
-  if (acronyms > 0 && (format === "gls" || (!isManuscript && acronyms >= 3))) {
-    proposed.add("glossary");
-  }
+  const isGlossary =
+    acronyms > 0 && (format === "gls" || (!isManuscript && acronyms >= 3));
+  if (isGlossary) proposed.add("glossary");
 
-  if (isBibliography) proposed.add("bibcheck");
+  // Every text with something in it is checked for its references: a
+  // manuscript, a bibliography, and a pasted list that is neither. The one
+  // exception is a glossary file, which holds no references at all - unless it
+  // is a bibliography as well.
+  if (isBibliography || (!isGlossary && text.trim() !== "")) proposed.add("bibcheck");
 
-  // Plain prose with no markup at all is most often a venue's requirements
-  // pasted in, and that is not a check but an input to one: nothing is ticked,
-  // and the person says on the card what the document is for.
   return moduleIds.filter((id) => proposed.has(id));
 }
 
