@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { AccountLinkMount } from "@/components/shell/account-link-mount";
 import { SiteNavLinks, SiteNavMenu } from "@/components/shell/site-nav";
 import { ThemeToggle } from "@/components/shell/theme-toggle";
-import { Logo, site } from "@/lib/brand";
+import { Logo, site, Wordmark } from "@/lib/brand";
 import { type Locale } from "@/lib/i18n";
 import { localizedPath } from "@/lib/seo";
 
@@ -37,17 +37,20 @@ export function SiteHeader({ locale }: { readonly locale: Locale }) {
     <header className="sticky top-2 z-40 mx-auto mt-2 flex h-14 w-[calc(100%-1rem)] max-w-6xl items-center gap-2 rounded-full border border-border/70 bg-background/20 ps-3 pe-1.5 backdrop-blur-[18px] backdrop-saturate-[1.4] nav:top-2.5 nav:mt-3 nav:w-[calc(100%-1.75rem)] nav:gap-4 nav:ps-4 dark:bg-background/60">
       <Link
         href={localizedPath("/", locale)}
-        className="flex shrink-0 items-center gap-2 rounded-full text-lg font-semibold tracking-tight"
+        className="flex shrink-0 items-center rounded-full"
       >
-        <Logo
-          className="size-7 text-primary nav:size-8"
-          title={t("home", { brandName: site.name })}
-        />
         {/* On the narrowest phones the mark stands alone. The name and three
             controls set far enough apart to be hit do not fit there together,
-            and the name is the one of them nobody has to press. The mark's own
-            title still names the link. */}
-        <span className="max-[374px]:hidden">{site.name}</span>
+            and the name is the one of them nobody has to press. Whichever of
+            the two is shown, its own title names the link. */}
+        <Wordmark
+          className="h-8 w-auto text-primary max-[374px]:hidden nav:h-9"
+          title={t("home", { brandName: site.name })}
+        />
+        <Logo
+          className="size-8 text-primary min-[375px]:hidden"
+          title={t("home", { brandName: site.name })}
+        />
       </Link>
 
       <SiteNavLinks />

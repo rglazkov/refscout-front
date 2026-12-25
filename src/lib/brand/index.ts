@@ -17,4 +17,4 @@ export function absoluteUrl(path: string): string {
   return `${site.url}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
-export { Logo } from "./logo";
+export { Logo, Wordmark } from "./logo";

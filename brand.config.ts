@@ -10,6 +10,7 @@
  * because staging and production differ.
  */
 export const brand = {
+  /** Also drawn as outlines in brand.wordmark.ts; a new name needs a new drawing. */
   name: "RefScout",
   supportEmail: "support@refscout.app",
   /** The public server an AI assistant connects to. */
@@ -34,7 +35,6 @@ export const brand = {
    * cannot hold a CSS variable any more than a <meta> tag can - which is the
    * same reason themeColor is written out above. The two values are the light
    * theme's --primary and --primary-foreground, and a test holds them to it.
-   * The icon is a file made once, at build time.
    * One image serves both themes: the tile carries its own ground, so it does
    * not depend on the colour of the tab strip behind it.
    */
