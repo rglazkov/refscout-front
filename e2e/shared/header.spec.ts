@@ -28,6 +28,11 @@ test.describe("wide screen", () => {
 
   test("the theme switch and the account stand apart", async ({ page }) => {
     await page.goto("/");
+    // The link the page arrives with is replaced once the session is known, and
+    // a link that is being replaced has no place on the page to measure.
+    await expect(page.locator("header").getByTestId("account-link")).toHaveText(
+      "Account",
+    );
     const theme = await page.getByRole("group", { name: "Theme" }).boundingBox();
     const account = await page
       .locator("header")
