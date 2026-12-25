@@ -148,7 +148,10 @@ test("Show all opens the group into a row for every finding, and nothing is lost
   page,
 }) => {
   const card = await toOpenedCard(page);
-  const rows = card.getByTestId("finding-rows").locator(":scope > li");
+  // The only open list on the page, found by its own name. Looking for it inside
+  // the card that says "BibCheck" would read the text of every row on each poll,
+  // on the very thread that is drawing them.
+  const rows = page.getByTestId("finding-rows").locator(":scope > li");
 
   await card.getByTestId("show-all").click();
   // The rows the group became are where it was, and the first of them has the
@@ -157,11 +160,18 @@ test("Show all opens the group into a row for every finding, and nothing is lost
   const first = rows.nth(2);
   await expect(first).toContainText("A citation has no entry in the bibliography");
   await expect(first.getByRole("button").first()).toBeFocused();
+
+  // A row carries its panel from the first time it is opened, and opens at once
+  // however many rows are still being drawn after it.
+  await expect(page.getByTestId("issue-quote")).toHaveCount(0);
+  await page.keyboard.press("Enter");
+  await expect(first.getByRole("button", { name: "Fixed" })).toBeVisible();
   // It is the first citation of the manuscript, once its place has been worked
   // out on the text - which, for this many findings, takes the resolver a while.
   await expect(first.getByTestId("issue-quote")).toContainText(/\\cite\{gap1\}(?!\d)/, {
     timeout: 30_000,
   });
+  await expect(page.getByTestId("issue-quote")).toHaveCount(1);
 
   // Every finding the check returned is a row of its own once the list has
   // finished drawing.

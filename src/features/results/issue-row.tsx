@@ -4,7 +4,6 @@ import * as React from "react";
 import {
   BanIcon,
   CheckCheckIcon,
-  ChevronRightIcon,
   CopyIcon,
   ExternalLinkIcon,
   PencilIcon,
@@ -22,6 +21,7 @@ import {
   type CheckedReference,
   type Issue,
   type ModuleId,
+  type Place,
 } from "@/lib/domain";
 import { useWording } from "@/lib/i18n";
 import { fixedKey, useJobStore, useUiStore } from "@/stores";
@@ -61,11 +61,8 @@ export const IssueRow = React.memo(function IssueRow({
   const key = fixedKey(docId, module, issue.issueId);
   const open = useUiStore((state) => state.openIssues[key] === true);
   const toggleIssue = useUiStore((state) => state.toggleIssue);
-  const openOverlay = useUiStore((state) => state.openOverlay);
   const marked = useJobStore((state) => state.fixed[key] === true);
   const ignored = useJobStore((state) => state.ignored[key] === true);
-  const toggleFixed = useJobStore((state) => state.toggleFixed);
-  const toggleIgnored = useJobStore((state) => state.toggleIgnored);
   const severityLabel =
     issue.severity === "critical"
       ? t("severityName.critical")
@@ -82,26 +79,13 @@ export const IssueRow = React.memo(function IssueRow({
    */
   const resolved = useIssuePlaces(docId, module, issue.issueId);
   const places = React.useMemo(() => placesOf(resolved), [resolved]);
-  /**
-   * The place the editor opens at: the one a proposed replacement is for, since
-   * that is where it can be put in, and otherwise the first that can be reached.
-   */
-  const replacement = issue.actions.find((action) => action.kind === "replace");
-  const reachable = (place: (typeof resolved)[number] | undefined) =>
-    place !== undefined && isResolved(place) && place.range !== undefined;
-  const offered =
-    replacement === undefined ? undefined : resolved[replacement.anchorIndex];
-  const target = reachable(offered) ? offered : resolved.find(reachable);
-
   /*
-   * The controls of the panel are built the first time it opens, and kept from
-   * then on so that closing it folds them away rather than dropping them out
-   * from under the fold. What the panel says - the severity, the detail, the
-   * sentence quoted, the facts - is there from the start, closed or not; what
-   * it offers to do is not, because a closed panel is inert and nothing in it
-   * can be pressed or reached. Those buttons were most of a row: four of them
-   * with their icons, fifteen of the twenty-five elements, and a card of a
-   * dissertation is fifteen hundred rows that are almost all closed.
+   * The panel is built the first time the row opens, and kept from then on so
+   * that closing it folds it away rather than dropping it out from under the
+   * fold. A closed panel is inert: nothing in it can be pressed or reached, and
+   * the browser's own search does not look inside it, so nobody can tell that it
+   * is not there yet. It is most of a row, and a card of a dissertation is
+   * fifteen hundred rows that are almost all closed.
    */
   const [built, setBuilt] = React.useState(open);
   if (open && !built) setBuilt(true);
@@ -180,187 +164,233 @@ export const IssueRow = React.memo(function IssueRow({
             {t("place.lost")}
           </span>
         ) : null}
-
-        <ChevronRightIcon
-          className={cn(
-            "size-4 shrink-0 text-muted-foreground transition-transform duration-[var(--motion-fast)] ease-[var(--ease-out)]",
-            open && "rotate-90",
-          )}
-          aria-hidden="true"
-        />
       </button>
 
       <Collapse open={open}>
-        <div className="px-2 pb-2">
-          <div
-            className={cn(
-              "space-y-2 rounded-xl border border-s-[3px] bg-card p-3 text-sm",
-              issue.severity === "critical" && "border-critical-border border-s-critical",
-              issue.severity === "warning" && "border-warning-border border-s-warning",
-              issue.severity === "info" && "border-s-muted-foreground",
-            )}
-          >
-            <span
-              className={cn(
-                "inline-block rounded-sm border px-1.5 py-0.5 text-2xs font-semibold tracking-wide uppercase",
-                issue.severity === "critical" &&
-                  "border-critical-border bg-critical-soft text-critical",
-                issue.severity === "warning" &&
-                  "border-warning-border bg-warning-soft text-warning",
-                issue.severity === "info" &&
-                  "border-border bg-muted text-muted-foreground",
-              )}
-              aria-hidden="true"
-            >
-              {severityLabel}
-            </span>
-            {/* The result of the entry this finding is about: where it was
-                checked and what each source answered. */}
-            {reference === undefined ? null : (
-              <>
-                <ReferenceNote reference={reference} />
-                <ReferenceSources reference={reference} controls={built} />
-              </>
-            )}
-            {/* Plain text from the module, placed as a text node and never as
-                markup. */}
-            {issue.detail === undefined ? null : <p>{issue.detail}</p>}
-
-            {/* The sentence the module was looking at. It is the third way of
-                naming a place, and the one that works in a document with no
-                pages and no bibliography keys. */}
-            {places.quote === undefined ? null : (
-              <p
-                /* A sentence out of the manuscript, so it is set in the serif:
-                   the face follows what the text is and not the panel it is
-                   standing in. It is the same quote the card in the editor
-                   shows, and it is set the same way there. */
-                className="border-s-2 ps-2.5 font-serif text-sm break-words text-muted-foreground"
-                data-testid="issue-quote"
-              >
-                {places.quote}
-              </p>
-            )}
-
-            <IssueDetails module={module} issue={issue} />
-
-            {built ? (
-              <div className="flex flex-wrap gap-2">
-                {issue.actions.map((action, index) => {
-                  if (action.kind === "copy") {
-                    return (
-                      <Button
-                        key={index}
-                        type="button"
-                        size="xs"
-                        variant="outlinedOnCard"
-                        onClick={() => void navigator.clipboard.writeText(action.value)}
-                      >
-                        <CopyIcon aria-hidden="true" />
-                        {phrase(action.labelKey ?? "", undefined, t("copy"))}
-                      </Button>
-                    );
-                  }
-                  if (action.kind === "openSource") {
-                    return (
-                      <Button
-                        key={index}
-                        type="button"
-                        size="xs"
-                        variant="outlinedOnCard"
-                        asChild
-                      >
-                        <a href={action.url} target="_blank" rel="noopener noreferrer">
-                          <ExternalLinkIcon aria-hidden="true" />
-                          {phrase(action.labelKey ?? "", undefined, t("openSource"))}
-                        </a>
-                      </Button>
-                    );
-                  }
-                  /*
-                   * A replacement the module proposes is not applied from here.
-                   * Applying one changes the manuscript, and a change to the
-                   * manuscript is made where the manuscript is - in the editor,
-                   * inside the undo history, with the person looking at the
-                   * sentence it lands in. The button that takes them there is
-                   * below, and it is the same one that takes them to the place.
-                   * It travels in the report as well, beside the finding, for
-                   * somebody working in their own editor.
-                   */
-                  // An action of a kind this version does not define is simply
-                  // not offered; the rest of the card is shown.
-                  return null;
-                })}
-
-                {/* One step to the place in the text, and one step back: the
-                  overlay opens scrolled to the fragment with this finding
-                  selected beside it, and closing it returns here with the card
-                  still open. Offered only where there is somewhere to go. */}
-                {target === undefined ? null : (
-                  <Button
-                    type="button"
-                    size="xs"
-                    variant="outlinedOnCard"
-                    data-testid="show-in-text"
-                    onClick={() =>
-                      openOverlay({
-                        docId: target.docId,
-                        focus: placeKey(
-                          docId,
-                          module,
-                          issue.issueId,
-                          resolved.indexOf(target),
-                        ),
-                      })
-                    }
-                  >
-                    <PencilIcon aria-hidden="true" />
-                    {t("showInText")}
-                  </Button>
-                )}
-
-                {/* Two marks, and they mean different things: "I have dealt with
-                  this" and "the check is right and I do not want it". Each is a
-                  toggle, pressing one clears the other, and neither touches the
-                  text or travels to the server. */}
-                <Button
-                  type="button"
-                  size="xs"
-                  variant={marked ? "tonal" : "outlined"}
-                  aria-pressed={marked}
-                  onClick={() => toggleFixed(docId, module, issue.issueId)}
-                >
-                  <CheckCheckIcon aria-hidden="true" />
-                  {t("fixed")}
-                </Button>
-                <Button
-                  type="button"
-                  size="xs"
-                  variant={ignored ? "tonal" : "outlined"}
-                  aria-pressed={ignored}
-                  data-testid="ignore-issue"
-                  onClick={() => toggleIgnored(docId, module, issue.issueId)}
-                >
-                  <BanIcon aria-hidden="true" />
-                  {t("ignore")}
-                </Button>
-
-                {/* The third answer to a finding: not "dealt with", not "right
-                    but unwanted", but "the check is mistaken" - and that one
-                    goes to us rather than staying in this browser. */}
-                <WrongResultButton
-                  module={module}
-                  code={issue.code}
-                  issueId={issue.issueId}
-                  {...(reference === undefined ? {} : { reference })}
-                  variant="outlinedOnCard"
-                  {...(requestId === undefined ? {} : { requestId })}
-                />
-              </div>
-            ) : null}
-          </div>
-        </div>
+        {built ? (
+          <IssuePanel
+            docId={docId}
+            module={module}
+            issue={issue}
+            severityLabel={severityLabel}
+            resolved={resolved}
+            quote={places.quote}
+            marked={marked}
+            ignored={ignored}
+            {...(reference === undefined ? {} : { reference })}
+            {...(requestId === undefined ? {} : { requestId })}
+          />
+        ) : null}
       </Collapse>
     </li>
   );
 });
+
+/**
+ * What opens under a finding: its facts, the sentence it is about, the actions
+ * and the marks. It is a component of its own so that everything it reads and
+ * works out begins with the first opening, and a closed row carries none of it.
+ */
+function IssuePanel({
+  docId,
+  module,
+  issue,
+  reference,
+  requestId,
+  severityLabel,
+  resolved,
+  quote,
+  marked,
+  ignored,
+}: {
+  readonly docId: string;
+  readonly module: ModuleId;
+  readonly issue: Issue;
+  readonly reference?: CheckedReference;
+  readonly requestId?: string;
+  readonly severityLabel: string;
+  readonly resolved: readonly Place[];
+  readonly quote: string | undefined;
+  readonly marked: boolean;
+  readonly ignored: boolean;
+}) {
+  const t = useTranslations("results");
+  const phrase = useWording();
+  const openOverlay = useUiStore((state) => state.openOverlay);
+  const toggleFixed = useJobStore((state) => state.toggleFixed);
+  const toggleIgnored = useJobStore((state) => state.toggleIgnored);
+  /**
+   * The place the editor opens at: the one a proposed replacement is for, since
+   * that is where it can be put in, and otherwise the first that can be reached.
+   */
+  const replacement = issue.actions.find((action) => action.kind === "replace");
+  const reachable = (place: (typeof resolved)[number] | undefined) =>
+    place !== undefined && isResolved(place) && place.range !== undefined;
+  const offered =
+    replacement === undefined ? undefined : resolved[replacement.anchorIndex];
+  const target = reachable(offered) ? offered : resolved.find(reachable);
+
+  return (
+    <div className="px-2 pb-2">
+      <div
+        className={cn(
+          "space-y-2 rounded-xl border border-s-[3px] bg-card p-3 text-sm",
+          issue.severity === "critical" && "border-critical-border border-s-critical",
+          issue.severity === "warning" && "border-warning-border border-s-warning",
+          issue.severity === "info" && "border-s-muted-foreground",
+        )}
+      >
+        <span
+          className={cn(
+            "inline-block rounded-sm border px-1.5 py-0.5 text-2xs font-semibold tracking-wide uppercase",
+            issue.severity === "critical" &&
+              "border-critical-border bg-critical-soft text-critical",
+            issue.severity === "warning" &&
+              "border-warning-border bg-warning-soft text-warning",
+            issue.severity === "info" && "border-border bg-muted text-muted-foreground",
+          )}
+          aria-hidden="true"
+        >
+          {severityLabel}
+        </span>
+        {/* The result of the entry this finding is about: where it was
+                checked and what each source answered. */}
+        {reference === undefined ? null : (
+          <>
+            <ReferenceNote reference={reference} />
+            <ReferenceSources reference={reference} />
+          </>
+        )}
+        {/* Plain text from the module, placed as a text node and never as
+                markup. */}
+        {issue.detail === undefined ? null : <p>{issue.detail}</p>}
+
+        {/* The sentence the module was looking at. It is the third way of
+                naming a place, and the one that works in a document with no
+                pages and no bibliography keys. */}
+        {quote === undefined ? null : (
+          <p
+            /* A sentence out of the manuscript, so it is set in the serif:
+                   the face follows what the text is and not the panel it is
+                   standing in. It is the same quote the card in the editor
+                   shows, and it is set the same way there. */
+            className="border-s-2 ps-2.5 font-serif text-sm break-words text-muted-foreground"
+            data-testid="issue-quote"
+          >
+            {quote}
+          </p>
+        )}
+
+        <IssueDetails module={module} issue={issue} />
+
+        <div className="flex flex-wrap gap-2">
+          {issue.actions.map((action, index) => {
+            if (action.kind === "copy") {
+              return (
+                <Button
+                  key={index}
+                  type="button"
+                  size="xs"
+                  variant="outlinedOnCard"
+                  onClick={() => void navigator.clipboard.writeText(action.value)}
+                >
+                  <CopyIcon aria-hidden="true" />
+                  {phrase(action.labelKey ?? "", undefined, t("copy"))}
+                </Button>
+              );
+            }
+            if (action.kind === "openSource") {
+              return (
+                <Button
+                  key={index}
+                  type="button"
+                  size="xs"
+                  variant="outlinedOnCard"
+                  asChild
+                >
+                  <a href={action.url} target="_blank" rel="noopener noreferrer">
+                    <ExternalLinkIcon aria-hidden="true" />
+                    {phrase(action.labelKey ?? "", undefined, t("openSource"))}
+                  </a>
+                </Button>
+              );
+            }
+            /*
+             * A replacement the module proposes is not applied from here.
+             * Applying one changes the manuscript, and a change to the
+             * manuscript is made where the manuscript is - in the editor,
+             * inside the undo history, with the person looking at the
+             * sentence it lands in. The button that takes them there is
+             * below, and it is the same one that takes them to the place.
+             * It travels in the report as well, beside the finding, for
+             * somebody working in their own editor.
+             */
+            // An action of a kind this version does not define is simply
+            // not offered; the rest of the card is shown.
+            return null;
+          })}
+
+          {/* One step to the place in the text, and one step back: the
+                  overlay opens scrolled to the fragment with this finding
+                  selected beside it, and closing it returns here with the card
+                  still open. Offered only where there is somewhere to go. */}
+          {target === undefined ? null : (
+            <Button
+              type="button"
+              size="xs"
+              variant="outlinedOnCard"
+              data-testid="show-in-text"
+              onClick={() =>
+                openOverlay({
+                  docId: target.docId,
+                  focus: placeKey(docId, module, issue.issueId, resolved.indexOf(target)),
+                })
+              }
+            >
+              <PencilIcon aria-hidden="true" />
+              {t("showInText")}
+            </Button>
+          )}
+
+          {/* Two marks, and they mean different things: "I have dealt with
+                  this" and "the check is right and I do not want it". Each is a
+                  toggle, pressing one clears the other, and neither touches the
+                  text or travels to the server. */}
+          <Button
+            type="button"
+            size="xs"
+            variant={marked ? "tonal" : "outlined"}
+            aria-pressed={marked}
+            onClick={() => toggleFixed(docId, module, issue.issueId)}
+          >
+            <CheckCheckIcon aria-hidden="true" />
+            {t("fixed")}
+          </Button>
+          <Button
+            type="button"
+            size="xs"
+            variant={ignored ? "tonal" : "outlined"}
+            aria-pressed={ignored}
+            data-testid="ignore-issue"
+            onClick={() => toggleIgnored(docId, module, issue.issueId)}
+          >
+            <BanIcon aria-hidden="true" />
+            {t("ignore")}
+          </Button>
+
+          {/* The third answer to a finding: not "dealt with", not "right
+                    but unwanted", but "the check is mistaken" - and that one
+                    goes to us rather than staying in this browser. */}
+          <WrongResultButton
+            module={module}
+            code={issue.code}
+            issueId={issue.issueId}
+            {...(reference === undefined ? {} : { reference })}
+            variant="outlinedOnCard"
+            {...(requestId === undefined ? {} : { requestId })}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}

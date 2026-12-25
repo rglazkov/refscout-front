@@ -13,7 +13,7 @@ import { toModuleResult } from "@/lib/api/mappers/issue";
 import { type CheckedReference } from "@/lib/domain";
 import { track } from "@/lib/telemetry";
 import type * as Telemetry from "@/lib/telemetry";
-import { cardKey, useUiStore } from "@/stores";
+import { cardKey, fixedKey, useUiStore } from "@/stores";
 
 import messages from "../messages/en.json";
 import sample from "./corpus/bibcheck-result.json";
@@ -87,9 +87,16 @@ describe("an answer of the real BibCheck", () => {
 
   it("is shown in words, with no key of the dictionary and no code", () => {
     const result = read();
-    // Every group opened, so every row is drawn.
+    // Every group opened, so every row is drawn, and every row opened, so what
+    // its panel says is there to be read.
     for (const group of ["reference:verified", "reference:not-found"]) {
       useUiStore.getState().openGroup(cardKey(DOC, "bibcheck"), group);
+    }
+    for (const issue of result.issues) {
+      useUiStore.getState().toggleIssue(fixedKey(DOC, "bibcheck", issue.issueId));
+    }
+    for (const row of result.references ?? []) {
+      useUiStore.getState().toggleIssue(`${DOC}:bibcheck:reference:${row.referenceId}`);
     }
     const { container } = show(
       <FindingsList

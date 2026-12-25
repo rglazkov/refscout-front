@@ -2,7 +2,11 @@
 
 import { cn } from "@/lib/cn";
 
-/** A height-bearing disclosure: neighbouring content travels with the layout. */
+/**
+ * A height-bearing disclosure: neighbouring content travels with the layout.
+ * Content that is built on the first opening is passed as null until then, and
+ * opens with the same movement, because the element that moves is already here.
+ */
 export function Collapse({
   open,
   children,
@@ -27,7 +31,9 @@ export function Collapse({
         className,
       )}
     >
-      <div className="min-h-0 overflow-hidden">{children}</div>
+      {children === null ? null : (
+        <div className="min-h-0 overflow-hidden">{children}</div>
+      )}
     </div>
   );
 }

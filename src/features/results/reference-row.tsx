@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ChevronRightIcon, ExternalLinkIcon, PencilIcon } from "lucide-react";
+import { ExternalLinkIcon, PencilIcon } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 
 import { Collapse } from "@/components/motion/collapse";
@@ -119,11 +119,8 @@ export function ReferenceNote({ reference }: { readonly reference: CheckedRefere
  */
 export function ReferenceSources({
   reference,
-  controls,
 }: {
   readonly reference: CheckedReference;
-  /** The row has been opened, so its buttons are built. */
-  readonly controls: boolean;
 }) {
   const t = useTranslations("results.reference");
   const sourceName = useSourceName();
@@ -222,7 +219,7 @@ export function ReferenceSources({
           );
         })}
       </ul>
-      <ReferenceCheckAgain reference={reference} controls={controls} />
+      <ReferenceCheckAgain reference={reference} />
     </div>
   );
 }
@@ -272,8 +269,8 @@ export const ReferenceRow = React.memo(function ReferenceRow({
   const word = verdictWord(reference);
   const found = reference.sources.find((source) => source.status === "found");
 
-  // The controls are built the first time the row opens, as a finding's are:
-  // most rows of a dissertation's bibliography are never opened.
+  // The panel is built the first time the row opens, as a finding's is: most
+  // rows of a dissertation's bibliography are never opened.
   const [built, setBuilt] = React.useState(open);
   if (open && !built) setBuilt(true);
 
@@ -309,52 +306,45 @@ export const ReferenceRow = React.memo(function ReferenceRow({
             {sourceName(found.source)}
           </span>
         )}
-        <ChevronRightIcon
-          className={cn(
-            "size-4 shrink-0 text-muted-foreground transition-transform duration-[var(--motion-fast)] ease-[var(--ease-out)]",
-            open && "rotate-90",
-          )}
-          aria-hidden="true"
-        />
       </button>
 
       <Collapse open={open}>
-        <div className="px-2 pb-2">
-          <div
-            className={cn(
-              "space-y-2 rounded-xl border border-s-[3px] bg-card p-3 text-sm",
-              PANEL[tone],
-            )}
-          >
-            {word === null ? null : (
-              <span
-                className={cn(
-                  "inline-block rounded-sm border px-1.5 py-0.5 text-2xs font-semibold tracking-wide uppercase",
-                  MARK[tone],
-                )}
-                aria-hidden="true"
-              >
-                {word}
-              </span>
-            )}
-            <ReferenceNote reference={reference} />
-            {/* The entry as the person's bibliography has it, character for
+        {built ? (
+          <div className="px-2 pb-2">
+            <div
+              className={cn(
+                "space-y-2 rounded-xl border border-s-[3px] bg-card p-3 text-sm",
+                PANEL[tone],
+              )}
+            >
+              {word === null ? null : (
+                <span
+                  className={cn(
+                    "inline-block rounded-sm border px-1.5 py-0.5 text-2xs font-semibold tracking-wide uppercase",
+                    MARK[tone],
+                  )}
+                  aria-hidden="true"
+                >
+                  {word}
+                </span>
+              )}
+              <ReferenceNote reference={reference} />
+              {/* The entry as the person's bibliography has it, character for
                 character: it is their text, so it is set in the serif. */}
-            {entry.text === undefined ? null : (
-              <p
-                className="border-s-2 ps-2.5 font-serif text-sm break-words whitespace-pre-wrap text-muted-foreground"
-                data-testid="reference-entry"
-              >
-                {entry.text}
-              </p>
-            )}
-            {reference.doi === undefined ? null : (
-              <p className="font-mono text-xs break-all">{`doi:${reference.doi}`}</p>
-            )}
-            <ReferenceSources reference={reference} controls={built} />
-            <EntryCitations docId={docId} bibkey={entry.key ?? reference.key} />
+              {entry.text === undefined ? null : (
+                <p
+                  className="border-s-2 ps-2.5 font-serif text-sm break-words whitespace-pre-wrap text-muted-foreground"
+                  data-testid="reference-entry"
+                >
+                  {entry.text}
+                </p>
+              )}
+              {reference.doi === undefined ? null : (
+                <p className="font-mono text-xs break-all">{`doi:${reference.doi}`}</p>
+              )}
+              <ReferenceSources reference={reference} />
+              <EntryCitations docId={docId} bibkey={entry.key ?? reference.key} />
 
-            {built ? (
               <div className="flex flex-wrap gap-2">
                 {entry.range === undefined ? null : (
                   <Button
@@ -381,9 +371,9 @@ export const ReferenceRow = React.memo(function ReferenceRow({
                   {...(requestId === undefined ? {} : { requestId })}
                 />
               </div>
-            ) : null}
+            </div>
           </div>
-        </div>
+        ) : null}
       </Collapse>
     </li>
   );

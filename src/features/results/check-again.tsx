@@ -255,11 +255,8 @@ function useFieldName(): (field: string) => string {
  */
 export function ReferenceCheckAgain({
   reference,
-  controls,
 }: {
   readonly reference: CheckedReference;
-  /** The row has been opened, so its buttons are built. */
-  readonly controls: boolean;
 }) {
   const t = useTranslations("results.again");
   const format = useFormatter();
@@ -292,7 +289,7 @@ export function ReferenceCheckAgain({
           {reasons.join(" ")}
         </span>
       )}
-      {again === null || !controls ? null : again.spent !== undefined ? (
+      {again === null ? null : again.spent !== undefined ? (
         <Spent attempts={again.spent.attempts} />
       ) : (
         <CheckAgainButton
