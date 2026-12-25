@@ -34,24 +34,29 @@ export function SiteHeader({ locale }: { readonly locale: Locale }) {
   const t = useTranslations("nav");
 
   return (
-    <header className="sticky top-2 z-40 mx-auto mt-2 flex h-14 w-[calc(100%-1rem)] max-w-6xl items-center gap-2 rounded-full border border-border/70 bg-background/20 ps-3 pe-1.5 backdrop-blur-[18px] backdrop-saturate-[1.4] nav:top-2.5 nav:mt-3 nav:w-[calc(100%-1.75rem)] nav:gap-4 nav:ps-4 dark:bg-background/60">
-      <Link
-        href={localizedPath("/", locale)}
-        className="flex shrink-0 items-center rounded-full"
-      >
-        {/* On the narrowest phones the mark stands alone. The name and three
-            controls set far enough apart to be hit do not fit there together,
-            and the name is the one of them nobody has to press. Whichever of
-            the two is shown, its own title names the link. */}
-        <Wordmark
-          className="h-8 w-auto text-primary max-[374px]:hidden nav:h-9"
-          title={t("home", { brandName: site.name })}
-        />
-        <Logo
-          className="size-8 text-primary min-[375px]:hidden"
-          title={t("home", { brandName: site.name })}
-        />
-      </Link>
+    <header className="sticky top-2 z-40 mx-auto mt-2 flex h-14 w-[calc(100%-1rem)] max-w-6xl items-center gap-[clamp(0.25rem,(100vw-14rem)*0.12,0.5rem)] rounded-full border border-border/70 bg-background/20 ps-3 pe-1.5 backdrop-blur-[18px] backdrop-saturate-[1.4] max-[14.5rem]:ps-1.5 nav:top-2.5 nav:mt-3 nav:w-[calc(100%-1.75rem)] nav:gap-4 nav:ps-4 dark:bg-background/60">
+      {/* The link is given whatever width the controls leave, and shows the
+          whole name where the name fits it and the mark alone where it does
+          not. It is the space really left that decides, and not the width of
+          the window: a narrow phone, a zoomed page and larger text in the
+          controls all come to the same answer. The name gives way because it is
+          the one thing here nobody has to press. Whichever of the two is shown,
+          its own title names the link. */}
+      <div className="@container flex min-w-8 flex-1 max-[14.5rem]:min-w-7 nav:[container-type:normal] nav:flex-none">
+        <Link
+          href={localizedPath("/", locale)}
+          className="flex shrink-0 items-center rounded-full"
+        >
+          <Wordmark
+            className="hidden h-8 w-auto text-primary nav:block nav:h-9 @min-[7rem]:block"
+            title={t("home", { brandName: site.name })}
+          />
+          <Logo
+            className="size-8 text-primary max-[14.5rem]:size-7 nav:hidden @min-[7rem]:hidden"
+            title={t("home", { brandName: site.name })}
+          />
+        </Link>
+      </div>
 
       <SiteNavLinks />
 
@@ -65,8 +70,13 @@ export function SiteHeader({ locale }: { readonly locale: Locale }) {
           The controls stand clear of each other, so that a finger aimed at one
           does not land on its neighbour. Each also answers a press above and
           below itself, over the height of the pill, which is taller than a
-          fingertip needs while the controls drawn in it are not. */}
-      <div className="ms-auto flex min-w-0 items-center gap-2.5 nav:gap-4 [&_:is(a,button)]:relative [&_:is(a,button)]:after:absolute [&_:is(a,button)]:after:inset-x-0 [&_:is(a,button)]:after:-inset-y-2">
+          fingertip needs while the controls drawn in it are not.
+
+          On a page too narrow for the row the controls draw closer together
+          and lose inner space before anything leaves the pill. The narrowest
+          pages are phones at twice their size, where a control that is small
+          here is large under the finger. */}
+      <div className="site-header-controls ms-auto flex items-center max-[14.5rem]:gap-0.5 nav:gap-4 [&_:is(a,button)]:relative [&_:is(a,button)]:after:absolute [&_:is(a,button)]:after:inset-x-0 [&_:is(a,button)]:after:-inset-y-2 max-[14.5rem]:[&>button]:w-7">
         <SiteNavMenu />
         <ThemeToggle />
         {/* The one control in the header whose word depends on the server's
@@ -77,6 +87,7 @@ export function SiteHeader({ locale }: { readonly locale: Locale }) {
           href={localizedPath("/account/", locale)}
           signedOut={t("signIn")}
           signedIn={t("account")}
+          className="px-[clamp(0.25rem,(100vw-14rem)*0.16,0.875rem)] max-[14.5rem]:text-xs"
         />
       </div>
     </header>

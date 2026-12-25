@@ -26,7 +26,7 @@ export async function BlogStrip({ locale }: { readonly locale: Locale }) {
 
   return (
     <section aria-labelledby={HEADING_ID} className="px-3 pt-16">
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
         <h2
           id={HEADING_ID}
           className="font-serif text-2xl leading-[1.08] font-semibold tracking-display nav:text-3xl"

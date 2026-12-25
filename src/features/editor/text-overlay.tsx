@@ -736,15 +736,17 @@ function OverlayBody({
          * wrapped onto a third line and the manuscript lost that line. Here it
          * has the whole width the switches leave, which is more than it needs.
          */}
-        <div className="flex items-center justify-between gap-3">
-          <DialogTitle className="min-w-0 flex-1 truncate font-mono text-base tracking-normal">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          {/* Where the buttons leave the name no more than a letter or two, they
+              go under it, and the name has the line to itself. */}
+          <DialogTitle className="min-w-16 flex-1 truncate font-mono text-base tracking-normal">
             {item.name}
           </DialogTitle>
           {/* The text is downloaded from the place the person is reading it, in
               the format it was brought in. This is the bridge between one check
               and the next: correct the text here, save the file, drop it into a
               new check. */}
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex max-w-full shrink-0 flex-wrap items-center gap-2">
             <DownloadMenu formats={formats} onDownload={save} />
             {/* The one action that closes the overlay, so it is the primary
                 button - the same weight as Download report on the results,

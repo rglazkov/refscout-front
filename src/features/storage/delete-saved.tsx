@@ -5,12 +5,16 @@ import { Trash2Icon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { clearStores, readAll } from "@/lib/storage";
+import { clearStores, readAll, useHoldsText } from "@/lib/storage";
 import { clearCollected } from "@/lib/telemetry";
 
 /**
  * "Delete saved documents": the answer to "how do I get my manuscript off this
  * computer", and it is one press away from every page.
+ *
+ * It is there while there is something to delete. On a first visit, and once
+ * everything has been removed, the footer does not carry it: a bin offered to
+ * somebody who has brought nothing says that something of theirs was kept.
  *
  * It empties every store holding anything of the person's - the documents, the
  * session, the results and the queue of unsent reports - at once. The cache of
@@ -34,6 +38,7 @@ export function DeleteSavedDocuments() {
   const t = useTranslations("workspace.storage");
   const [asking, setAsking] = React.useState(false);
   const [held, setHeld] = React.useState(0);
+  const holdsText = useHoldsText();
 
   /*
    * How much is actually kept, read from the database rather than from the
@@ -54,6 +59,8 @@ export function DeleteSavedDocuments() {
       window.location.reload();
     });
   };
+
+  if (!holdsText) return null;
 
   return (
     <>

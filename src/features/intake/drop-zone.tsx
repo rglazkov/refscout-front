@@ -8,7 +8,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { limits } from "@/lib/docs";
-import { isApplePlatform } from "@/lib/keyboard";
+import { isApplePlatform, pasteKeyWorks } from "@/lib/keyboard";
 
 import { DropOverlay } from "./drop-overlay";
 import { ManuscriptIcon } from "./manuscript-icon";
@@ -78,6 +78,20 @@ export function DropZone({
     );
   };
 
+  /*
+   * The key the person's own keyboard pastes with, named wherever pressing it
+   * works. It answers on the whole screen, so on the empty screen it is said
+   * under the buttons and over a buffer at the end of their row.
+   */
+  const pasteHint = pasteKeyWorks() ? (
+    <>
+      {t("orPaste")}{" "}
+      <kbd className="rounded border bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">
+        {isApplePlatform() ? t("pasteShortcutApple") : t("pasteShortcut")}
+      </kbd>
+    </>
+  ) : null;
+
   return (
     <div ref={zone}>
       <div
@@ -138,18 +152,18 @@ export function DropZone({
             <TypeIcon aria-hidden="true" />
             {compact ? t("paste") : t("pasteFirst")}
           </Button>
-          {compact ? (
+          {compact && pasteHint !== null ? (
             <span className="hidden text-sm text-muted-foreground nav:inline">
-              {t("orPaste")} {/* The key the person's own keyboard pastes with. */}
-              <kbd className="rounded border bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">
-                {isApplePlatform() ? t("pasteShortcutApple") : t("pasteShortcut")}
-              </kbd>
+              {pasteHint}
             </span>
           ) : null}
         </div>
 
         {compact ? null : (
           <>
+            {pasteHint === null ? null : (
+              <p className="-mt-1.5 text-sm text-muted-foreground">{pasteHint}</p>
+            )}
             <p className="-mt-1.5 text-xs text-muted-foreground">{t("noSignUp")}</p>
 
             {/* The sample goes into the buffer by the path a file takes, so

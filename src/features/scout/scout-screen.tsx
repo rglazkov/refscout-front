@@ -198,7 +198,7 @@ export function ScoutScreen({ onBack }: { readonly onBack: () => void }) {
               <button
                 key={key}
                 type="button"
-                className="control-shape inline-flex h-9 items-center border border-input bg-control-card px-3.5 text-xs font-semibold text-foreground [--control-h:2.25rem]"
+                className="control-shape inline-flex min-h-9 max-w-full items-center border border-input bg-control-card px-3.5 py-1 text-xs font-semibold text-foreground [--control-h:2.25rem]"
                 data-testid="scout-example"
                 onClick={() => tryExample(t(`examples.${key}`))}
               >

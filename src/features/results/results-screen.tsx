@@ -147,9 +147,11 @@ export function ResultsScreen({
               </p>
               {/* "New check" is the filled answer of the panel and "Add checks"
                   the outlined one beside it. On a phone the two share the
-                  width rather than leaving one stranded on a line of its own. */}
+                  width rather than leaving one stranded on a line of its own,
+                  and where the two labels do not fit side by side the buttons
+                  stand one under the other instead of breaking the words. */}
               <div
-                className="flex flex-wrap gap-2 max-[767px]:[&>*]:flex-1"
+                className="flex flex-wrap gap-2 max-[767px]:[&>*]:flex-1 max-[767px]:[&>*]:whitespace-nowrap"
                 data-testid="results-actions"
               >
                 {onAddChecks === undefined ? null : (

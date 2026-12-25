@@ -28,12 +28,16 @@ function Row({ at, names }: { readonly at: number; readonly names: readonly stri
     <button
       type="button"
       data-testid="previous-check"
-      className="flex w-full basis-full items-center gap-2.5 rounded-full border bg-card px-4 py-2.5 text-left text-sm transition-colors hover:bg-primary-soft"
+      className="flex w-full basis-full flex-wrap items-center gap-x-2.5 gap-y-0.5 rounded-[1.375rem] border bg-card px-4 py-2.5 text-left text-sm transition-colors hover:bg-primary-soft"
       onClick={openPrevious}
     >
       <RotateCcwIcon className="size-4 shrink-0 text-primary" aria-hidden="true" />
       <span className="shrink-0">{t("label")}</span>
-      <span className="min-w-0 truncate text-muted-foreground">{named}</span>
+      {/* The names take the room that is left and are cut to it. With no room
+          for even a few letters the row takes a second line. */}
+      <span className="max-w-max min-w-[5ch] flex-1 truncate text-muted-foreground">
+        {named}
+      </span>
       <span className="shrink-0 font-mono text-muted-foreground">{date}</span>
       <b className="ms-auto shrink-0 font-semibold text-primary">{t("open")}</b>
     </button>

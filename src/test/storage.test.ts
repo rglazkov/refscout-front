@@ -1,19 +1,21 @@
 import "fake-indexeddb/auto";
 
 import { IDBFactory } from "fake-indexeddb";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   abandoned,
   clearStores,
   closeDatabase,
   commit,
+  DATABASE,
   forgetCards,
   setShelvedDocIds,
   shelve,
   unshelve,
   writeBody,
   guardWrites,
+  holdsText,
   hydrate,
   indexedDbDocuments,
   KEEP_DAYS,
@@ -24,10 +26,12 @@ import {
   storageMode,
   sweep,
   unavailable,
+  VERSION,
   writeCards,
   writeDraft,
   writeJob,
   writeMarks,
+  writeView,
   type DocumentRecord,
   type JournalRecord,
 } from "@/lib/storage";
@@ -443,5 +447,41 @@ describe("a browser that will not store", () => {
 
     const rows = await readAll("documents");
     expect(rows).toEqual([]);
+  });
+});
+
+describe("whether there is anything to delete", () => {
+  it("says no in a browser that never stored anything, and stores nothing to find out", async () => {
+    expect(await holdsText()).toBe(false);
+    expect(await indexedDB.databases()).toEqual([]);
+  });
+
+  it("says no when only the shape of the screen is kept", async () => {
+    await writeView({ docListCollapsed: true });
+    expect(await holdsText()).toBe(false);
+  });
+
+  it("says yes for a document until it is deleted", async () => {
+    indexedDbDocuments.put("d1", content);
+    await settled();
+    expect(await holdsText()).toBe(true);
+    await clearStores();
+    expect(await holdsText()).toBe(false);
+  });
+
+  it("says yes for a draft that was typed and never added", async () => {
+    await writeDraft({ text: "An unfinished paragraph.", syntax: "auto" });
+    expect(await holdsText()).toBe(true);
+    await writeDraft({ text: "", syntax: "text" });
+    expect(await holdsText()).toBe(false);
+  });
+
+  it("says yes for what another version left, without opening it", async () => {
+    vi.spyOn(indexedDB, "databases").mockResolvedValue([
+      { name: DATABASE, version: VERSION + 1 },
+    ]);
+    const opened = vi.spyOn(indexedDB, "open");
+    expect(await holdsText()).toBe(true);
+    expect(opened).not.toHaveBeenCalled();
   });
 });

@@ -78,6 +78,9 @@
    ones the zone travels on. */
 .workspace-empty-only {
   display: grid;
+  /* As wide as the page and no wider: left to itself the column takes the width
+     of the longest thing in it that does not break. */
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 1fr;
   opacity: 1;
   overflow: hidden;
@@ -250,12 +253,15 @@ body:has(.home-workspace):not(
   text-align: left;
 }
 
+/* The two buttons share the row equally, and stand one under the other where
+   their words do not fit side by side. */
 .drop-zone[data-compact] .drop-zone-actions {
-  flex-direction: row;
+  flex-flow: row wrap;
 }
 
 .drop-zone[data-compact] .drop-zone-actions > button {
   flex: 1;
+  white-space: nowrap;
 }
 
 @media (min-width: 45rem) {
@@ -1040,7 +1046,10 @@ body:has(.home-workspace):not(
   --text-lg: 1.125rem;
   --text-xl: 1.375rem;
   --text-2xl: 1.875rem;
-  --text-3xl: 2.75rem;
+  /* The heading step gives way on a page narrower than a phone's own width,
+     which is a phone zoomed in: at the full size a word like "manuscript" is
+     wider than the page. */
+  --text-3xl: min(2.75rem, (100vw - 3.5rem) * 0.175);
   --text-4xl: 4rem;
 
   --color-background: var(--background);
@@ -1162,6 +1171,9 @@ body:has(.home-workspace):not(
     color: var(--foreground);
     font-family: var(--stack-sans);
     -webkit-font-smoothing: antialiased;
+    /* A word longer than its line - an address, a file name, a long word on a
+       zoomed phone - breaks rather than running off the page. */
+    overflow-wrap: break-word;
   }
 
   /*
@@ -1368,9 +1380,14 @@ body:has(.home-workspace):not(
    * the group keeps its width to the pixel and nothing beside it moves. The
    * group says how many positions it has in `--segments`, which is what lets
    * each of the others give up its equal part.
+   *
+   * Where the positions do not fit on one line - a phone zoomed in, larger text
+   * - the last ones take a second, so every position stays on the page.
    */
   .segmented {
     display: inline-flex;
+    flex-wrap: wrap;
+    max-width: 100%;
     gap: 2px;
     --segments: 2;
     --segment-pad: 0.875rem;
@@ -1380,6 +1397,19 @@ body:has(.home-workspace):not(
   .segmented[data-icons] {
     --segment-pad: 0.625rem;
     --segment-give: 0.5rem;
+  }
+
+  /* The space between the header's controls and inside them. It is the full
+     amount on a phone at its own width and closes up as the page gets narrower
+     than that, so that a phone zoomed in keeps every control inside the pill. */
+  .site-header-controls {
+    gap: clamp(0.25rem, (100vw - 14rem) * 0.12, 0.625rem);
+  }
+
+  .site-header-controls .segmented {
+    flex-wrap: nowrap;
+    --segment-pad: clamp(0.25rem, (100vw - 14rem) * 0.12, 0.625rem);
+    --segment-give: min(0.5rem, var(--segment-pad));
   }
 
   .segment {
@@ -1393,7 +1423,7 @@ body:has(.home-workspace):not(
     justify-content: center;
     gap: 0.375rem;
     min-width: 0;
-    height: var(--control-h);
+    min-height: var(--control-h);
     padding-inline: var(--segment-pad);
     border-start-start-radius: var(--segment-start);
     border-end-start-radius: var(--segment-start);

@@ -102,8 +102,10 @@ export function DocumentCard({
             /* Underlined at rest, as it is on the results screen. The name is
                the only way into the text, and a word that looks like a word is
                not offered - a person has to discover it by putting the pointer
-               on it, which on a touch screen never happens. */
-            className="h-auto min-w-0 flex-1 justify-start p-0 text-left font-mono font-medium break-all text-foreground underline decoration-foreground/25 underline-offset-[3px] hover:decoration-primary"
+               on it, which on a touch screen never happens. The corners of the
+               focus ring keep to half a line, or around a name of two lines
+               they would cut across its letters. */
+            className="min-h-0 min-w-0 flex-1 justify-start p-0 text-left font-mono font-medium break-all text-foreground underline decoration-foreground/25 underline-offset-[3px] [--control-h:1.25rem] hover:decoration-primary"
             onClick={() => openOverlay({ docId: item.id })}
           >
             {item.name}

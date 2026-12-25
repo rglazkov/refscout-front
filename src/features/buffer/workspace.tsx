@@ -329,7 +329,7 @@ function WorkspaceBody() {
       <Button
         type="button"
         variant="tonal"
-        className="h-13 flex-1 gap-2.5 pr-[1.375rem] pl-[1.125rem] text-base [--control-h:3.25rem] nav:flex-none [&_svg]:size-5"
+        className="min-h-13 flex-1 gap-2.5 pr-[1.375rem] pl-[1.125rem] text-base [--control-h:3.25rem] nav:flex-none [&_svg]:size-5"
         data-testid="enter-scout"
         onClick={() => setMode("scout")}
       >
@@ -339,7 +339,7 @@ function WorkspaceBody() {
       <Button
         type="button"
         variant="tonal"
-        className="h-13 flex-1 gap-2.5 pr-[1.375rem] pl-[1.125rem] text-base [--control-h:3.25rem] nav:flex-none [&_svg]:size-5"
+        className="min-h-13 flex-1 gap-2.5 pr-[1.375rem] pl-[1.125rem] text-base [--control-h:3.25rem] nav:flex-none [&_svg]:size-5"
         data-testid="enter-diff"
         onClick={() => setMode("diff")}
       >

@@ -69,6 +69,15 @@ let open: Promise<void> = Promise.resolve();
  */
 const queued = new Map<string, { write: Write }>();
 
+/** Who wants to know that something was written. */
+const watching = new Set<() => void>();
+
+/** Calls back after every change that has reached the database. */
+export function subscribeToWrites(listener: () => void): () => void {
+  watching.add(listener);
+  return () => watching.delete(listener);
+}
+
 /** Whether this tab may write at all. Set by `lib/tabs` as the role moves. */
 let allowed: () => boolean = () => true;
 
@@ -156,6 +165,7 @@ export function commit(
       ) as Readonly<Record<StoreName, WriteTarget>>;
       slot.write(targets);
       await tx.done;
+      for (const listener of watching) listener();
     } catch (cause) {
       // The quota is the one refusal with a sentence of its own: the text stays
       // on screen and the tab keeps working, and the notice says the rest will

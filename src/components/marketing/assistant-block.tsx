@@ -19,7 +19,7 @@ export async function AssistantBlock({ locale }: { readonly locale: Locale }) {
   return (
     <section aria-labelledby={HEADING_ID} className="px-3 pt-16">
       <div className="flex flex-wrap items-center gap-6 rounded-[2rem] bg-primary-soft px-8 py-7 text-primary-soft-foreground">
-        <div className="min-w-64 flex-1">
+        <div className="min-w-[min(16rem,100%)] flex-1">
           <h2
             id={HEADING_ID}
             className="font-serif text-2xl leading-[1.08] font-semibold tracking-display text-balance"

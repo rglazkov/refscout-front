@@ -163,7 +163,7 @@ export function VenueField({ item }: { readonly item: BufferItem }) {
                 // A venue that is set takes the accent and one that is not
                 // stays on the plain control fill: the two differ by colour,
                 // never by shape.
-                "flex h-8 max-w-full min-w-40 cursor-pointer items-center justify-between gap-2 rounded-md border px-3 text-sm whitespace-nowrap transition-colors outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=open]:border-ring",
+                "flex h-8 max-w-full min-w-[min(10rem,100%)] cursor-pointer items-center justify-between gap-2 rounded-md border px-3 text-sm whitespace-nowrap transition-colors outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=open]:border-ring",
                 venue === undefined
                   ? "bg-control-card text-muted-foreground hover:bg-control-card-hover"
                   : "border-primary/35 bg-primary-soft font-semibold text-primary hover:bg-accent-bg",

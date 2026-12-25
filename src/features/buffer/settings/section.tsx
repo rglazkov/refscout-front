@@ -26,7 +26,7 @@ export function Section({
   const checkName = useTranslations("capabilities");
   return (
     <fieldset
-      className="rounded-lg border bg-card px-3 pt-2 pb-3 shadow-[var(--elevation-xs)]"
+      className="min-w-0 rounded-lg border bg-card px-3 pt-2 pb-3 shadow-[var(--elevation-xs)]"
       data-testid={`settings-${module}`}
     >
       <legend className="px-1.5 text-2xs font-semibold tracking-[0.08em] text-primary uppercase">

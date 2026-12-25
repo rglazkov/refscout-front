@@ -30,6 +30,7 @@ export {
   guardWrites,
   readAll,
   settled,
+  subscribeToWrites,
   type Write,
   type WriteTarget,
 } from "./writer";
@@ -67,6 +68,7 @@ export {
   type StoredMarks,
 } from "./results";
 export { useStorageMode } from "./use-storage";
+export { holdsText, useHoldsText } from "./held";
 export { persistenceGranted, reportPressure, requestPersistence } from "./persist";
 export { abandoned, KEEP_DAYS, sweep } from "./sweep";
 export {

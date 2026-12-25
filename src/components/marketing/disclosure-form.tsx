@@ -68,7 +68,7 @@ export function DisclosureForm({
 
   return (
     <div className="mt-6 flex flex-col gap-6 font-sans" data-testid="disclosure-form">
-      <fieldset>
+      <fieldset className="min-w-0">
         <legend className="font-semibold">{labels.tools}</legend>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           {tools.map(({ name, does }, index) => (

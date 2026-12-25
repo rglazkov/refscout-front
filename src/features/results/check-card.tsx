@@ -144,7 +144,7 @@ export function CheckCard({
 
   const body = (
     <>
-      <div className="flex items-start justify-between gap-2">
+      <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
         <p className="text-xs font-semibold tracking-[0.04em] text-muted-foreground uppercase">
           {checkName(module)}
         </p>

@@ -103,7 +103,7 @@ export function BufferList() {
 
   return (
     <section className="mt-6" aria-labelledby="buffer-heading">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-3">
         {/* The caret and the word are one button, so the target is the size of
             the word rather than the size of the icon. */}
         <Button
@@ -112,7 +112,7 @@ export function BufferList() {
           type="button"
           variant="text"
           size="sm"
-          className="-ms-1.5 h-auto gap-1.5 px-1.5 py-0.5 font-serif text-xl font-semibold tracking-display"
+          className="-ms-1.5 min-h-0 gap-1.5 px-1.5 py-0.5 font-serif text-xl font-semibold tracking-display"
           aria-expanded={!collapsed}
           aria-controls="buffer-list"
           onClick={() => (collapsed ? setCollapsed(false) : foldList())}

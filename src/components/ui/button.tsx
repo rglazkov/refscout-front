@@ -16,9 +16,15 @@ import { cn } from "@/lib/cn";
  * `--control-h`, which the shape reads to make the pill's corners exactly half
  * the height. A button given another height from outside keeps its pill only
  * if both are changed, which is a reason to pick a size rather than override.
+ *
+ * The box is a floor and not a fixed height. A button is never wider than the
+ * row it stands in, and a label that does not fit there - a phone zoomed in, or
+ * its text set larger - takes a second line and the button grows by it. While
+ * there is room the label stays on one line, because the button does not
+ * shrink to make space for its neighbours.
  */
 const buttonVariants = cva(
-  "control-shape inline-flex shrink-0 items-center justify-center gap-2 border border-transparent font-sans text-sm font-semibold whitespace-nowrap disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "control-shape inline-flex shrink-0 items-center justify-center gap-2 border border-transparent max-w-full text-center text-balance font-sans text-sm font-semibold disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -50,7 +56,7 @@ const buttonVariants = cva(
       },
       size: {
         /* Forty pixels: the header and the ordinary secondary actions. */
-        default: "h-10 px-[1.125rem] [--control-h:2.5rem] has-[>svg]:px-4",
+        default: "min-h-10 px-[1.125rem] py-1 [--control-h:2.5rem] has-[>svg]:px-4",
         /*
          * The smallest control in the product, and its height is a floor rather
          * than a taste. A pointer target has to be at least 24 px in both
@@ -61,14 +67,14 @@ const buttonVariants = cva(
          * kept for the dense rows of a finding card, where a 36 px button would
          * make every finding a line taller.
          */
-        xs: "h-7 gap-1.5 px-2.5 text-xs [--control-h:1.75rem] has-[>svg]:px-2 [&_svg:not([class*='size-'])]:size-3",
+        xs: "min-h-7 gap-1.5 px-2.5 py-0.5 text-xs [--control-h:1.75rem] has-[>svg]:px-2 [&_svg:not([class*='size-'])]:size-3",
         /* Thirty-six: chips and small actions on a card. */
-        sm: "h-9 gap-1.5 px-3.5 [--control-h:2.25rem] has-[>svg]:px-3",
+        sm: "min-h-9 gap-1.5 px-3.5 py-1 [--control-h:2.25rem] has-[>svg]:px-3",
         /* Forty-eight: the actions of a section. */
-        lg: "h-12 px-[1.375rem] text-base [--control-h:3rem] has-[>svg]:px-5",
+        lg: "min-h-12 px-[1.375rem] py-1.5 text-base [--control-h:3rem] has-[>svg]:px-5",
         /* Fifty-six: the main action of a screen, so that the end of the screen
            has an obvious end. */
-        xl: "h-14 px-7 text-base [--control-h:3.5rem] has-[>svg]:px-6",
+        xl: "min-h-14 px-7 py-1.5 text-base [--control-h:3.5rem] has-[>svg]:px-6",
         icon: "size-10 [--control-h:2.5rem]",
         // Square, so the same floor applies to both of its sides at once.
         "icon-xs": "size-7 [--control-h:1.75rem] [&_svg:not([class*='size-'])]:size-3",

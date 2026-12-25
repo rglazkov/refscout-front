@@ -52,7 +52,7 @@ export function CheckToggle({
         // it is off, a squarer shape in the product colour while it is on, and
         // corners pulled in under a press. A control on a card takes the card's
         // own control fill, or it is a border drawn on the card it stands on.
-        "control-shape inline-flex h-9 items-center gap-1.5 border border-input bg-control-card px-3.5 text-xs font-semibold text-foreground [--control-h:2.25rem]",
+        "control-shape inline-flex min-h-9 max-w-full items-center gap-1.5 border border-input bg-control-card px-3.5 text-xs font-semibold text-foreground [--control-h:2.25rem]",
         shown && "border-primary bg-primary text-primary-foreground",
         locked && "opacity-60",
       )}
