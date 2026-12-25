@@ -1,6 +1,6 @@
 ---
 title: Privacy Policy
-description: What happens to your manuscript — read in your browser, checked as text, kept nowhere afterwards — plus the GDPR legal bases, the processors involved, retention and your rights.
+description: What happens to your manuscript — read in your browser, checked as text, deleted within one hour after the check — plus the GDPR legal bases, the processors involved, retention and your rights.
 ---
 
 Last updated: 2026-12-25. This document describes RefScout as it currently
@@ -110,7 +110,8 @@ why there is no cookie banner to click away.
 
 ## 4. What we collect when a check runs
 
-- **The text you submitted for checking**, for as long as the check is running.
+- **The text you submitted for checking** and the results. Section 9 says when they
+  are deleted.
 - **The settings of that check** — which checks you asked for and the options
   you set on each document.
 - **Usage counts.** Which part of our API was called and when, not the content of
@@ -159,7 +160,8 @@ the line is not sent.
 
 ## 5. What we do not do
 
-- We do not keep your manuscript after the check has finished.
+- We do not keep your manuscript: it is deleted within one hour after the check ends
+  (see section 9).
 - We do not use your content to train AI models, and the providers we use do not
   train on it under their API terms.
 - We do not sell your personal data to anyone.
@@ -186,8 +188,9 @@ check:
   sent to Anthropic to produce the findings. Not used to train their models
   under the API terms.
 - **Academic search providers** — Semantic Scholar, OpenAlex, Crossref, DBLP,
-  Europe PMC, arXiv, DOAJ, HAL, IETF, CORE, bioRxiv/medRxiv, Open Library and
-  Unpaywall receive the titles, DOIs and search terms taken from your references in order
+  Europe PMC, arXiv, DOAJ, HAL, IETF, CORE, bioRxiv/medRxiv, Open Library, the
+  library catalogues lobid and DNB (Germany) and Sudoc (France), ClinicalTrials.gov
+  (trial numbers only) and Unpaywall receive the titles, DOIs and search terms taken from your references in order
   to return matches. They do not receive your identity.
 - **Google, GitHub and ORCID** — whichever one you choose to sign in with
   receives the fact that you are signing in to us, and returns your email
@@ -213,8 +216,12 @@ change.
 
 ## 9. How long we keep data
 
-- **The text sent for a check** — held while the check runs and deleted once its
-  findings have been collected; it is not retained afterwards.
+- **The text sent for a check** — deleted when the check ends without an error. If a
+  part fails or can be checked again, we keep the text so that you can retry, for at
+  most one hour after the check ends. If you cancel, we delete it at once.
+- **Results of a check** — up to one hour after the check ends, so that you can open
+  and download them. Results can quote short parts of your text. We do not copy this
+  text or these results to our backups.
 - **Your account** — for as long as the account exists. Deleting it removes what
   the server holds about you, apart from the payment records we are obliged to
   keep for accounting.

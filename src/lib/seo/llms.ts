@@ -33,7 +33,7 @@ export function llmsText(): string {
     "- No AI model is used in the reference check: each reference is compared with records from Crossref, DataCite, arXiv, OpenAlex, Semantic Scholar and other databases.",
     "- “Not found” does not prove that a reference is fake: books, reports, theses and older papers are often missing from these databases.",
     "- The checks are writing aids, not guarantees of correctness or of acceptance. Authors remain responsible for verifying results.",
-    "- Manuscript text is not stored after the check.",
+    "- Manuscript text is deleted within one hour after the check.",
     "- Pricing: everything is free during the beta, with daily limits. Reference checks, retraction checks, DOI lookup, BibCheck, Glossary, DiffChecker, Scout and the MCP server stay free. The full details of Full Check, and AI features such as Cite above a small free amount, will cost money later; prices will be shown before any charge.",
     "",
     "## For AI assistants (MCP)",

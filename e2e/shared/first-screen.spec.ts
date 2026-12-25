@@ -55,7 +55,9 @@ test("the zone says what the product promises while the buffer is empty", async 
   await expect(zone).toContainText(
     "Every reference is looked up in live scholarly databases.",
   );
-  await expect(zone).toContainText("Your text is not stored after the check.");
+  await expect(zone).toContainText(
+    "We delete your text within one hour after the check.",
+  );
   await expect(zone.getByRole("button", { name: PASTE_BUTTON })).toHaveText(
     "No file? Paste your text",
   );

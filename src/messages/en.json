@@ -112,7 +112,7 @@
       "sampleLoading": "Loading the sample…",
       "sampleFailed": "The sample could not be loaded. Check the connection and try again.",
       "promiseLive": "Every reference is looked up in live scholarly databases.",
-      "promiseStored": "Your text is not stored after the check.",
+      "promiseStored": "We delete your text within one hour after the check.",
       "overlayTitle": "Drop to <em>add</em>",
       "orPaste": "or press",
       "pasteShortcut": "Ctrl+V",
@@ -195,7 +195,7 @@
       "noModelBody": "Every verdict links to the registry record, so you can show it to a supervisor or an editor.",
       "latexTitle": "Made for LaTeX",
       "latexBody": "<mono>.bib</mono> files, <mono>\\cite</mono> keys, acronyms and venue rules.",
-      "storageTitle": "No manuscript text stored",
+      "storageTitle": "Your text is deleted within one hour",
       "storageBody": "An EU company, based in Finland."
     },
     "blog": {
@@ -1287,7 +1287,7 @@
     "signIn": "Sign in",
     "signOutClears": "Signing out clears this browser: the documents in the buffer, the findings on screen and everything read out of your files go with it.",
     "yourData": "Your data",
-    "yourDataBody": "Deleting your account removes what our server holds about you. The documents you brought are a separate matter: they are read in this browser, never uploaded, and they are cleared when you sign out.",
+    "yourDataBody": "Deleting your account removes what our server holds about you. The documents you brought are a separate matter: the files stay in this browser, only their text is sent for a check, and they are cleared when you sign out.",
     "exportData": "Download my data",
     "deleteAccount": "Delete account",
     "deleteTitle": "Delete this account?",
