@@ -2,6 +2,7 @@ import { formatHex, parse, rgb, wcagContrast } from "culori";
 import { describe, expect, it } from "vitest";
 
 import { brand } from "../../brand.config";
+import { wordmark } from "../../brand.wordmark";
 import {
   explicitDarkTokens,
   lightTokens,
@@ -265,6 +266,13 @@ describe("the address-bar colour", () => {
   it("matches the ground of each theme", () => {
     expect(brand.themeColor.light).toBe(lightTokens["--background"]);
     expect(brand.themeColor.dark).toBe(explicitDarkTokens["--background"]);
+  });
+});
+
+describe("the drawn name", () => {
+  it("spells the name in the config", () => {
+    // Outlines cannot be read back, so a rename would leave the old name drawn.
+    expect(wordmark.spells).toBe(brand.name);
   });
 });
 

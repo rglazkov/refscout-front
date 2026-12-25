@@ -1,12 +1,6 @@
-import {
-  LineCapStyle,
-  PDFString,
-  type PDFDocument,
-  type PDFPage,
-  type RGB,
-} from "pdf-lib";
+import { PDFString, type PDFDocument, type PDFPage, type RGB } from "pdf-lib";
 
-import { logoShapes } from "@/lib/brand/logo-shapes";
+import { logoGrid, logoMark, logoTileRadius } from "@/lib/brand/logo-shapes";
 
 import { type Faces, type Run } from "./faces";
 import { type Role } from "./files";
@@ -284,35 +278,28 @@ export class Sheet {
 
   /**
    * The product's mark, drawn from the same geometry as the one on the screen:
-   * the square in the ink of the accent and the brackets and the tick in the
+   * the tile in the ink of the accent and the letter in its brackets in the
    * colour of the paper, so it prints as the mark and not as a picture of it.
    */
   mark(x: number, top: number, side: number, ground: RGB, lines: RGB): void {
-    const scale = side / logoShapes.grid;
-    const { tile } = logoShapes;
-    const r = tile.radius;
+    const scale = side / logoGrid;
+    const r = logoTileRadius;
     const k = r * 0.5523;
-    const w = tile.size;
+    const w = logoGrid;
     const tilePath =
-      `M ${tile.x + r} ${tile.y} L ${tile.x + w - r} ${tile.y} ` +
-      `C ${tile.x + w - r + k} ${tile.y} ${tile.x + w} ${tile.y + r - k} ${tile.x + w} ${tile.y + r} ` +
-      `L ${tile.x + w} ${tile.y + w - r} ` +
-      `C ${tile.x + w} ${tile.y + w - r + k} ${tile.x + w - r + k} ${tile.y + w} ${tile.x + w - r} ${tile.y + w} ` +
-      `L ${tile.x + r} ${tile.y + w} ` +
-      `C ${tile.x + r - k} ${tile.y + w} ${tile.x} ${tile.y + w - r + k} ${tile.x} ${tile.y + w - r} ` +
-      `L ${tile.x} ${tile.y + r} ` +
-      `C ${tile.x} ${tile.y + r - k} ${tile.x + r - k} ${tile.y} ${tile.x + r} ${tile.y} Z`;
+      `M ${r} 0 L ${w - r} 0 C ${w - r + k} 0 ${w} ${r - k} ${w} ${r} ` +
+      `L ${w} ${w - r} C ${w} ${w - r + k} ${w - r + k} ${w} ${w - r} ${w} ` +
+      `L ${r} ${w} C ${r - k} ${w} 0 ${w - r + k} 0 ${w - r} ` +
+      `L 0 ${r} C 0 ${r - k} ${r - k} 0 ${r} 0 Z`;
     this.sheet.drawSvgPath(tilePath, { x, y: top, scale, color: ground });
-    for (const stroke of logoShapes.strokes) {
-      this.sheet.drawSvgPath(stroke.d, {
-        x,
-        y: top,
-        scale,
-        borderColor: lines,
-        borderWidth: stroke.width,
-        borderLineCap: LineCapStyle.Round,
-      });
-    }
+    this.sheet.drawSvgPath(logoMark.brackets.d, {
+      x,
+      y: top,
+      scale,
+      borderColor: lines,
+      borderWidth: logoMark.brackets.width,
+    });
+    this.sheet.drawSvgPath(logoMark.letters, { x, y: top, scale, color: lines });
   }
 
   /**

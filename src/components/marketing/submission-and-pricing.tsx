@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { planPrice } from "@/lib/entitlements";
-import { richTags, type Locale } from "@/lib/i18n";
+import type { Locale } from "@/lib/i18n";
 import { localizedPath } from "@/lib/seo";
 
 /**
@@ -37,14 +37,14 @@ export async function SubmissionAndPricing({ locale }: { readonly locale: Locale
     <div className="grid grid-cols-1 gap-3 px-3 pt-16 nav:grid-cols-2">
       <section aria-labelledby={PUBLISHER_ID} className={CARD}>
         <h2 id={PUBLISHER_ID} className={TITLE}>
-          {publisher.rich("title", richTags)}
+          {publisher("title")}
         </h2>
         <p className="text-muted-foreground">{publisher.rich("body", { mono })}</p>
       </section>
 
       <section aria-labelledby={PRICING_ID} className={CARD}>
         <h2 id={PRICING_ID} className={TITLE}>
-          {pricing.rich("title", richTags)}
+          {pricing("title")}
         </h2>
         {planPrice.amount > 0 ? (
           <p

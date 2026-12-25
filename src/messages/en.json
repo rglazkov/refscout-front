@@ -101,8 +101,8 @@
     "backToBuffer": "Back to the buffer",
     "backToResults": "Back to the results",
     "dropzone": {
-      "title": "Drop your documents <em>here</em>",
-      "titleMore": "Drop more <em>files</em>",
+      "title": "Drop your documents here",
+      "titleMore": "Drop more files",
       "choose": "Choose files",
       "reading": "Reading…",
       "pasteFirst": "No file? Paste your text",
@@ -130,7 +130,7 @@
       "open": "Open"
     },
     "example": {
-      "title": "What you get <em>back</em>",
+      "title": "What you get back",
       "module": "BibCheck",
       "counts": "{checked} references checked: {verified} verified, {retracted} retracted, {notFound} not found",
       "retracted": "Retracted",
@@ -142,7 +142,7 @@
       "verified": "{count} entries verified"
     },
     "why": {
-      "title": "Why this <em>matters</em>",
+      "title": "Why this matters",
       "chatbotFigure": "1 in 5",
       "chatbotBody": "references an AI chatbot wrote for simulated literature reviews pointed to papers that do not exist.",
       "chatbotSource": "JMIR Mental Health, 2025",
@@ -155,25 +155,25 @@
       "errorsBody": "Duplicate entries, <mono>\\cite</mono> keys with no matching <mono>.bib</mono> entry and references nobody cites hold up a submission. BibCheck finds them before your reviewers do."
     },
     "tiles": {
-      "title": "One pass, <em>everything</em> a reviewer would catch",
-      "referenceTitle": "Reference <em>check</em>",
+      "title": "One pass, everything a reviewer would catch",
+      "referenceTitle": "Reference check",
       "referenceBody": "Every entry checked against live registries: real, wrong year, pages or authors, retracted, or not found.",
       "referenceDemo": "…as shown in earlier work <hit>(Doe, 2018)</hit>, the effect holds across…",
       "referenceFinding": "A retracted article is cited",
       "referencePage": "p. 14",
-      "sourcesTitle": "Find <em>sources</em>",
+      "sourcesTitle": "Find sources",
       "sourcesBody": "Search live scholarly databases by topic, with filters.",
       "bibFigure": ".bib",
-      "bibTitle": "BibTeX <em>clean-up</em>",
+      "bibTitle": "BibTeX clean-up",
       "bibBody": "Duplicates, broken <mono>\\cite</mono> keys, unused entries, and a corrected .bib to download.",
-      "submitTitle": "Before you <em>submit</em>",
+      "submitTitle": "Before you submit",
       "submitBody": "Venue rules, anonymity for double-blind review, leftover template text, numbering.",
-      "glossaryTitle": "<em>Abbreviations</em>",
+      "glossaryTitle": "Abbreviations",
       "glossaryBody": "Undefined acronyms found, and glossary entries written for you.",
       "glossaryFigure": "CNN · RLHF<br></br>SOTA · BERT",
-      "diffTitle": "Compare <em>drafts</em>",
+      "diffTitle": "Compare drafts",
       "diffBody": "See what changed between two versions of your text.",
-      "citeTitle": "<em>Cite</em>",
+      "citeTitle": "Cite",
       "citeBody": "Finds candidate sources for the claims in your text. Text written by the model is labelled “AI-written”.",
       "citeBadge": "AI-assisted"
     },
@@ -185,12 +185,12 @@
       "note": "Sources do not endorse {brandName}."
     },
     "assistant": {
-      "title": "Works in your <em>AI assistant</em>",
+      "title": "Works in your AI assistant",
       "body": "Use {brandName} inside Claude, ChatGPT, Cursor or VS Code: free, no account, no key.",
       "link": "Set up MCP"
     },
     "differences": {
-      "title": "How {brandName} is <em>different</em>",
+      "title": "How {brandName} is different",
       "noModelTitle": "No AI model in the reference check",
       "noModelBody": "Every verdict links to the registry record, so you can show it to a supervisor or an editor.",
       "latexTitle": "Made for LaTeX",
@@ -199,15 +199,15 @@
       "storageBody": "An EU company, based in Finland."
     },
     "blog": {
-      "title": "From the <em>blog</em>",
+      "title": "From the blog",
       "all": "All posts"
     },
     "publisherCheck": {
-      "title": "Before the publisher’s <em>check</em>",
+      "title": "Before the publisher’s check",
       "body": "Facing a required submission check? Make sure your references are real and your PDF shows no <mono>??</mono> first."
     },
     "pricingTeaser": {
-      "title": "Every reference check is <em>free</em>",
+      "title": "Every reference check is free",
       "paid": "Paid checks with Pro: {price}",
       "link": "See pricing"
     }
@@ -1224,10 +1224,10 @@
     "updated": "Updated {date}",
     "try": "Try {brandName}",
     "minutes": "{count} min",
-    "next": "Read <em>next</em>"
+    "next": "Read next"
   },
   "features": {
-    "title": "Everything {brandName} checks <em>before</em> you submit",
+    "title": "Everything {brandName} checks before you submit",
     "lead": "Bring your manuscript and its bibliography. {brandName} finds the references that do not exist, the keys that do not resolve, and the venue rules you are about to break — before a reviewer does.",
     "intro": "You do not pick a tool. You drop in what you have — a PDF, a .tex, a .bib — and {brandName} proposes the checks that fit those documents. Below is what those checks are, in case you want to read about one on its own.",
     "readMore": "Read more →",
@@ -1239,7 +1239,7 @@
     "back": "All checks"
   },
   "pricing": {
-    "title": "Free during the <em>beta</em>",
+    "title": "Free during the beta",
     "lead": "Everything is free right now, with daily limits.",
     "free": {
       "title": "What stays free",

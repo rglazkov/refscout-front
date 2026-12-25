@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/lib/cn";
 import { featurePath } from "@/lib/content/features";
-import { richTags, type Locale } from "@/lib/i18n";
+import type { Locale } from "@/lib/i18n";
 import { localizedPath } from "@/lib/seo";
 
 /**
@@ -70,7 +70,7 @@ export async function TaskTiles({ locale }: { readonly locale: Locale }) {
         id={HEADING_ID}
         className="font-serif text-2xl leading-[1.08] font-semibold tracking-display text-balance nav:text-3xl"
       >
-        {t.rich("title", richTags)}
+        {t("title")}
       </h2>
 
       <div className="tiles mt-6">
@@ -78,7 +78,7 @@ export async function TaskTiles({ locale }: { readonly locale: Locale }) {
           id="reference"
           href={to("bibcheck")}
           className="tile-wide tile-a"
-          title={t.rich("referenceTitle", richTags)}
+          title={t("referenceTitle")}
           body={t("referenceBody")}
         >
           <div
@@ -106,14 +106,14 @@ export async function TaskTiles({ locale }: { readonly locale: Locale }) {
           id="sources"
           href={to("scout")}
           className="tile-arch"
-          title={t.rich("sourcesTitle", richTags)}
+          title={t("sourcesTitle")}
           body={t("sourcesBody")}
         />
 
         <Tile
           id="bib"
           href={to("bibcheck")}
-          title={t.rich("bibTitle", richTags)}
+          title={t("bibTitle")}
           body={t.rich("bibBody", { mono })}
         >
           <span
@@ -128,7 +128,7 @@ export async function TaskTiles({ locale }: { readonly locale: Locale }) {
           id="submit"
           href={to("presubmit")}
           className="tile-primary"
-          title={t.rich("submitTitle", richTags)}
+          title={t("submitTitle")}
           body={t("submitBody")}
         />
 
@@ -136,7 +136,7 @@ export async function TaskTiles({ locale }: { readonly locale: Locale }) {
           id="glossary"
           href={to("glossary")}
           className="tile-wide tile-c"
-          title={t.rich("glossaryTitle", richTags)}
+          title={t("glossaryTitle")}
           body={t("glossaryBody")}
         >
           <span
@@ -150,7 +150,7 @@ export async function TaskTiles({ locale }: { readonly locale: Locale }) {
         <Tile
           id="diff"
           href={to("diffchecker")}
-          title={t.rich("diffTitle", richTags)}
+          title={t("diffTitle")}
           body={t("diffBody")}
         />
 
@@ -158,7 +158,7 @@ export async function TaskTiles({ locale }: { readonly locale: Locale }) {
           id="cite"
           href={to("cite")}
           className="tile-cite"
-          title={t.rich("citeTitle", richTags)}
+          title={t("citeTitle")}
           body={t("citeBody")}
         >
           {/* The one tile whose work involves a model, and it says so before

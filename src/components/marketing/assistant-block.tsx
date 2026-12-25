@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 
 import { Button } from "@/components/ui/button";
 import { site } from "@/lib/brand";
-import { richTags, type Locale } from "@/lib/i18n";
+import type { Locale } from "@/lib/i18n";
 import { localizedPath } from "@/lib/seo";
 
 /**
@@ -24,7 +24,7 @@ export async function AssistantBlock({ locale }: { readonly locale: Locale }) {
             id={HEADING_ID}
             className="font-serif text-2xl leading-[1.08] font-semibold tracking-display text-balance"
           >
-            {t.rich("title", richTags)}
+            {t("title")}
           </h2>
           <p className="mt-2 text-base">{t("body", { brandName: site.name })}</p>
         </div>

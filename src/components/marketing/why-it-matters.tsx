@@ -2,8 +2,6 @@ import { ExternalLinkIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
-import { richTags } from "@/lib/i18n";
-
 /**
  * Why a reference is worth checking: two measured figures, and what the product
  * does about each kind of mistake.
@@ -48,7 +46,7 @@ export async function WhyItMatters() {
         id={HEADING_ID}
         className="font-serif text-2xl leading-[1.08] font-semibold tracking-display text-balance"
       >
-        {t.rich("title", richTags)}
+        {t("title")}
       </h2>
 
       <ul className="mt-6 grid grid-cols-1 gap-3 nav:grid-cols-2">

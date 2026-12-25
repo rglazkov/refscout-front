@@ -8,7 +8,6 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { limits } from "@/lib/docs";
-import { richTags } from "@/lib/i18n";
 import { isApplePlatform } from "@/lib/keyboard";
 
 import { DropOverlay } from "./drop-overlay";
@@ -112,7 +111,7 @@ export function DropZone({
             compact ? "text-xl" : "text-2xl",
           )}
         >
-          {compact ? t.rich("titleMore", richTags) : t.rich("title", richTags)}
+          {compact ? t("titleMore") : t("title")}
         </h2>
 
         {compact ? (

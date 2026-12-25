@@ -3,7 +3,6 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
 import { cn } from "@/lib/cn";
-import { richTags } from "@/lib/i18n";
 
 /**
  * What a check gives back, shown before anybody has run one: a small reference
@@ -60,7 +59,7 @@ export async function ExampleResult() {
         id={HEADING_ID}
         className="font-serif text-2xl leading-[1.08] font-semibold tracking-display text-balance"
       >
-        {t.rich("title", richTags)}
+        {t("title")}
       </h2>
 
       <div

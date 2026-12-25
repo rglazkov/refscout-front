@@ -6,7 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/button";
 import { findFeature } from "@/lib/content/features";
 import { contentNameFor, loadPageBody } from "@/lib/content/pages";
-import { accented, type Locale } from "@/lib/i18n";
+import type { Locale } from "@/lib/i18n";
 import { localizedPath } from "@/lib/seo";
 
 type FeaturePageProps = {
@@ -37,7 +37,7 @@ export async function FeaturePage({ locale, id }: FeaturePageProps) {
 
       <div className="flex flex-col gap-2">
         <h1 className="text-3xl leading-tight font-bold tracking-display text-balance">
-          {accented(feature.title ?? feature.name)}
+          {feature.title ?? feature.name}
         </h1>
         <p className="max-w-[60ch] text-lg text-muted-foreground">
           {feature.description ?? feature.summary}

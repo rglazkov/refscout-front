@@ -4,7 +4,7 @@ import { getMessages, getTranslations, setRequestLocale } from "next-intl/server
 
 import { NotFoundPage } from "@/components/pages/not-found";
 import { SiteFooter } from "@/components/shell/site-footer";
-import { Logo, site } from "@/lib/brand";
+import { site, Wordmark } from "@/lib/brand";
 import { defaultLocale, shellMessages } from "@/lib/i18n";
 import { localizedPath } from "@/lib/seo";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
@@ -56,13 +56,12 @@ export default async function GlobalNotFound() {
             <header className="mx-auto mt-2 flex h-14 w-[calc(100%-1rem)] max-w-6xl items-center rounded-full border border-border/70 ps-3 nav:mt-3 nav:w-[calc(100%-1.75rem)] nav:ps-4">
               <Link
                 href={localizedPath("/", defaultLocale)}
-                className="flex items-center gap-2 rounded-full text-lg font-semibold tracking-tight"
+                className="flex items-center rounded-full"
               >
-                <Logo
-                  className="size-7 text-primary nav:size-8"
+                <Wordmark
+                  className="h-8 w-auto text-primary nav:h-9"
                   title={t("home", { brandName: site.name })}
                 />
-                <span>{site.name}</span>
               </Link>
             </header>
             <main className="flex-1">
