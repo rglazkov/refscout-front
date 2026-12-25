@@ -577,7 +577,11 @@
     "resultsAppear": "results appear as each check finishes",
     "cancel": "Cancel",
     "cancelling": "Cancelling…",
-    "nothingToSend": "Nothing to send yet: add a document and tick at least one check on it.",
+    "blocked": {
+      "noText": "Nothing to check yet: no text could be read from these files.",
+      "noChecks": "No check is ticked. Tick at least one check on a file above.",
+      "locked": "The checks ticked here are locked for you. Tick BibCheck to check the references: it is free and needs no account."
+    },
     "textToSend": "Text to be sent: {documents, plural, one {# document} other {# documents}}",
     "characters": "{chars} characters",
     "accessChecking": "Paid checks: checking access…",

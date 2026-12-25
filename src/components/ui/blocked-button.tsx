@@ -13,6 +13,11 @@ type BlockedButtonProps = Omit<
   /** Why the action cannot run. Shown when the button is pressed. */
   readonly reason: string;
   /**
+   * The reason already stands on the screen beside the button. A press then
+   * still announces it, and does not print the same sentence a second time.
+   */
+  readonly reasonShown?: boolean;
+  /**
    * Which control this is, for telemetry. A static identifier such as
    * `intake.choose` - never anything taken from a document or typed by a person.
    */
@@ -31,12 +36,19 @@ type BlockedButtonProps = Omit<
  * unavailable through `aria-disabled`, says why when it is pressed, and records
  * the attempt.
  *
+ * It also looks unavailable: faded, with the cursor that says "not now". A
+ * button drawn exactly like the one that works, which then does nothing, is the
+ * same silent wall from the other side - the person presses it, waits, and
+ * concludes the product is broken. Looking off is not being off: it is still a
+ * real button in every other respect.
+ *
  * The reason appears in a live region, so it reaches a screen reader as well as
  * the screen: pressing a button and having text appear silently somewhere below
  * it is the same dead end for anyone not watching that spot.
  */
 export function BlockedButton({
   reason,
+  reasonShown = false,
   action,
   className,
   children,
@@ -49,7 +61,7 @@ export function BlockedButton({
       <Button
         {...props}
         aria-disabled="true"
-        className="w-full"
+        className="w-full cursor-not-allowed opacity-55"
         onClick={(event) => {
           // The control is real enough to be pressed, so a form around it must
           // still not act on the press.
@@ -67,7 +79,10 @@ export function BlockedButton({
           its row, which is visible on every screen and explained by nothing. */}
       <span
         role="status"
-        className={cn("text-xs text-muted-foreground", explained && "mt-2")}
+        className={cn(
+          "text-xs text-muted-foreground",
+          reasonShown ? "sr-only" : explained && "mt-2",
+        )}
       >
         {explained ? reason : null}
       </span>

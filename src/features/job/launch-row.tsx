@@ -10,7 +10,7 @@ import { type BufferItem } from "@/lib/domain";
 import { isPaidModule } from "@/lib/entitlements";
 import { totalChars, useEntitlementsStore } from "@/stores";
 
-import { sendingItems } from "@/features/plan/compute";
+import { hasText, sendingItems } from "@/features/plan/compute";
 
 import { RunFailureNotice } from "./run-failure";
 import { type RunFailure } from "./use-run";
@@ -56,6 +56,25 @@ export function LaunchRow({
   const paidRequested = items.some((item) => item.checks.some(isPaidModule));
   if (items.length === 0) return null;
 
+  /*
+   * Why nothing can run, when nothing can - worked out, so that the sentence
+   * names the one thing to do about it. It stands beside the button from the
+   * start, in the place where the count of what will be sent stands otherwise:
+   * a button that looks off with no word of why is a riddle, and "0 documents
+   * will be sent" is not an answer to it.
+   */
+  const documents = items.filter((item) => item.attachedTo === undefined);
+  const readable = documents.filter(hasText);
+  const blocked = !connected
+    ? offline("runNeedsNetwork")
+    : sending.length > 0
+      ? null
+      : readable.length === 0
+        ? t("blocked.noText")
+        : readable.every((item) => item.checks.length === 0)
+          ? t("blocked.noChecks")
+          : t("blocked.locked");
+
   return (
     <div className="mt-4 rounded-xl border border-[color-mix(in_srgb,var(--primary)_28%,var(--border))] bg-[linear-gradient(180deg,var(--card),var(--primary-soft))] p-3.5">
       <div className="flex flex-wrap items-center justify-between gap-4 max-[767px]:flex-col max-[767px]:items-stretch">
@@ -63,12 +82,8 @@ export function LaunchRow({
             is marked `aria-disabled`, says why when it is pressed and reports
             the attempt - a grey button is a silent wall for the person and no
             signal at all for us. */}
-        {sending.length === 0 || !connected ? (
-          <BlockedButton
-            action="job.run"
-            reason={connected ? t("nothingToSend") : offline("runNeedsNetwork")}
-            size="xl"
-          >
+        {blocked !== null ? (
+          <BlockedButton action="job.run" reason={blocked} reasonShown size="xl">
             <PlayIcon aria-hidden="true" />
             {t("run")}
           </BlockedButton>
@@ -88,15 +103,24 @@ export function LaunchRow({
           {/* The mono face is for the quantities, not for the sentence around
               them: setting the whole line in it makes a label look like a
               measurement. */}
-          <p data-testid="launch-line">
-            <strong className="font-semibold text-foreground">
-              {t("textToSend", { documents: sending.length })}
-            </strong>{" "}
-            ·{" "}
-            <span className="font-mono">
-              {t("characters", { chars: format.number(totalChars(sending)) })}
-            </span>
-          </p>
+          {blocked !== null ? (
+            <p
+              className="max-w-md text-sm font-semibold text-foreground"
+              data-testid="run-blocked"
+            >
+              {blocked}
+            </p>
+          ) : (
+            <p data-testid="launch-line">
+              <strong className="font-semibold text-foreground">
+                {t("textToSend", { documents: sending.length })}
+              </strong>{" "}
+              ·{" "}
+              <span className="font-mono">
+                {t("characters", { chars: format.number(totalChars(sending)) })}
+              </span>
+            </p>
+          )}
           {/* Shown only when a paid check is in the plan: a run of free checks
               has nothing to say here, because free checks have no limit for
               anybody.

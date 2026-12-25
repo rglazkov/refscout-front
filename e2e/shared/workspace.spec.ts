@@ -345,7 +345,7 @@ test.describe("from a file to a downloaded report", () => {
     await expect(async () => {
       await blocked.click({ force: true });
       // Shorter than the whole, or the first miss would use up every retry.
-      await expect(page.getByRole("status")).toContainText("Nothing to send", {
+      await expect(page.getByRole("status")).toContainText("No check is ticked", {
         timeout: 1_000,
       });
     }).toPass({ timeout: 10_000 });
