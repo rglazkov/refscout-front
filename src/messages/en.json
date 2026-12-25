@@ -595,6 +595,7 @@
     "documentsChecked": "{documents, plural, one {# document} other {# documents}} · checked {when}",
     "readyNow": "Ready now",
     "acrossDocuments": "Across all documents",
+    "allMatched": "All {count, number} references match the records.",
     "scoresNotAveraged": "Scores are never averaged — only these counters are added up.",
     "finishedNote": "This check is finished. You can still edit and download the text. A new check starts over with an empty buffer.",
     "finishedNoteAdd": "This check is finished. You can still edit and download the text, and add the checks that have not run — their findings join these. A new check starts over with an empty buffer.",

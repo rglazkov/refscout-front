@@ -46,6 +46,8 @@ import { onlyChecksAgain } from "@/features/job/rerun";
 import { useJob } from "@/features/job/use-job";
 import { useRecheck } from "@/features/job/use-recheck";
 import { useRun } from "@/features/job/use-run";
+import { MatchedLine } from "@/features/matched/matched-line";
+import { useAllMatched } from "@/features/matched/use-all-matched";
 import { AccessDialog } from "@/features/plan/access-dialog";
 import { ResultsScreen } from "@/features/results/results-screen";
 import {
@@ -171,6 +173,7 @@ function WorkspaceBody() {
   const { addFiles } = intake;
   const run = useRun(locale);
   const { job, latest, error: jobError, gone } = useJob(handle, earlier);
+  const matched = useAllMatched({ handle, latest, job, items });
   const leaveMode = React.useCallback(() => setMode("buffer"), [setMode]);
   useLogoLeavesMode(mode !== "buffer", leaveMode);
   /*
@@ -517,6 +520,7 @@ function WorkspaceBody() {
               </div>
             ) : (
               <ZoneBoundary zone="results">
+                <MatchedLine {...matched} />
                 <ResultsScreen
                   job={job}
                   running={running || starting}
