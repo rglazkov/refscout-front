@@ -153,7 +153,11 @@ test("ten documents, two of them dissertations, go from the first screen to resu
   const cards = page.getByTestId("document-card");
   await expect(cards).toHaveCount(TEN.length);
   for (const { name } of TEN) {
-    await expect(cards.filter({ hasText: name })).toHaveCount(1);
+    // By the card's own name button: a manuscript's card also names the .bib
+    // it was linked with.
+    await expect(
+      cards.filter({ has: page.getByRole("button", { name, exact: true }) }),
+    ).toHaveCount(1);
   }
 
   // Every one of them is read, the dissertations included.
@@ -162,9 +166,9 @@ test("ten documents, two of them dissertations, go from the first screen to resu
   }
   // Both are read whole: a count in the millions, not a document cut short.
   for (const name of ["thesis.tex", "book.md"]) {
-    await expect(cards.filter({ hasText: name })).toContainText(
-      /\d,\d{3},\d{3} characters/,
-    );
+    await expect(
+      cards.filter({ has: page.getByRole("button", { name, exact: true }) }),
+    ).toContainText(/\d,\d{3},\d{3} characters/);
   }
 
   // One more, dropped over the filled buffer: the strip takes it the same way.
@@ -176,12 +180,9 @@ test("ten documents, two of them dissertations, go from the first screen to resu
     timeout: READING_MANY_MS,
   });
 
-  // Plain prose with no markup arrives with nothing ticked - it is most often a
-  // venue's requirements pasted in, an input to a check rather than a document
-  // to check - so the two plain-text files stay behind and the other nine go.
-  const sent = [...TEN.map(({ name }) => name), "appendix.md"].filter(
-    (name) => !name.endsWith(".txt"),
-  );
+  // The reference check is ticked on every text that is brought in, plain
+  // prose included, so all eleven go.
+  const sent = [...TEN.map(({ name }) => name), "appendix.md"];
   await expect(page.getByTestId("sending-counts")).toContainText(
     `Will be sent: ${sent.length} documents`,
   );
@@ -191,8 +192,12 @@ test("ten documents, two of them dissertations, go from the first screen to resu
   await page.getByTestId("run").click();
   await expect(page.getByTestId("results-totals")).toBeVisible({ timeout: 120_000 });
   const results = page.getByTestId("document-results");
-  await expect(results).toHaveCount(sent.length, { timeout: 60_000 });
-  for (const name of sent) {
+  // The .bib is read by the reference check of the manuscript that names it,
+  // so its references are reported there, once, and it has no section of its
+  // own.
+  const reported = sent.filter((name) => name !== "refs.bib");
+  await expect(results).toHaveCount(reported.length, { timeout: 60_000 });
+  for (const name of reported) {
     await expect(
       results.filter({ has: page.getByRole("heading", { name, exact: true }) }),
     ).toHaveCount(1);

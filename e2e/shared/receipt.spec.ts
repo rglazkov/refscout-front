@@ -59,14 +59,14 @@ test("every checked entry has a result on the card, and the receipt can be downl
   const card = page.getByTestId("check-card").filter({ hasText: "BibCheck" });
 
   await expect(card.getByTestId("reference-counts")).toHaveText(
-    "5 references checked: 2 verified, 1 retracted, 1 not found, 1 could not be checked",
+    "5 references checked: 1 retracted, 1 with no match found, 1 not checked, 2 match the record",
   );
 
   await openCard(card);
   // The verified entries fold into one group; every other entry is read once,
   // in its own row or in the row of the finding about it.
   await expect(card.getByTestId("reference-group")).toContainText(
-    "2 references verified",
+    "2 references match the record",
   );
   const row = card.getByTestId("reference-row").filter({ hasText: "lee2020" });
   await expect(row).toHaveAttribute("data-verdict", "unchecked");

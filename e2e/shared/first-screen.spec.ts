@@ -139,7 +139,7 @@ test("under the first screen: what comes back, where it is looked up, how it dif
   // registry record, in a new tab.
   const example = page.getByTestId("example-result");
   await expect(example).toContainText(
-    "42 references checked: 39 verified, 1 retracted, 2 not found",
+    "42 references checked: 1 retracted, 2 with no match found, 39 match the record",
   );
   await expect(example.getByRole("button")).toHaveCount(0);
   const record = example.getByTestId("example-record");

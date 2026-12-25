@@ -204,7 +204,7 @@ test.describe("a document that will not read", () => {
 
     await expect(page.getByTestId("document-card")).toHaveCount(2);
     // The plan is recalculated without the broken one and says both numbers.
-    await expect(page.getByTestId("buffer-counts")).toContainText("In the buffer: 2");
+    await expect(page.getByTestId("buffer-counts")).toContainText("Your files: 2");
     await expect(page.getByTestId("sending-counts")).toContainText("Will be sent: 1");
     await expect(page.getByTestId("run")).toBeEnabled();
   });

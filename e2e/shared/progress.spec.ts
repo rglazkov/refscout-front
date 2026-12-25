@@ -64,9 +64,10 @@ test("the run names the document each check is running on", async ({ page }) => 
   expect(grouped[0]?.document).toContain("paper_v7.tex");
   expect(grouped[0]?.checks.join(" ")).toContain("BibCheck");
   expect(grouped[1]?.document).toContain("thesis.tex");
-  // The second manuscript names no bibliography, so BibCheck is not on it - and
-  // the grouping is what makes that legible rather than confusing.
-  expect(grouped[1]?.checks.join(" ")).not.toContain("BibCheck");
+  // The reference check is ticked on every text that is brought in, so it is
+  // on the second manuscript as well - under its own name, which is what the
+  // grouping is for.
+  expect(grouped[1]?.checks.join(" ")).toContain("BibCheck");
 });
 
 test("a check that belongs to no document is not filed under one", async ({ page }) => {

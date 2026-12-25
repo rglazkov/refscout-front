@@ -153,11 +153,17 @@ test("Show all opens the group into a row for every finding, and nothing is lost
   // on the very thread that is drawing them.
   const rows = page.getByTestId("finding-rows").locator(":scope > li");
 
+  // Where the group stands: the most serious findings come first, so its place
+  // is read off the list rather than assumed.
+  const at = await rows.evaluateAll((items) =>
+    items.findIndex((item) => item.querySelector("[data-testid=show-all]") !== null),
+  );
+  expect(at).toBeGreaterThanOrEqual(0);
   await card.getByTestId("show-all").click();
   // The rows the group became are where it was, and the first of them has the
   // focus the pressed button had.
   await expect(card.getByTestId("finding-group")).toHaveCount(0);
-  const first = rows.nth(2);
+  const first = rows.nth(at);
   await expect(first).toContainText("A citation has no entry in the bibliography");
   await expect(first.getByRole("button").first()).toBeFocused();
 

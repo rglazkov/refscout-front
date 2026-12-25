@@ -56,7 +56,7 @@ test("one entry is checked again from its row, and nothing else moves", async ({
   const card = bibcheck(page);
   const counts = card.getByTestId("reference-counts");
   await expect(counts).toContainText("10 of 12 references checked");
-  await expect(counts).toContainText("1 could not be checked");
+  await expect(counts).toContainText("1 not checked");
   const before = await counts.textContent();
   await openRows(page);
 
@@ -87,7 +87,7 @@ test("one entry is checked again from its row, and nothing else moves", async ({
   // Settled: the entry joins the verified ones, and the button goes with it.
   await expect(row.getByTestId("check-again")).toHaveCount(0, { timeout: 20_000 });
   await expect(row).toHaveAttribute("data-verdict", "verified");
-  await expect(counts).toContainText("1 could not be checked");
+  await expect(counts).toContainText("1 not checked");
   await expect(fixed).toHaveAttribute("aria-pressed", "true");
 });
 
@@ -109,9 +109,9 @@ test("everything left open is checked again from the card, through a reload", as
   await page.reload();
   await expect(page.getByTestId("results-totals")).toBeVisible({ timeout: READING_MS });
   await expect(counts).toContainText("10 of 12 references checked");
-  expect(before).toContain("could not be checked");
+  expect(before).toContain("not checked");
 
-  await expect(counts).not.toContainText("could not be checked", { timeout: 20_000 });
+  await expect(counts).not.toContainText("not checked", { timeout: 20_000 });
   await expect(card.getByTestId("checking-again")).toHaveText("");
   await expect(card.getByTestId("check-again-all")).toHaveCount(0);
 });

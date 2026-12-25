@@ -23,7 +23,7 @@ async function bringDocument(page: Page) {
   const overlay = page.getByRole("dialog");
   await overlay.getByRole("textbox").click();
   await page.keyboard.type(MANUSCRIPT);
-  await overlay.getByRole("button", { name: "Add to buffer" }).click();
+  await overlay.getByRole("button", { name: "Add", exact: true }).click();
   await expect(page.getByTestId("document-card")).toHaveCount(1);
 }
 

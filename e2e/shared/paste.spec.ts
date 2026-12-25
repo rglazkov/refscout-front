@@ -44,7 +44,7 @@ test.describe("bringing text in without a file", () => {
     const overlay = page.getByRole("dialog");
     await overlay.getByRole("textbox").click();
     await page.keyboard.type("\\documentclass{article}\nA manuscript typed by hand.");
-    await overlay.getByRole("button", { name: "Add to buffer" }).click();
+    await overlay.getByRole("button", { name: "Add", exact: true }).click();
 
     // An element of the buffer like any other: a name, a volume, ticks of its
     // own, and the same road to the server.

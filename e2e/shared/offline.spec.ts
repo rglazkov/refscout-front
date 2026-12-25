@@ -133,8 +133,12 @@ test.describe("the shell without a network", () => {
     // press is retried until it lands.
     await expect(async () => {
       await run.click({ force: true });
-      await expect(page.getByText(/needs the network/i)).toBeVisible({ timeout: 1_000 });
+      await expect(
+        page.getByRole("status").filter({ hasText: /needs the network/i }),
+      ).toHaveCount(1, { timeout: 1_000 });
     }).toPass({ timeout: 10_000 });
+    // The same sentence stands beside the button from the start.
+    await expect(page.getByTestId("run-blocked")).toContainText(/needs the network/i);
 
     // And what does not need a server is untouched: the text still opens.
     await page.getByRole("button", { name: "paper.tex", exact: true }).click();

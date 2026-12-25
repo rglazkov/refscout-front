@@ -60,6 +60,17 @@ async function manuscriptWithPresubmit(page: Page, ...extra: string[]): Promise<
   await expect(toggle).toHaveAttribute("data-state", "checked");
   await card.getByTestId("configure").click();
   await expect(card.getByTestId("settings-presubmit")).toBeVisible();
+  // The settings of BibCheck open above these, so the field moves down while the
+  // panel opens, and a list opened on the way would go out of a phone's window
+  // with it.
+  let last = -1;
+  await expect
+    .poll(async () => {
+      const before = last;
+      last = (await card.boundingBox())?.height ?? 0;
+      return last - before;
+    })
+    .toBe(0);
 }
 
 function card(page: Page) {

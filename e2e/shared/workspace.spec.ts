@@ -86,7 +86,7 @@ test.describe("from a file to a downloaded report", () => {
     );
 
     // The buffer counts two things in two sentences.
-    await expect(page.getByTestId("buffer-counts")).toContainText("In the buffer: 1");
+    await expect(page.getByTestId("buffer-counts")).toContainText("Your files: 1");
     await expect(page.getByTestId("sending-counts")).toContainText("Will be sent: 1");
 
     await attachBibliography(page);
@@ -94,7 +94,7 @@ test.describe("from a file to a downloaded report", () => {
     // The bibliography is not a second row in the buffer, and it does go with
     // the manuscript when the job leaves.
     await expect(page.getByTestId("document-card")).toHaveCount(1);
-    await expect(page.getByTestId("buffer-counts")).toContainText("In the buffer: 1");
+    await expect(page.getByTestId("buffer-counts")).toContainText("Your files: 1");
     await expect(page.getByTestId("sending-counts")).toContainText("Will be sent: 2");
     await expect(page.getByTestId("plan-incomplete")).toHaveCount(0);
 
@@ -120,7 +120,7 @@ test.describe("from a file to a downloaded report", () => {
       "Across all documents",
     );
     await expect(page.getByTestId("results-totals")).toContainText(
-      "Scores are never averaged",
+      "Each document keeps its own score",
     );
     // One document was checked. The bibliography travelled with it and has no
     // results of its own, so it is not a heading here.
@@ -157,7 +157,7 @@ test.describe("from a file to a downloaded report", () => {
     // Before it is opened the row already says where it is, in the words
     // available without a highlight: the entry of the bibliography it names,
     // and how many places it has.
-    await expect(page.getByTestId("issue-bibkey").first()).toHaveText(
+    await expect(page.getByTestId("issue-entry").first()).toHaveText(
       "smith2019attention",
     );
     await expect(page.getByTestId("issue-occurrences").first()).toContainText("3");
@@ -301,8 +301,9 @@ test.describe("from a file to a downloaded report", () => {
     page,
   }) => {
     await page.goto("/");
-    // Prose with no markup at all: nothing is proposed on it, so it is in the
-    // buffer and not in the run.
+    // Prose with no markup at all. The reference check is ticked on it like on
+    // every text that is brought in, so the tick is taken off by hand: the
+    // document then stays on the page and is not in the run.
     await page.getByTestId("file-input").setInputFiles({
       name: "notes.txt",
       mimeType: "text/plain",
@@ -312,9 +313,10 @@ test.describe("from a file to a downloaded report", () => {
 
     // Nothing is proposed until the text has been read, so this waits for the
     // reading rather than for the page.
-    await expect(page.getByTestId("plan-exclusions")).toContainText("no checks ticked", {
-      timeout: READING_MS,
-    });
+    const tick = page.getByTestId("document-card").getByTestId("check-bibcheck");
+    await expect(tick).toHaveAttribute("aria-pressed", "true", { timeout: READING_MS });
+    await tick.click();
+    await expect(page.getByTestId("plan-exclusions")).toContainText("no checks ticked");
     await expect(page.getByTestId("sending-counts")).toContainText("Will be sent: 0");
 
     // A button that cannot run is not made `disabled`: it says why when it is
@@ -455,7 +457,7 @@ test.describe("from a file to a downloaded report", () => {
     // Naming it does not consume it: it is still a document of the buffer with
     // its own ticks, and it is counted once.
     await expect(page.getByTestId("document-card")).toHaveCount(2);
-    await expect(page.getByTestId("buffer-counts")).toContainText("In the buffer: 2");
+    await expect(page.getByTestId("buffer-counts")).toContainText("Your files: 2");
     await expect(page.getByTestId("sending-counts")).toContainText("Will be sent: 2");
 
     // And unnaming it leaves the manuscript alone - it was never this card's to
