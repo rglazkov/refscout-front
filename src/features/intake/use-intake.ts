@@ -22,6 +22,7 @@ import {
 } from "@/lib/domain";
 import { newId } from "@/lib/webcrypto";
 
+import { bibliographyFor } from "./pair";
 import { expandProjects, holdsProject } from "./project";
 import { type ParseProgress } from "@/workers";
 import { totalChars, useBufferStore } from "@/stores";
@@ -48,6 +49,53 @@ import {
  * the document they are being spent on, with a button that stops them.
  */
 const NO_PROJECTS: ReadonlyMap<File, ProjectInfo> = new Map();
+const NO_BIBLIOGRAPHIES: ReadonlyMap<File, readonly File[]> = new Map();
+
+/**
+ * Names the bibliography each LaTeX manuscript of one drop cites, so BibCheck
+ * on the manuscript reads the two together: which keys are cited and missing
+ * can only be said with both. The same link the person can make on the card,
+ * made for them when there is one answer; a link already made is left alone.
+ */
+function linkBibliographies(
+  arrived: readonly { readonly id: string; readonly file: File }[],
+  ownBibliographies: ReadonlyMap<File, readonly File[]>,
+): void {
+  const state = useBufferStore.getState();
+  const fileOf = new Map(arrived.map((entry) => [entry.id, entry.file]));
+  const inArchives = new Set([...ownBibliographies.values()].flat());
+  const documents = state.items.filter(
+    (item) => item.attachedTo === undefined && docRegistry.get(item.id) !== undefined,
+  );
+  const bibliographies = documents.filter((item) => item.detected === "bibtex");
+
+  for (const manuscript of documents) {
+    if (manuscript.detected !== "latex") continue;
+    if (manuscript.companions.bibcheck !== undefined) continue;
+    const file = fileOf.get(manuscript.id);
+    const own = file === undefined ? undefined : ownBibliographies.get(file);
+    // A manuscript out of an archive is offered that archive's files alone;
+    // loose files are offered the loose bibliographies of the list.
+    const candidates = bibliographies.filter((item) => {
+      const source = fileOf.get(item.id);
+      return own === undefined
+        ? source === undefined || !inArchives.has(source)
+        : source !== undefined && own.includes(source);
+    });
+    // Only this drop is acted on: a pair that was already here before it was
+    // seen by the person and left as it is.
+    if (!fileOf.has(manuscript.id) && !candidates.some((item) => fileOf.has(item.id))) {
+      continue;
+    }
+    const chosen = bibliographyFor(
+      docRegistry.get(manuscript.id)?.text ?? "",
+      candidates.map((item) => ({ id: item.id, name: item.rawName })),
+    );
+    if (chosen !== undefined) {
+      state.chooseCompanion(manuscript.id, "bibcheck", chosen.id);
+    }
+  }
+}
 
 export type RefusalNotice = { readonly name: string; readonly refusal: IntakeRefusal };
 
@@ -210,7 +258,12 @@ export function useIntake(): IntakeApi {
         // Without one, the placeholders go up in this same turn.
         const expanded = holdsProject(dropped)
           ? await expandProjects(dropped)
-          : { files: dropped, projects: NO_PROJECTS, refusals: [] };
+          : {
+              files: dropped,
+              projects: NO_PROJECTS,
+              bibliographies: NO_BIBLIOGRAPHIES,
+              refusals: [],
+            };
         const { files, projects } = expanded;
         if (expanded.refusals.length > 0) setRefusals([...expanded.refusals]);
         if (files.length === 0) return;
@@ -282,6 +335,13 @@ export function useIntake(): IntakeApi {
             useBufferStore.getState().setProject(entry.placeholder.id, project);
           }
         }
+
+        // Once every file of the drop is read: main.tex and the refs.bib that
+        // came with it are one check, not two.
+        linkBibliographies(
+          queue.map((entry) => ({ id: entry.placeholder.id, file: entry.file })),
+          expanded.bibliographies,
+        );
       } finally {
         setBusy(false);
       }

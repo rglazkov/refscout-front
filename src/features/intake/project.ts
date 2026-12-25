@@ -22,10 +22,13 @@ export function holdsProject(files: readonly File[]): boolean {
 export async function expandProjects(files: readonly File[]): Promise<{
   readonly files: readonly File[];
   readonly projects: ReadonlyMap<File, ProjectInfo>;
+  /** The bibliography files each main file came with, out of its own archive. */
+  readonly bibliographies: ReadonlyMap<File, readonly File[]>;
   readonly refusals: readonly RefusalNotice[];
 }> {
   const out: File[] = [];
   const projects = new Map<File, ProjectInfo>();
+  const bibliographies = new Map<File, readonly File[]>();
   const refusals: RefusalNotice[] = [];
 
   for (const file of files) {
@@ -64,16 +67,17 @@ export async function expandProjects(files: readonly File[]): Promise<{
       missing: project.missing,
     });
     out.push(main);
-    for (const bibliography of project.bibliographies) {
-      out.push(
+    const own = project.bibliographies.map(
+      (bibliography) =>
         new File([bibliography.text], baseName(bibliography.path), {
           type: "text/plain",
         }),
-      );
-    }
+    );
+    out.push(...own);
+    bibliographies.set(main, own);
   }
 
-  return { files: out, projects, refusals };
+  return { files: out, projects, bibliographies, refusals };
 }
 
 /** The file would not be handed over, or the worker opening it did not answer. */

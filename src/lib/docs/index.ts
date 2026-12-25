@@ -8,7 +8,15 @@ export {
   installAdapter,
   type DocRegistryAdapter,
 } from "./registry";
-export { detectKind, extensionOf, formatOf, proposeChecks } from "./detect";
+export {
+  bibliographyName,
+  detectKind,
+  extensionOf,
+  formatOf,
+  namedBibliographies,
+  needsBibliographyFile,
+  proposeChecks,
+} from "./detect";
 export {
   canonicalise,
   decode,

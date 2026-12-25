@@ -1,5 +1,5 @@
 import { checkOf } from "@/features/checks";
-import { withCompanions } from "@/lib/docs";
+import { docRegistry, needsBibliographyFile, withCompanions } from "@/lib/docs";
 import {
   type BufferItem,
   type Entitlements,
@@ -44,9 +44,45 @@ export function runnableItems(
 ): readonly BufferItem[] {
   return items.flatMap((item) => {
     if (item.attachedTo !== undefined || !hasText(item)) return [];
-    const checks = item.checks.filter((module) => !lockOf(entitlements, module).locked);
+    const checks = item.checks
+      .filter((module) => !lockOf(entitlements, module).locked)
+      // A bibliography that a manuscript's BibCheck already reads is checked
+      // there, with the manuscript beside it, and not a second time alone.
+      .filter(
+        (module) =>
+          module !== "bibcheck" || readWith(item, items, entitlements) === undefined,
+      );
     return checks.length === 0 ? [] : [{ ...item, checks }];
   });
+}
+
+/**
+ * The manuscript whose BibCheck reads this document as its bibliography, when
+ * that check is going to run. While there is one, BibCheck ticked on the
+ * bibliography itself would look up every reference a second time and tell the
+ * person the same things twice, so it stands aside - and comes back by itself
+ * the moment the manuscript is removed, unlinked or unticked.
+ */
+export function readWith(
+  item: BufferItem,
+  all: readonly BufferItem[],
+  entitlements: Entitlements | null,
+): BufferItem | undefined {
+  if (lockOf(entitlements, "bibcheck").locked) return undefined;
+  // Only a bibliography stands aside, and only for a manuscript. A pair can
+  // name each other - the manuscript linked to its .bib, and the .bib pointed
+  // at its manuscript by hand - and two documents each waiting for the other
+  // would be a pair that nobody checks.
+  if (item.detected !== "bibtex") return undefined;
+  return all.find(
+    (host) =>
+      host.id !== item.id &&
+      host.detected !== "bibtex" &&
+      host.attachedTo === undefined &&
+      hasText(host) &&
+      host.companions.bibcheck === item.id &&
+      host.checks.includes("bibcheck"),
+  );
 }
 
 /**
@@ -96,11 +132,20 @@ export function incompleteOf(
 ): readonly ModuleId[] {
   if (!hasText(item)) return [];
   return item.checks.filter(wantsCompanion).filter((module) => {
+    // BibCheck misses a second text only where the references are kept in one:
+    // a LaTeX source that names a .bib file. A PDF, a Word file, a pasted list,
+    // a .tex with its own \\bibitem list and a bibliography itself are whole.
+    if (module === "bibcheck" && !citesBibliographyFile(item)) return false;
     const companionId = item.companions[module];
     if (companionId === undefined) return true;
     const companion = all.find((candidate) => candidate.id === companionId);
     return companion === undefined || !hasText(companion);
   });
+}
+
+function citesBibliographyFile(item: BufferItem): boolean {
+  if (item.detected === "bibtex") return false;
+  return needsBibliographyFile(docRegistry.get(item.id)?.text ?? "");
 }
 
 /**

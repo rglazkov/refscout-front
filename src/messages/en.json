@@ -553,6 +553,7 @@
     "headingFor": "Check plan for {name}",
     "willRunLabel": "Will run",
     "nothingToRun": "Nothing ticked yet — tick a check above.",
+    "readWith": "BibCheck reads this file together with {name}, so its references are checked once, there.",
     "venuesLabel": "Venue requirements",
     "venueNotSet": "not set",
     "without": "without {checks}",
@@ -564,7 +565,7 @@
     },
     "incompleteHere": "{module} will run, but {missing}.",
     "missing": {
-      "bibcheck": "it cannot say which references are missing or uncited without the bibliography this manuscript cites",
+      "bibcheck": "it cannot say which references are missing or uncited without the .bib file this manuscript names. Add it under Configure",
       "glossary": "it cannot leave alone the acronyms you already defined without your existing glossary file"
     }
   },

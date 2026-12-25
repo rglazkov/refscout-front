@@ -7,7 +7,7 @@ import { checks } from "@/features/checks";
 import { type BufferItem } from "@/lib/domain";
 import { useBufferStore, useEntitlementsStore } from "@/stores";
 
-import { incompleteOf, lockOf, reasonNotRunning } from "./compute";
+import { incompleteOf, lockOf, readWith, reasonNotRunning } from "./compute";
 import { useLockPress } from "./use-lock";
 
 /**
@@ -30,7 +30,16 @@ export function DocumentPlan({ item }: { readonly item: BufferItem }) {
   const pressLock = useLockPress();
   const items = useBufferStore((state) => state.items);
 
-  const running = item.checks.filter((module) => !lockOf(entitlements, module).locked);
+  // The manuscript that reads this document as its bibliography: BibCheck runs
+  // there, over both, and not here a second time.
+  const host = item.checks.includes("bibcheck")
+    ? readWith(item, items, entitlements)
+    : undefined;
+  const running = item.checks.filter(
+    (module) =>
+      !lockOf(entitlements, module).locked &&
+      !(module === "bibcheck" && host !== undefined),
+  );
   const locked = item.checks.filter((module) => lockOf(entitlements, module).locked);
   const incomplete = incompleteOf(item, items);
   const notRunning = reasonNotRunning(item);
@@ -49,7 +58,9 @@ export function DocumentPlan({ item }: { readonly item: BufferItem }) {
       >
         <span className="text-muted-foreground">{t("willRunLabel")}</span>
         {running.length === 0 && locked.length === 0 ? (
-          <span className="text-muted-foreground">{t("nothingToRun")}</span>
+          <span className="text-muted-foreground" data-testid="plan-read-with">
+            {host === undefined ? t("nothingToRun") : t("readWith", { name: host.name })}
+          </span>
         ) : null}
         {running.map((module) => (
           <span
@@ -74,6 +85,12 @@ export function DocumentPlan({ item }: { readonly item: BufferItem }) {
           </button>
         ))}
       </div>
+
+      {host !== undefined && (running.length > 0 || locked.length > 0) ? (
+        <p className="text-xs text-muted-foreground" data-testid="plan-read-with">
+          {t("readWith", { name: host.name })}
+        </p>
+      ) : null}
 
       {/* A check with a line of its own in the plan - PreSubmit's venue - draws
           it from its record, in the order the checks stand. */}

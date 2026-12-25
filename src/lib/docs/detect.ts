@@ -24,6 +24,9 @@ import {
 const BIBTEX_ENTRY =
   /^\s*@(article|inproceedings|book|incollection|misc|phdthesis|techreport)\s*\{/im;
 const LATEX_CLASS = /\\documentclass\s*(\[[^\]]*\])?\s*\{/;
+const LATEX_BIBLIOGRAPHY_FILE =
+  /\\[%\\]|%[^\n]*|\\(?:bibliography|addbibresource)(?![A-Za-z@])\s*(?:\[[^\]]*\])?\s*\{([^{}]*)\}/g;
+const LATEX_OWN_LIST = /\\begin\{thebibliography\}|\\bibitem\b/;
 const LATEX_ACRONYM = /\\(newacronym|newglossaryentry|acrshort|acrlong)\b/g;
 const MARKDOWN_HEADING = /^#{1,6}\s+\S/m;
 
@@ -111,6 +114,38 @@ export function proposeChecks(text: string, format: SourceFormat): readonly Modu
   if (isBibliography || (!isGlossary && text.trim() !== "")) proposed.add("bibcheck");
 
   return moduleIds.filter((id) => proposed.has(id));
+}
+
+/**
+ * The bibliography files a LaTeX source names in `\\bibliography{...}` and
+ * `\\addbibresource{...}`, as base names without the extension and in lower
+ * case. A command behind a `%` is a comment and names nothing.
+ */
+export function namedBibliographies(text: string): readonly string[] {
+  const names: string[] = [];
+  for (const match of text.matchAll(LATEX_BIBLIOGRAPHY_FILE)) {
+    for (const part of (match[1] ?? "").split(",")) {
+      const name = bibliographyName(part);
+      if (name !== "" && !names.includes(name)) names.push(name);
+    }
+  }
+  return names;
+}
+
+/** A file name as a bibliography command would name it: no folder, no `.bib`. */
+export function bibliographyName(fileName: string): string {
+  const base = fileName.replaceAll('"', "").trim().split(/[\\/]/).pop() ?? "";
+  return base.replace(/\.bib(tex)?$/i, "").toLowerCase();
+}
+
+/**
+ * Whether a text cites a bibliography that is kept in a file of its own. Only
+ * then is a check of its references incomplete without that file: a PDF, a
+ * Word file, a pasted list and a `.tex` with its own `\\bibitem` list all carry
+ * their references inside themselves.
+ */
+export function needsBibliographyFile(text: string): boolean {
+  return namedBibliographies(text).length > 0 && !LATEX_OWN_LIST.test(text);
 }
 
 function countMatches(text: string, pattern: RegExp): number {
