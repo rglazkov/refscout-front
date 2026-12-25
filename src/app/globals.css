@@ -99,6 +99,24 @@
   opacity: 0;
 }
 
+/* Folded is not gone: the example result ("42 references checked") was still
+   read out, found by a search of the page and reached by Tab under a person's
+   own results. Hidden once the fold has finished, it is none of those. Only the
+   index below the working screen is hidden this way - the folded hero keeps the
+   page's one top heading for a screen reader. */
+.home-workspace:has([data-workspace-state]:not([data-workspace-state="empty"]))
+  .workspace-empty-index {
+  animation: workspace-fold-away var(--motion-slow) step-end forwards;
+}
+
+/* An animation and not one more transition: the fold and the fade stay on one
+   duration and one curve, and this only says what is true at their end. */
+@keyframes workspace-fold-away {
+  to {
+    visibility: hidden;
+  }
+}
+
 /* Once the run has started, the heading of the screen is the first thing on the
    page, and the padding that gave the hero room to breathe is left standing
    above nothing: three quarters of it is white space between the header and a

@@ -52,9 +52,6 @@ export function SiteFooter({ locale }: { readonly locale: Locale }) {
         <a className={linkClass} href={`mailto:${site.supportEmail}`}>
           {t("support")}
         </a>
-        <span>
-          {t("runBy", { entity: site.legalEntity, country: site.legalCountry })}
-        </span>
         {/* Reporting a problem, and the switch that stops the automatic
             reports. Both stand on every page: an error state is not the only
             place somebody notices that something is wrong, and a switch that

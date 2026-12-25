@@ -74,11 +74,23 @@ export function toIssue(w: WireIssue, issueId: string = w.issueId): Issue {
     titleKey: w.titleKey,
     ...(w.params === undefined ? {} : { params: w.params }),
     ...(w.detail === undefined ? {} : { detail: w.detail }),
-    anchors: w.anchors.map(toAnchor),
+    anchors: w.anchors.filter((anchor) => !isPlaceholderKey(anchor)).map(toAnchor),
     evidence: (w.evidence ?? []).map(toEvidence),
     actions: (w.actions ?? []).map(toAction),
     ...(w.cite === undefined ? {} : { cite: toCiteBlock(w.cite) }),
   };
+}
+
+/**
+ * A finding about the bibliography as a whole arrives pinned to a key that no
+ * entry has ("_global"). It is the module's own bookkeeping: shown, it is a
+ * code beside the finding and, having no place in any text, a "place not
+ * found" beside that. Such a finding has no place, and says so by having none.
+ */
+function isPlaceholderKey(w: WireAnchor): boolean {
+  if (w.kind !== "bibkey") return false;
+  const key = (w as { readonly bibkey?: unknown }).bibkey;
+  return typeof key === "string" && key.startsWith("_");
 }
 
 export function toAnchor(w: WireAnchor): Anchor {

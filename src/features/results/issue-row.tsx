@@ -30,6 +30,7 @@ import { fixedKey, useJobStore, useUiStore } from "@/stores";
 import { IssueDetails } from "./details";
 import { verdictOfCode } from "./findings-view";
 import { ReferenceNote, ReferenceSources, VerdictExplanation } from "./reference-row";
+import { usePlainDetail } from "./source-name";
 import { TONE } from "./severity-dots";
 
 /** The entry a finding names by its key, before or without a place in the text. */
@@ -43,7 +44,8 @@ function namedKey(issue: Issue): string | undefined {
 /** The key or the label the module itself named the finding by. */
 function namedParam(issue: Issue): string | undefined {
   const key = issue.params?.["key"];
-  return typeof key === "string" && key !== "" ? key : undefined;
+  // A key that begins with an underscore is the module's own placeholder.
+  return typeof key === "string" && key !== "" && !key.startsWith("_") ? key : undefined;
 }
 
 /** The words a finding quotes, for a reference in a list that has no keys. */
@@ -273,6 +275,7 @@ function IssuePanel({
 }) {
   const t = useTranslations("results");
   const phrase = useWording();
+  const plain = usePlainDetail();
   const openOverlay = useUiStore((state) => state.openOverlay);
   const toggleFixed = useJobStore((state) => state.toggleFixed);
   const toggleIgnored = useJobStore((state) => state.toggleIgnored);
@@ -321,7 +324,7 @@ function IssuePanel({
         )}
         {/* Plain text from the module, placed as a text node and never as
                 markup. */}
-        {issue.detail === undefined ? null : <p>{issue.detail}</p>}
+        {issue.detail === undefined ? null : <p>{plain(issue.detail)}</p>}
 
         {/* The sentence the module was looking at. It is the third way of
                 naming a place, and the one that works in a document with no

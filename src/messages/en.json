@@ -84,7 +84,7 @@
     },
     "tabs": {
       "title": "{brandName} is open in another tab",
-      "body": "Only one tab may work with your documents, so that two of them cannot overwrite each other. Your buffer is safe in the other tab.",
+      "body": "Only one tab may work with your documents, so that two of them cannot overwrite each other. Your files are safe in the other tab.",
       "refusedBody": "Another tab has taken over the work, and the last thing you typed here was not saved. Open the other tab to see your document, or bring the work back here.",
       "here": "Work here"
     },
@@ -98,7 +98,7 @@
     "starting": "Starting the check…",
     "failedTitle": "The check did not run",
     "failedBody": "Job {jobId} failed. Your documents are untouched — go back and try again.",
-    "backToBuffer": "Back to the buffer",
+    "backToBuffer": "Back to your files",
     "backToResults": "Back to the results",
     "dropzone": {
       "title": "Drop your documents here",
@@ -132,14 +132,14 @@
     "example": {
       "title": "What you get back",
       "module": "BibCheck",
-      "counts": "{checked} references checked: {verified} verified, {retracted} retracted, {notFound} not found",
+      "counts": "{checked} references checked: {retracted} retracted, {notFound} with no match found, {verified} match the record",
       "retracted": "Retracted",
       "retractedEntry": "Wakefield AJ et al. (1998). Ileal-lymphoid-nodular hyperplasia, non-specific colitis, and pervasive developmental disorder in children. <i>The Lancet</i> 351(9103), 637–641",
       "retractedSource": "Checked in Crossref · retraction published {year}",
       "retractedDoi": "10.1016/S0140-6736(97)11096-0",
-      "notFound": "Not found",
-      "notFoundEntries": "{count, plural, one {# entry is} other {# entries are}} in no registry",
-      "verified": "{count} entries verified"
+      "notFound": "No match found",
+      "notFoundEntries": "{count, plural, one {# entry has} other {# entries have}} no match in the databases",
+      "verified": "{count} entries match the record"
     },
     "why": {
       "title": "Why this matters",
@@ -157,7 +157,7 @@
     "tiles": {
       "title": "One pass, everything a reviewer would catch",
       "referenceTitle": "Reference check",
-      "referenceBody": "Every entry checked against live registries: real, wrong year, pages or authors, retracted, or not found.",
+      "referenceBody": "Every entry checked against live registries: matches the record, wrong year, pages or authors, retracted, or no match found.",
       "referenceDemo": "…as shown in earlier work <hit>(Doe, 2018)</hit>, the effect holds across…",
       "referenceFinding": "A retracted article is cited",
       "referencePage": "p. 14",
@@ -217,7 +217,7 @@
       "fileTooLarge": "{name} is {sizeMb} MB, and the limit is {limitMb} MB per file.",
       "tooMany": "That would make {count} texts in the browser, and it holds {limit} — counting the bibliographies, glossaries and requirements your checks read.",
       "docTooLarge": "{name} has {chars} characters, and one document may have {limit}.",
-      "jobTooLarge": "That would make {chars} characters in the buffer, and the limit is {limit}.",
+      "jobTooLarge": "That would make {chars} characters in your files together, and the limit is {limit}.",
       "checkTooLarge": "That would make {chars} characters for one check to read, counting the document and everything it reads alongside it, and the limit is {limit}.",
       "attachmentTooLarge": "{name} has {chars} characters, and a {slot} may have {limit}.",
       "unsupported": "{name} is a .{extension} file, which is not read. Bring it as PDF, Word, .txt, .md, .tex, .bib, .gls or a LaTeX project in .zip, or paste the text.",
@@ -228,10 +228,10 @@
     },
     "paste": {
       "title": "Paste or type text",
-      "fieldLabel": "Text to add to the buffer",
+      "fieldLabel": "Text to add",
       "defaultName": "Pasted text",
       "close": "Close",
-      "add": "Add to buffer",
+      "add": "Add",
       "nothingTyped": "There is nothing to add yet — type or paste some text first.",
       "syntaxLabel": "How to read what you type",
       "syntax": {
@@ -243,11 +243,11 @@
     }
   },
   "buffer": {
-    "heading": "Buffer",
+    "heading": "Your files",
     "clearAll": "Clear all",
-    "inBuffer": "In the buffer: {documents} documents · {chars} characters",
-    "willSend": "Will be sent: {documents} documents · {chars} characters",
-    "spineCount": "{documents} documents",
+    "inBuffer": "Your files: {documents, plural, one {# document} other {# documents}} · {chars} characters",
+    "willSend": "Will be sent: {documents, plural, one {# document} other {# documents}} · {chars} characters",
+    "spineCount": "{documents, plural, one {# document} other {# documents}}",
     "show": "Show",
     "nameOpensText": "The name opens the text — read it and correct it before it is sent.",
     "volume": "{words} words · {chars} characters",
@@ -260,7 +260,7 @@
     "removeConfirm": "{name}, its text and everything brought in on its card will be gone, and there is nowhere to get them back from.",
     "removeConfirmYes": "Remove",
     "cancel": "Keep it",
-    "clearConfirmTitle": "Clear the buffer",
+    "clearConfirmTitle": "Remove all files",
     "clearConfirm": "All {documents} documents and every edit you made will be gone. Download anything you want first.",
     "clearConfirmYes": "Clear everything",
     "extract": {
@@ -313,7 +313,7 @@
       }
     },
     "attach": {
-      "fromBuffer": "From the buffer:",
+      "fromBuffer": "From your files:",
       "notChosen": "Not chosen",
       "dropHere": "or drop a file here, or",
       "chooseFile": "Choose a file",
@@ -379,7 +379,7 @@
       "noMatch": "No venue on the list matches.",
       "retry": "Retry",
       "profilePages": "{pages} pp",
-      "fromBuffer": "From the buffer",
+      "fromBuffer": "From your files",
       "ownWays": "Your own requirements",
       "paste": "Paste requirements",
       "link": "From a link",
@@ -605,9 +605,9 @@
     "readyNow": "Ready now",
     "acrossDocuments": "Across all documents",
     "allMatched": "All {count, number} references match the records.",
-    "scoresNotAveraged": "Scores are never averaged — only these counters are added up.",
-    "finishedNote": "This check is finished. You can still edit and download the text. A new check starts over with an empty buffer.",
-    "finishedNoteAdd": "This check is finished. You can still edit and download the text, and add the checks that have not run — their findings join these. A new check starts over with an empty buffer.",
+    "scoresNotAveraged": "Each document keeps its own score. Only the numbers of findings are added up here.",
+    "finishedNote": "This check is finished. You can still edit and download the text. A new check starts over with no files.",
+    "finishedNoteAdd": "This check is finished. You can still edit and download the text, and add the checks that have not run — their findings join these. A new check starts over with no files.",
     "characters": "{chars} characters",
     "openInEditor": "Open in the editor",
     "editedAfterRun": "This text has been edited since the check ran. The lines, pages and quotes below point at the text as it was sent, so they may no longer match. Download gives back the text as it stands now.",
@@ -1025,7 +1025,7 @@
     "highlight": "Highlight changes",
     "overLimit": "These panes hold {left} and {right} lines, and comparison works up to {limit} lines a pane. Nothing has been cut — compare the parts you need instead.",
     "copyModified": "Copy the modified text",
-    "panesNote": "Both panes take the formats the buffer takes, and the modified one comes back in the format it arrived in. Panes hold up to {limit} lines each."
+    "panesNote": "Both panes take the same file formats as a check, and the modified one comes back in the format it arrived in. Panes hold up to {limit} lines each."
   },
   "access": {
     "pro": "Pro",
@@ -1090,7 +1090,7 @@
       "RESULT_NOT_READY": "This check has not finished yet.",
       "RESULT_SUPERSEDED": "A newer attempt has replaced this result.",
       "DOC_TOO_LARGE": "One document is longer than a single check allows.",
-      "JOB_TOO_LARGE": "The buffer is longer than one check allows.",
+      "JOB_TOO_LARGE": "Your files together are longer than one check allows.",
       "TOO_MANY_DOCUMENTS": "There are more documents than one check allows.",
       "UNSUPPORTED_ENCODING": "The server refused the encoding of this request.",
       "BODY_TOO_LARGE": "This check is larger than the server accepts in one request. Remove a document, or shorten one.",
@@ -1181,7 +1181,7 @@
     "matched_name": "Matched title",
     "retracted_on": "Retracted on",
     "retraction_watch": "Retraction Watch",
-    "confidence": "Confidence",
+    "confidence": "Match score, 0 to 100",
     "metadata_field": "In the file properties",
     "occurrences": "Times it appears",
     "field": {
@@ -1210,7 +1210,6 @@
     "generated_glossary": "Generated glossary"
   },
   "footer": {
-    "runBy": "Run by {entity}, {country}",
     "privacy": "Privacy",
     "support": "Support",
     "terms": "Terms",
@@ -1304,7 +1303,7 @@
     "accessClosed": "Access is closed",
     "signOut": "Sign out",
     "signIn": "Sign in",
-    "signOutClears": "Signing out clears this browser: the documents in the buffer, the findings on screen and everything read out of your files go with it.",
+    "signOutClears": "Signing out clears this browser: your documents, the findings on screen and everything read out of your files go with it.",
     "yourData": "Your data",
     "yourDataBody": "Deleting your account removes what our server holds about you. The documents you brought are a separate matter: the files stay in this browser, only their text is sent for a check, and they are cleared when you sign out.",
     "exportData": "Download my data",
@@ -1316,7 +1315,7 @@
     "expired": "Your session has ended. Sign in again to keep checking — what is already on this screen stays here.",
     "leaving": {
       "title": "Leave {brandName} for a moment?",
-      "body": "This opens another site and comes back as a fresh page, and the buffer does not survive that yet: {documents, plural, one {# document} other {# documents}} would be lost. Open a document and download it first if you want to keep it.",
+      "body": "This opens another site and comes back as a fresh page, and your files do not survive that yet: {documents, plural, one {# document} other {# documents}} would be lost. Open a document and download it first if you want to keep it.",
       "confirm": "Continue",
       "cancel": "Stay here"
     }

@@ -23,6 +23,7 @@ import { useJobStore } from "@/stores";
 
 import { WrongResultButton } from "@/features/feedback/wrong-result";
 import { EvidenceList } from "@/features/results/details/evidence";
+import { usePlainDetail } from "@/features/results/source-name";
 
 import {
   type FindingPlace,
@@ -114,6 +115,7 @@ export function FindingCard({
   const t = useTranslations("editor");
   const results = useTranslations("results");
   const phrase = useWording();
+  const plain = usePlainDetail();
   const toggleFixed = useJobStore((state) => state.toggleFixed);
   const toggleIgnored = useJobStore((state) => state.toggleIgnored);
   const marked = useJobStore((state) => state.fixed[finding.issueKey] === true);
@@ -239,7 +241,7 @@ export function FindingCard({
       <div className="space-y-2 px-2.5 pt-0.5 pb-2.5 text-xs">
         {/* Plain text from the module, placed as a text node and never as
             markup. */}
-        {finding.detail === undefined ? null : <p>{finding.detail}</p>}
+        {finding.detail === undefined ? null : <p>{plain(finding.detail)}</p>}
 
         {/* The fragment the module was looking at, quoted as it stood when the
             check ran. It is the third way of naming a place, and the one that

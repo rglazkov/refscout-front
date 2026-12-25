@@ -81,7 +81,7 @@ export async function HomePage({ locale }: { readonly locale: Locale }) {
           looked up, how to use it from an assistant, how it differs, the newest posts, and what a reference
           check costs. All of it is built once and sent as HTML; none of it
           adds a script to the page. */}
-      <div className="workspace-empty-only">
+      <div className="workspace-empty-only workspace-empty-index">
         <div>
           <ExampleResult />
           <WhyItMatters />
