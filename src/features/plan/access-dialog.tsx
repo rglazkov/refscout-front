@@ -40,6 +40,7 @@ export function AccessDialog() {
 
   if (moduleId === null) return null;
   const reason = entitlements?.modules[moduleId].lockReason;
+  const locked = entitlements?.modules[moduleId].allowed === false;
   const action = lockActionFor(reason);
 
   return (
@@ -48,9 +49,17 @@ export function AccessDialog() {
         <DialogHeader>
           <span className="mb-1 inline-flex w-fit items-center gap-1 rounded-sm border border-primary/35 bg-primary-soft px-2 py-1 text-xs font-semibold text-primary">
             <LockIcon className="size-3" aria-hidden="true" />
-            {t("pro")}
+            {/* "Pro" over a window that asks for nothing but a free sign-in
+                tells a visitor the wrong price. */}
+            {action === "sign-in" ? t("account") : t("pro")}
           </span>
-          <DialogTitle>{t("title", { module: checkName(moduleId) })}</DialogTitle>
+          <DialogTitle>
+            {action === "sign-in"
+              ? t("titleSignIn", { module: checkName(moduleId) })
+              : locked && reason === undefined
+                ? t("titleUnavailable", { module: checkName(moduleId) })
+                : t("title", { module: checkName(moduleId) })}
+          </DialogTitle>
           <DialogDescription className="text-base leading-relaxed">
             {t(`description.${moduleId}`)}
           </DialogDescription>

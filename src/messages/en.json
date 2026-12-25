@@ -437,6 +437,7 @@
       "instructions": "Instructions for Cite"
     },
     "lockedCheck": "{check} — {name} — locked, paid check",
+    "lockedCheckSignIn": "{check} — {name} — locked, opens with a free account",
     "project": {
       "joined": "Put together from {count, plural, one {# file} other {# files}} of {archive}; main file <mono>{main}</mono>.",
       "missing": "{count, plural, one {# file the project includes is} other {# files the project includes are}} not in the archive, so the check reads the text without {count, plural, one {it} other {them}}: <mono>{files}</mono>."
@@ -580,7 +581,7 @@
     "blocked": {
       "noText": "Nothing to check yet: no text could be read from these files.",
       "noChecks": "No check is ticked. Tick at least one check on a file above.",
-      "locked": "The checks ticked here are locked for you. Tick BibCheck to check the references: it is free and needs no account."
+      "locked": "The checks ticked here need an account or paid access. Tick BibCheck to check the references: it is free and needs no account."
     },
     "textToSend": "Text to be sent: {documents, plural, one {# document} other {# documents}}",
     "characters": "{chars} characters",
@@ -588,6 +589,9 @@
     "accessOpen": "Paid checks: access open",
     "accessOpenUntil": "Paid checks: access open until {date}",
     "accessLocked": "Paid checks: access closed — free checks will still run",
+    "accessSignIn": "<link>Sign in, it is free</link>, to try the checks with a lock. The free checks run without an account.",
+    "accessTrial": "Free trial: the paid checks ticked here will run on this account.",
+    "accessUnavailable": "The checks with a lock are not available right now. The free checks will still run.",
     "progressOf": "{done} of {total}",
     "checksDone": "{done} of {total}",
     "retryAfter": "Try again in {seconds, plural, one {# second} other {# seconds}}.",
@@ -1026,6 +1030,8 @@
   "access": {
     "pro": "Pro",
     "title": "{module} is a paid check",
+    "titleSignIn": "{module} needs a free account",
+    "titleUnavailable": "{module} is not available right now",
     "description": {
       "bibcheck": "BibCheck verifies bibliography records and citations against live scholarly databases.",
       "glossary": "Glossary finds abbreviation inconsistencies and prepares reusable LaTeX definitions.",
@@ -1039,13 +1045,14 @@
     "notNow": "Not now",
     "upgrade": "See Pro options",
     "reason": {
-      "requires-account": "This check needs an account. Signing in also gives you one trial run of it.",
+      "requires-account": "Sign in, it is free. An account gives you one trial run of this check.",
       "requires-paid": "This check is part of Pro. Your plan does not include it right now.",
       "trial-used": "You have used the trial run of this check. Pro opens it again.",
       "period-ended": "Your paid access has ended, so this check is closed until you renew it.",
       "unknown": "This check is not available on this account right now."
     },
-    "signIn": "Sign in"
+    "signIn": "Sign in, it is free",
+    "account": "Account"
   },
   "report": {
     "title": "Findings",

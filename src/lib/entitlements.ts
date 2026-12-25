@@ -1,4 +1,9 @@
-import { type LockReason, type ModuleId, moduleIds } from "@/lib/domain";
+import {
+  type Entitlements,
+  type LockReason,
+  type ModuleId,
+  moduleIds,
+} from "@/lib/domain";
 
 /**
  * One table of rights, and the only one.
@@ -87,6 +92,35 @@ export function isPaidModule(id: ModuleId): boolean {
  * window: the person is told the check is not available and given the one place
  * where that is resolved.
  */
+/**
+ * What the line under the run button says about the paid checks in a plan.
+ *
+ * The server answers per check and per person, and the cases are different
+ * errands: a visitor without an account is one free sign-in away, an account
+ * with its trial unspent has nothing in its way at all, and only an account
+ * whose trial is spent or whose period has ended is in front of a closed door.
+ * One sentence for all of them ("access closed") told the first two something
+ * untrue.
+ */
+export type PaidAccess =
+  "unknown" | "open" | "sign-in" | "trial" | "closed" | "unavailable";
+
+export function paidAccessFor(
+  entitlements: Entitlements | null,
+  requested: readonly ModuleId[],
+): PaidAccess {
+  if (entitlements === null) return "unknown";
+  if (entitlements.access) return "open";
+  const locks = requested
+    .map((id) => entitlements.modules[id])
+    .filter((entry) => !entry.allowed);
+  if (locks.length === 0) return "trial";
+  if (locks.some((entry) => entry.lockReason === "requires-account")) return "sign-in";
+  // Switched off on the server for everybody: no account and no plan opens it.
+  if (locks.every((entry) => entry.lockReason === undefined)) return "unavailable";
+  return "closed";
+}
+
 export type LockAction = "sign-in" | "upgrade";
 
 export function lockActionFor(reason: LockReason | undefined): LockAction {

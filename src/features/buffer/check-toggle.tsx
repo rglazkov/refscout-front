@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 
 import { cn } from "@/lib/cn";
 import { type ModuleId } from "@/lib/domain";
+import { useEntitlementsStore } from "@/stores";
 
 /**
  * One check, ticked or not, on one document. It is a pressed button rather than
@@ -33,6 +34,10 @@ export function CheckToggle({
   const t = useTranslations("buffer");
   const checkName = useTranslations("capabilities");
   const shown = checked && !locked;
+  // A lock a free sign-in opens is not called a paid check.
+  const needsAccount = useEntitlementsStore(
+    (state) => state.entitlements?.modules[module].lockReason === "requires-account",
+  );
 
   return (
     <button
@@ -44,7 +49,9 @@ export function CheckToggle({
       data-testid={`check-${module}`}
       aria-label={
         locked
-          ? t("lockedCheck", { check: checkName(module), name: documentName })
+          ? needsAccount
+            ? t("lockedCheckSignIn", { check: checkName(module), name: documentName })
+            : t("lockedCheck", { check: checkName(module), name: documentName })
           : `${checkName(module)} — ${documentName}`
       }
       className={cn(

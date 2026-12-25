@@ -155,6 +155,9 @@ describe("the window a lock opens", () => {
   it("offers signing in to an anonymous visitor and Pro to everybody else", () => {
     openFor("requires-account");
     expect(screen.getByTestId("lock-action").getAttribute("data-action")).toBe("sign-in");
+    expect(screen.getByTestId("lock-action").textContent).toBe("Sign in, it is free");
+    // Nothing in the window names a price the visitor is not being asked.
+    expect(screen.getByRole("dialog").textContent).not.toMatch(/paid check|Pro\b/);
     cleanup();
 
     for (const reason of ["requires-paid", "trial-used", "period-ended"] as const) {
@@ -198,16 +201,57 @@ describe("the line under the button", () => {
     expect(screen.queryByTestId("paid-access-line")).toBeNull();
   });
 
-  it("reads `access` and not the ticks: a trial run says access is closed", () => {
+  it("does not call a trial run closed, and does not call it paid access either", () => {
     // The ordinary account: the trial run of the check is unspent, so it may be
-    // ticked, while paid access is not open. A line worked out from the ticks
-    // would call this open.
+    // ticked, while paid access is not open. The check will run, and the line
+    // says exactly that.
     useEntitlementsStore.getState().set(entitlementsWith({ access: false }));
     launch([itemWith([paid])]);
 
-    expect(screen.getByTestId("paid-access-line").getAttribute("data-access")).toBe(
-      "closed",
+    const line = screen.getByTestId("paid-access-line");
+    expect(line.getAttribute("data-access")).toBe("trial");
+    expect(line.textContent).toBe(messages.job.accessTrial);
+    expect(line.textContent).not.toMatch(/closed/i);
+  });
+
+  it("tells a visitor without an account that signing in is free", () => {
+    // What the server says to an anonymous visitor: both paid checks refused
+    // with `requires-account`, and nothing about payment.
+    useEntitlementsStore.getState().set(
+      entitlementsWith({
+        role: "anonymous",
+        locked: { presubmit: "requires-account", cite: "requires-account" },
+      }),
     );
+    launch([itemWith(["bibcheck", "presubmit", "cite"])]);
+
+    const line = screen.getByTestId("paid-access-line");
+    expect(line.getAttribute("data-access")).toBe("sign-in");
+    expect(line.textContent).not.toMatch(/closed|paid/i);
+    const link = screen.getByTestId("sign-in-free");
+    expect(link.textContent).toBe("Sign in, it is free");
+    expect(link.getAttribute("href")).toMatch(/^\/account\/?$/);
+  });
+
+  it("keeps the closed door for a spent trial and an ended period", () => {
+    for (const reason of ["trial-used", "period-ended", "requires-paid"] as const) {
+      useEntitlementsStore
+        .getState()
+        .set(entitlementsWith({ locked: { [paid]: reason } }));
+      launch([itemWith([paid])]);
+      const line = screen.getByTestId("paid-access-line");
+      expect(line.getAttribute("data-access")).toBe("closed");
+      expect(line.textContent).toBe(messages.job.accessLocked);
+      cleanup();
+    }
+  });
+
+  it("does not offer an account or a plan for a check that is off for everybody", () => {
+    useEntitlementsStore.getState().set(entitlementsWith({ locked: { [paid]: true } }));
+    launch([itemWith([paid])]);
+    const line = screen.getByTestId("paid-access-line");
+    expect(line.getAttribute("data-access")).toBe("unavailable");
+    expect(screen.queryByTestId("sign-in-free")).toBeNull();
   });
 
   it("names the end of the period when the server named one, and says so when it did not", () => {

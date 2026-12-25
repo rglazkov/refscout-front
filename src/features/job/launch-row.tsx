@@ -1,13 +1,16 @@
 "use client";
 
 import { PlayIcon } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import Link from "next/link";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 
 import { BlockedButton } from "@/components/ui/blocked-button";
 import { useOnline } from "@/lib/offline";
 import { Button } from "@/components/ui/button";
 import { type BufferItem } from "@/lib/domain";
-import { isPaidModule } from "@/lib/entitlements";
+import { isPaidModule, paidAccessFor } from "@/lib/entitlements";
+import { type Locale } from "@/lib/i18n";
+import { localizedPath } from "@/lib/seo";
 import { totalChars, useEntitlementsStore } from "@/stores";
 
 import { hasText, sendingItems } from "@/features/plan/compute";
@@ -36,6 +39,7 @@ export function LaunchRow({
   const t = useTranslations("job");
   const offline = useTranslations("workspace.offline");
   const format = useFormatter();
+  const locale = useLocale() as Locale;
   const entitlements = useEntitlementsStore((state) => state.entitlements);
   /*
    * Running a check is one of the three things that genuinely need a server,
@@ -49,11 +53,13 @@ export function LaunchRow({
 
   // The companions go with them, so this number is the number that leaves.
   const sending = sendingItems(items, entitlements);
-  const accessState =
-    entitlements === null ? "unknown" : entitlements.access ? "open" : "closed";
   // Which checks are paid is read from the one table of rights, not listed
   // again here: a boundary written out twice moves in one place first.
-  const paidRequested = items.some((item) => item.checks.some(isPaidModule));
+  const paidTicked = [
+    ...new Set(items.flatMap((item) => item.checks.filter(isPaidModule))),
+  ];
+  const paidRequested = paidTicked.length > 0;
+  const accessState = paidAccessFor(entitlements, paidTicked);
   if (items.length === 0) return null;
 
   /*
@@ -125,11 +131,12 @@ export function LaunchRow({
               has nothing to say here, because free checks have no limit for
               anybody.
 
-              What it says comes from `access` alone. Whether a check may be
-              ticked is a different question with a different field behind it,
-              and an account with an unspent trial run has them disagreeing -
-              `cite.allowed: true` with `access: false` - so a line worked out
-              from the ticks would be wrong on most accounts.
+              What it says is the server's answer for this person, case by
+              case: `access` when paid access is open, and otherwise what each
+              ticked paid check was answered with. A visitor without an account
+              is told that signing in is free, and an account with its trial
+              unspent is told the checks will run - "access closed" was said to
+              both and was true of neither.
 
               And there is no number in it. The days of access are spent by the
               server, in the server's own time zone, from whichever device the
@@ -139,16 +146,32 @@ export function LaunchRow({
             <p data-testid="paid-access-line" data-access={accessState}>
               {accessState === "unknown"
                 ? t("accessChecking")
-                : accessState === "closed"
-                  ? t("accessLocked")
-                  : entitlements?.periodEndsAt === undefined
-                    ? t("accessOpen")
-                    : t("accessOpenUntil", {
-                        date: format.dateTime(new Date(entitlements.periodEndsAt), {
-                          day: "numeric",
-                          month: "short",
-                        }),
-                      })}
+                : accessState === "sign-in"
+                  ? t.rich("accessSignIn", {
+                      link: (chunks) => (
+                        <Link
+                          href={localizedPath("/account/", locale)}
+                          className="font-semibold text-foreground underline underline-offset-2"
+                          data-testid="sign-in-free"
+                        >
+                          {chunks}
+                        </Link>
+                      ),
+                    })
+                  : accessState === "trial"
+                    ? t("accessTrial")
+                    : accessState === "unavailable"
+                      ? t("accessUnavailable")
+                      : accessState === "closed"
+                        ? t("accessLocked")
+                        : entitlements?.periodEndsAt === undefined
+                          ? t("accessOpen")
+                          : t("accessOpenUntil", {
+                              date: format.dateTime(new Date(entitlements.periodEndsAt), {
+                                day: "numeric",
+                                month: "short",
+                              }),
+                            })}
             </p>
           ) : null}
         </div>
