@@ -33,8 +33,14 @@ jobs:
       # `verify` is the build - which runs the checks first - followed by the
       # browser lane, and it is the same one command a person runs locally
       # before opening a pull request.
+      #
+      # The steps run as root, while the home folder GitHub mounts into the
+      # container belongs to another user, and Firefox refuses to start as root
+      # with a home folder that is not root's own. So it is given root's.
       - name: Everything, plus e2e in both themes, desktop and mobile
         run: npm run verify
+        env:
+          HOME: /root
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
@@ -86,5 +92,8 @@ jobs:
       - name: The whole path, against the stand
         run: npm run verify
         env:
+          # Firefox will not start as root with a home folder owned by another
+          # user, which is what the one GitHub mounts into the container is.
+          HOME: /root
           NEXT_PUBLIC_API_SOURCE: stand
           NEXT_PUBLIC_API_ORIGIN: ${{ vars.API_STAND_URL }}

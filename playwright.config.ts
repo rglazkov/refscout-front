@@ -7,7 +7,9 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? "github" : "list",
+  // On CI the failures are named in the log, and the report the workflow keeps
+  // for download carries their traces.
+  reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
   /*
    * Longer than a test's own longest wait, which is a minute: several of them
    * wait that long for a document to be read, because the second engine takes
@@ -39,10 +41,12 @@ export default defineConfig({
      * A local run has no retries, so a trace recorded only on a retry is never
      * recorded at all - and a failure that does not come back when the test is
      * run again leaves nothing to find its cause in. Locally every test is
-     * traced and the trace is kept only when the test fails. CI retries once
-     * and records that retry, which is cheaper for the same evidence.
+     * traced and the trace is kept only when the test fails. CI retries once,
+     * and it is the first attempt that is recorded there: a failure that does
+     * not come back on the retry is exactly the one whose cause has to be read
+     * from the trace, and a trace of the retry shows a test that passed.
      */
-    trace: process.env.CI ? "on-first-retry" : "retain-on-failure",
+    trace: process.env.CI ? "retain-on-first-failure" : "retain-on-failure",
   },
   expect: {
     /*

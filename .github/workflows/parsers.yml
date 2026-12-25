@@ -50,3 +50,7 @@ jobs:
         # workers actually start and pdf.js actually fetches its character maps.
         # The editor tests join it when they are written.
         run: npx playwright test
+        env:
+          # Firefox will not start as root with a home folder owned by another
+          # user, which is what the one GitHub mounts into the container is.
+          HOME: /root

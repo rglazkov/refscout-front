@@ -19,5 +19,10 @@ export default defineConfig({
   // Three series of openings on a slowed processor take about three minutes, and
   // this is what stops a page that hangs from holding up the whole run.
   timeout: 300_000,
+  // No report of its own on CI: it would be written over the one the browser
+  // tests have just left, and take their traces with it.
+  reporter: process.env.CI ? "github" : "list",
+  // Recording a trace takes time from the page being timed, so CI records none.
+  use: { ...base.use, trace: process.env.CI ? "off" : "retain-on-failure" },
   projects: [{ name: "speed", use: { ...devices["Pixel 7"] } }],
 });
