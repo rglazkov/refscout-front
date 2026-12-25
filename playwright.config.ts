@@ -109,7 +109,7 @@ export default defineConfig({
       name: "firefox",
       use: { ...devices["Desktop Firefox"] },
       /*
-       * Fifteen files, and all fifteen are about the engine. The first asks whether a
+       * Sixteen files, and all sixteen are about the engine. The first asks whether a
        * worker starts here and reads every kind of document. The second asks
        * whether the two panes of a comparison stay level, which rests on how
        * the browser measures text - the one part of the layout that is a
@@ -160,14 +160,17 @@ export default defineConfig({
        * worker as well. The fifteenth is a finished check run again over what
        * it left open, where the result has to stand through polls, a reload and
        * a new body, and what holds it is again what this engine's database gives
-       * back.
+       * back. The sixteenth is one page giving way to another and one theme to
+       * the other, both drawn by the engine from pictures it takes of the window:
+       * whether it takes them, and whether a press reaches the page beneath
+       * them, is its own answer.
        * What the rest of the
        * suite asks - contrast, wording, the shape of the flow - does not turn on
        * the engine, and running it twice would buy re-tuned assertions rather
        * than confidence.
        */
       testMatch:
-        /(e2e[\\/]firefox[\\/]|(worker-start|diff-alignment|report|preview|inline-card|drop-overlay|first-document|findings-list|many-documents|presubmit-venue|receipt|previous-check|latex-project|check-again)\.spec\.ts)/,
+        /(e2e[\\/]firefox[\\/]|(worker-start|diff-alignment|report|preview|inline-card|drop-overlay|first-document|findings-list|many-documents|presubmit-venue|receipt|previous-check|latex-project|check-again|page-motion)\.spec\.ts)/,
     },
     {
       name: "mobile",

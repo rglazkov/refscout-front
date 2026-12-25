@@ -55,6 +55,49 @@ function withoutTransitions(apply: () => void): void {
   setTimeout(release, 100);
 }
 
+/** The choice made here and not yet on the page, while the old look is captured. */
+let pending: Theme | null = null;
+
+/** The crossfade in progress, so an overlapping one does not clear the attribute early. */
+let fading = 0;
+
+/**
+ * Crossfades the whole window from one theme to the other. The browser takes a
+ * picture of the page as it was, the theme is swapped underneath in one step,
+ * and the picture fades out over the result: one movement for the whole window,
+ * however many colours changed in it.
+ *
+ * The attribute lasts as long as the fade. "covered" says the old picture is
+ * taken and the page under it is the new one: from then on the page is left out
+ * of the pictures, because what the browser draws as a picture takes no
+ * presses, and the switch being pressed is on it. The timing is in
+ * `globals.css`.
+ *
+ * A browser without view transitions swaps the theme at once.
+ */
+function crossfade(apply: () => void): void {
+  if (typeof document.startViewTransition !== "function") {
+    apply();
+    return;
+  }
+
+  const root = document.documentElement;
+  const token = ++fading;
+  root.setAttribute("data-theme-fading", "");
+  const release = (): void => {
+    if (token === fading) root.removeAttribute("data-theme-fading");
+  };
+
+  const transition = document.startViewTransition(() => {
+    apply();
+    if (token === fading) root.setAttribute("data-theme-fading", "covered");
+  });
+  // Skipped rather than failed: another press took over, or the tab is hidden.
+  // The theme is applied either way.
+  transition.ready.catch(() => {});
+  transition.finished.then(release, release);
+}
+
 /**
  * Puts the choice another tab made onto this document, which is the same thing
  * the inline script does on load: the attribute, or nothing at all when the
@@ -66,6 +109,7 @@ function withoutTransitions(apply: () => void): void {
  * exactly the value it already had, and the theme silently fails to travel.
  */
 function applyStoredTheme(value: string | null): void {
+  pending = null;
   withoutTransitions(() => {
     const root = document.documentElement;
     if (value === "dark" || value === "light") root.setAttribute("data-theme", value);
@@ -115,13 +159,26 @@ export function subscribeToTheme(listener: () => void): () => void {
  * check with the persisted-state shape test.
  */
 export function chooseTheme(theme: Theme): void {
-  withoutTransitions(() => {
-    document.documentElement.setAttribute("data-theme", theme);
-  });
+  // What is asked for may still be on its way to the page, and a second press
+  // is measured against that rather than against the look it is replacing.
+  const changes = (pending ?? resolveTheme()) !== theme;
+  pending = theme;
+  // Reads what is wanted by the time it runs, not what was wanted when it was
+  // scheduled: two quick presses end on the second one.
+  const apply = (): void => {
+    const wanted = pending;
+    pending = null;
+    if (wanted === null) return;
+    withoutTransitions(() => {
+      document.documentElement.setAttribute("data-theme", wanted);
+    });
+    for (const listener of listeners) listener();
+  };
+  if (changes) crossfade(apply);
+  else apply();
   try {
     localStorage.setItem(THEME_STORAGE_KEY, theme);
   } catch {
     // Private mode or storage disabled: the theme simply will not outlive the tab.
   }
-  for (const listener of listeners) listener();
 }

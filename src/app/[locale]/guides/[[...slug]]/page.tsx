@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 
+import { PageTransition } from "@/components/motion/page-transition";
 import { BlogPage, PostPage } from "@/components/pages/blog";
 import { findGuide, listGuides } from "@/lib/content/guides";
 import { isLocale, localeParams } from "@/lib/i18n";
@@ -49,9 +50,13 @@ export default async function Page({ params }: PageProps) {
   setRequestLocale(locale);
   const [post, ...rest] = slug ?? [];
   if (rest.length > 0) notFound();
-  return post === undefined ? (
-    <BlogPage locale={locale} />
-  ) : (
-    <PostPage locale={locale} slug={post} />
+  return (
+    <PageTransition>
+      {post === undefined ? (
+        <BlogPage locale={locale} />
+      ) : (
+        <PostPage locale={locale} slug={post} />
+      )}
+    </PageTransition>
   );
 }

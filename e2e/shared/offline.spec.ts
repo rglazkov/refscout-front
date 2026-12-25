@@ -128,9 +128,13 @@ test.describe("the shell without a network", () => {
     await expect(run).toHaveAttribute("aria-disabled", "true");
     // Forced because the driver treats `aria-disabled` as unclickable, which is
     // the opposite of the point: the button is reachable, and pressing it is
-    // what produces the sentence.
-    await run.click({ force: true });
-    await expect(page.getByText(/needs the network/i)).toBeVisible();
+    // what produces the sentence. Forcing also skips the check that the element
+    // has stopped moving, and the notice above has just pushed it down, so the
+    // press is retried until it lands.
+    await expect(async () => {
+      await run.click({ force: true });
+      await expect(page.getByText(/needs the network/i)).toBeVisible({ timeout: 1_000 });
+    }).toPass({ timeout: 10_000 });
 
     // And what does not need a server is untouched: the text still opens.
     await page.getByRole("button", { name: "paper.tex", exact: true }).click();

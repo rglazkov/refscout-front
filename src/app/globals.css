@@ -1012,6 +1012,27 @@ body:has(.home-workspace):not(
   }
 }
 
+/* One page giving way to another. */
+@keyframes page-leave {
+  50%,
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-rise {
+  from {
+    translate: 0 12px;
+  }
+}
+
+@keyframes page-arrive {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
 /*
  * The `dark:` variant matches both the system preference and an explicit
  * choice. It is rarely needed - a colour almost always comes from a token that
@@ -1222,11 +1243,12 @@ body:has(.home-workspace):not(
   }
 
   /*
-   * Changing the theme is not animated at all. Every surface, border and label
-   * changes colour at once, and the components that carry a bare `transition-*`
-   * utility would each interpolate on their own - hundreds of colours crossing
-   * over out of step, which reads as a rendering fault rather than as a
-   * transition.
+   * No colour is animated on its own when the theme changes. Every surface,
+   * border and label changes at once, and the components that carry a bare
+   * `transition-*` utility would each interpolate at their own pace - hundreds
+   * of colours crossing over out of step, which reads as a rendering fault
+   * rather than as a transition. What is animated is the window as one picture,
+   * further down.
    *
    * So the attribute goes on for the one frame in which the theme is swapped
    * and the transitions are muted underneath it. Only transitions: an
@@ -1238,6 +1260,69 @@ body:has(.home-workspace):not(
   :root[data-theme-switching] *::before,
   :root[data-theme-switching] *::after {
     transition: none !important;
+  }
+
+  /*
+   * Changing the page and changing the theme are a picture of the window as it
+   * was, fading out over the window as it is. Every layer takes the same
+   * duration and the same curve, so what is seen is one movement.
+   *
+   * Only the old state is ever a picture. What the browser draws as a picture
+   * takes no presses, so once the old one is taken the page and its header are
+   * left out of the pictures: they are live under the fade, and nothing waits
+   * for it to end.
+   */
+  ::view-transition {
+    pointer-events: none;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: var(--motion-morph);
+    animation-timing-function: var(--ease-morph);
+  }
+
+  :root[data-theme-fading="covered"],
+  :root[data-page-arriving="covered"] {
+    view-transition-name: none;
+  }
+
+  /* A layer of its own while pages change, so that a scrolled page fades out
+     beneath it and not over it. The theme changes the window as a whole. */
+  .site-header {
+    view-transition-name: site-header;
+  }
+
+  :root[data-theme-fading] .site-header,
+  :root[data-page-arriving="covered"] .site-header {
+    view-transition-name: none;
+  }
+
+  ::view-transition-group(site-header) {
+    z-index: 1;
+  }
+
+  /* The old page is gone by the middle of the movement, so two texts are never
+     read through each other. */
+  ::view-transition-old(.page) {
+    animation-name: page-leave;
+  }
+
+  /* Under the fading picture the new page only has to rise; with no picture
+     over it, it fades in as well. */
+  :root[data-page-arriving] main {
+    animation: page-rise var(--motion-morph) var(--ease-morph);
+  }
+
+  :root[data-page-arriving="alone"] main {
+    animation-name: page-arrive;
+  }
+
+  /* The glow is taller on the first screen than elsewhere and changes its
+     height by itself; while a page changes it goes with the page instead. */
+  :root[data-page-arriving] .aurora {
+    transition: none;
   }
 
   /* In Tailwind 4 the default border colour is currentColor rather than grey.
@@ -1301,6 +1386,15 @@ body:has(.home-workspace):not(
       transition-duration: 0.01ms !important;
       transition-delay: 0ms !important;
       scroll-behavior: auto !important;
+    }
+
+    /* The pictures a page or a theme changes through are not elements, so the
+       rule above does not reach them. */
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0ms !important;
     }
   }
 }

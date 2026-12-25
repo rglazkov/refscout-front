@@ -1,6 +1,7 @@
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 
+import { PageArrival } from "@/components/motion/page-arrival";
 import { OfflineMount } from "@/components/shell/offline-mount";
 import { preloadFont } from "@/components/shell/preload-font";
 import { SiteFooter } from "@/components/shell/site-footer";
@@ -80,6 +81,7 @@ export async function SiteDocument({ locale, children }: SiteDocumentProps) {
               <main id={MAIN_ID} tabIndex={-1} className="flex-1 outline-none">
                 {children}
               </main>
+              <PageArrival />
               {/* A build that has finished installing and is waiting for this
                   tab to let go. It is never applied on its own: the code
                   changes together with the schema of the storage, and the tab

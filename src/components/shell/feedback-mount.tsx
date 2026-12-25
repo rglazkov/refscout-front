@@ -2,7 +2,9 @@
 
 import * as React from "react";
 import dynamic from "next/dynamic";
+import { useTranslations } from "next-intl";
 
+import { Button } from "@/components/ui/button";
 import { install } from "@/lib/telemetry";
 
 /**
@@ -18,8 +20,36 @@ import { install } from "@/lib/telemetry";
 const ReportProblem = dynamic(
   () =>
     import("@/features/feedback/report-problem").then((module) => module.ReportProblem),
-  { ssr: false },
+  { ssr: false, loading: ReportProblemSpace },
 );
+
+/**
+ * The room those two controls will take, held from the first paint. Without it
+ * they arrive into a row that was laid out without them: it wraps and grows,
+ * and the links in it move away from under a finger already on its way down.
+ *
+ * It is the same words in the same shapes, not a measured size, so it takes the
+ * right room at every width and in every language. It is not seen and cannot be
+ * reached: a control that is drawn before it can answer is one that ignores
+ * whoever presses it.
+ */
+function ReportProblemSpace() {
+  const t = useTranslations("feedback");
+  return (
+    <>
+      <span aria-hidden="true" className="invisible flex items-center gap-2">
+        <span className="size-4 shrink-0" />
+        {t("collect")}
+      </span>
+      <Button asChild variant="text" size="sm" className="invisible">
+        <span aria-hidden="true">
+          <span className="size-4 shrink-0" />
+          {t("report")}
+        </span>
+      </Button>
+    </>
+  );
+}
 
 /**
  * And the way to take everything out of this browser again. It stands beside

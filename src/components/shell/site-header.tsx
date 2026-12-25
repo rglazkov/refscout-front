@@ -34,7 +34,7 @@ export function SiteHeader({ locale }: { readonly locale: Locale }) {
   const t = useTranslations("nav");
 
   return (
-    <header className="sticky top-2 z-40 mx-auto mt-2 flex h-14 w-[calc(100%-1rem)] max-w-6xl items-center gap-[clamp(0.25rem,(100vw-14rem)*0.12,0.5rem)] rounded-full border border-border/70 bg-background/20 ps-3 pe-1.5 backdrop-blur-[18px] backdrop-saturate-[1.4] max-[14.5rem]:ps-1.5 nav:top-2.5 nav:mt-3 nav:w-[calc(100%-1.75rem)] nav:gap-4 nav:ps-4 dark:bg-background/60">
+    <header className="site-header sticky top-2 z-40 mx-auto mt-2 flex h-14 w-[calc(100%-1rem)] max-w-6xl items-center gap-[clamp(0.25rem,(100vw-14rem)*0.12,0.5rem)] rounded-full border border-border/70 bg-background/20 ps-3 pe-1.5 backdrop-blur-[18px] backdrop-saturate-[1.4] max-[14.5rem]:ps-1.5 nav:top-2.5 nav:mt-3 nav:w-[calc(100%-1.75rem)] nav:gap-4 nav:ps-4 dark:bg-background/60">
       {/* The link is given whatever width the controls leave, and shows the
           whole name where the name fits it and the mark alone where it does
           not. It is the space really left that decides, and not the width of

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 
+import { PageTransition } from "@/components/motion/page-transition";
 import { PrivacyPage } from "@/components/pages/privacy";
 import { isLocale } from "@/lib/i18n";
 import { buildMetadata } from "@/lib/seo";
@@ -18,5 +19,9 @@ export default async function Page({ params }: PageProps) {
   if (!isLocale(locale)) notFound();
 
   setRequestLocale(locale);
-  return <PrivacyPage locale={locale} />;
+  return (
+    <PageTransition>
+      <PrivacyPage locale={locale} />
+    </PageTransition>
+  );
 }
