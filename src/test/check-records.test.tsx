@@ -36,6 +36,7 @@ const { FIFTH, fifth } = vi.hoisted(() => {
     trial: false,
     opensOver: false,
     counts: "findings",
+    countsReferences: false,
     Settings: () => React.createElement("p", { "data-testid": "fifth-settings" }),
     PlanLine: () => React.createElement("p", { "data-testid": "fifth-plan" }),
     RanWith: () => React.createElement("p", { "data-testid": "fifth-ran-with" }),

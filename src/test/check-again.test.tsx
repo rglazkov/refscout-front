@@ -184,7 +184,7 @@ describe("everything a check left open", () => {
     show();
     await finished();
     const before = verdicts();
-    expect(before).toContain("1 could not be checked");
+    expect(before).toContain("1 not checked");
     const score = within(card()).getByLabelText(/out of 100/).textContent;
 
     fireEvent.click(screen.getByTestId("check-again-all"));
@@ -305,7 +305,7 @@ describe("a tab closed in the middle of a rerun", () => {
 
     show();
     expect(screen.getByTestId("checking-again").textContent).toBe("Checking again…");
-    expect(verdicts()).toBe("1 reference checked: 1 could not be checked");
+    expect(verdicts()).toBe("1 reference checked: 1 not checked");
     await waitFor(() => expect(moduleNow()?.attempt).toBe(2));
     expect(verdicts()).toContain("10 references checked");
     expect(verdicts()).not.toBe(before);
@@ -394,7 +394,7 @@ describe("a request that is refused", () => {
     expect((await screen.findByTestId("check-again-refused")).textContent).toBe(
       "There is nothing left to check again.",
     );
-    expect(verdicts()).toContain("1 could not be checked");
+    expect(verdicts()).toContain("1 not checked");
   });
 
   it("shows the run instead when it had already begun", async () => {

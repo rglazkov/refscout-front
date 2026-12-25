@@ -146,7 +146,7 @@ describe("the notes on a preprint's year", () => {
   it("of a kind this release does not know leaves the verdict and no key", () => {
     list([reference({ verdict: "mismatch", note: { key: "bibcheck.note.tomorrow" } })]);
     const row = screen.getByTestId("reference-row");
-    expect(within(row).getByText("Found, but details differ")).toBeTruthy();
+    expect(within(row).getByText("Differs from the record")).toBeTruthy();
     expect(within(row).queryByTestId("reference-note")).toBeNull();
   });
 });

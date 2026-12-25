@@ -44,6 +44,12 @@ export type CheckRecord = {
   readonly opensOver: boolean;
   /** What the count on its result card counts when there is no score. */
   readonly counts: "findings" | "claims";
+  /**
+   * Whether its findings are what the databases said about references. Its
+   * result card then leads with the references counted - how many were checked
+   * and how each came out - before any score.
+   */
+  readonly countsReferences: boolean;
 };
 
 function rights(id: ModuleId): { readonly tier: Tier; readonly trial: boolean } {
@@ -59,6 +65,7 @@ export const checkRecords: readonly CheckRecord[] = [
     ...rights("bibcheck"),
     opensOver: false,
     counts: "findings",
+    countsReferences: true,
   },
   {
     id: "glossary",
@@ -67,6 +74,7 @@ export const checkRecords: readonly CheckRecord[] = [
     ...rights("glossary"),
     opensOver: false,
     counts: "findings",
+    countsReferences: false,
   },
   {
     id: "presubmit",
@@ -75,6 +83,7 @@ export const checkRecords: readonly CheckRecord[] = [
     ...rights("presubmit"),
     opensOver: false,
     counts: "findings",
+    countsReferences: false,
   },
   {
     id: "cite",
@@ -83,5 +92,6 @@ export const checkRecords: readonly CheckRecord[] = [
     ...rights("cite"),
     opensOver: true,
     counts: "claims",
+    countsReferences: false,
   },
 ];

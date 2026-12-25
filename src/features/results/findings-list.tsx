@@ -26,6 +26,7 @@ import {
 } from "@/stores";
 
 import {
+  bySeriousness,
   filterChoices,
   findingLines,
   referenceLines,
@@ -95,8 +96,15 @@ export function FindingsList({
   );
   const aboutIssue = React.useMemo(() => referenceOfIssue(references), [references]);
   const byKey = React.useMemo(() => citationsByKey(citations), [citations]);
-  const choices = React.useMemo(() => filterChoices(issues, rows), [issues, rows]);
-  const visible = React.useMemo(() => visibleFindings(issues, filter), [issues, filter]);
+  const choices = React.useMemo(
+    () => filterChoices(bySeriousness(issues), rows),
+    [issues, rows],
+  );
+  // The most serious first, whatever order the module wrote them down in.
+  const visible = React.useMemo(
+    () => bySeriousness(visibleFindings(issues, filter)),
+    [issues, filter],
+  );
   const shownRows = React.useMemo(
     () => visibleReferences(rows, issues, filter),
     [rows, issues, filter],

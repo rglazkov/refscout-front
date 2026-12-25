@@ -700,22 +700,26 @@
       "warnings": "Warnings",
       "types": "Type of finding",
       "none": "No findings of this kind.",
-      "verified": "Verified"
+      "verified": "Match"
     },
     "reference": {
       "verdict": {
-        "verified": "Verified",
-        "mismatch": "Found, but details differ",
-        "partial": "Could not be fully confirmed",
+        "verified": "Matches the record",
+        "mismatch": "Differs from the record",
+        "partial": "Compared only in part",
         "retracted": "Retracted",
-        "notFound": "Not found in any registry",
-        "unchecked": "Could not be checked",
+        "notFound": "No match found",
+        "unchecked": "Not checked",
         "unverifiable": "Cannot be checked automatically"
       },
       "status": {
         "found": "found",
-        "notFound": "not found",
+        "notFound": "no record",
         "failed": "did not answer"
+      },
+      "explain": {
+        "notFound": "None of the databases that answered has a record that matches this reference. This is not proof that the paper does not exist: books, reports and web pages are often in no paper database. Open the source where you found it and compare.",
+        "unchecked": "A database did not answer, so this reference was not checked. This says nothing about the reference itself. Check it again later."
       },
       "checkedIn": "Checked in {source}",
       "openCopy": "Open copy",
@@ -728,21 +732,23 @@
       "counts": {
         "checked": "{count, plural, one {{number} reference checked} other {{number} references checked}}",
         "checkedOf": "{number} of {total} references checked",
-        "verified": "{count, number} verified",
-        "mismatch": "{count, number} with different details",
-        "partial": "{count, number} not fully confirmed",
+        "needLook": "{count, plural, one {{number} reference needs a look} other {{number} references need a look}}",
+        "findingsOnly": "Only the references with a finding are listed here.",
+        "verified": "{count, plural, one {{count, number} matches the record} other {{count, number} match the record}}",
+        "mismatch": "{count, plural, one {{count, number} differs from the record} other {{count, number} differ from the record}}",
+        "partial": "{count, number} compared only in part",
         "retracted": "{count, number} retracted",
-        "notFound": "{count, number} not found",
-        "unchecked": "{count, number} could not be checked",
+        "notFound": "{count, number} with no match found",
+        "unchecked": "{count, number} not checked",
         "unverifiable": "{count, number} cannot be checked automatically"
       },
       "group": {
-        "verified": "{count, plural, one {<n>{count, number}</n> reference verified} other {<n>{count, number}</n> references verified}}",
-        "mismatch": "{count, plural, one {<n>{count, number}</n> reference with different details} other {<n>{count, number}</n> references with different details}}",
+        "verified": "{count, plural, one {<n>{count, number}</n> reference matches the record} other {<n>{count, number}</n> references match the record}}",
+        "mismatch": "{count, plural, one {<n>{count, number}</n> reference differs from the record} other {<n>{count, number}</n> references differ from the record}}",
         "retracted": "{count, plural, one {<n>{count, number}</n> retracted reference} other {<n>{count, number}</n> retracted references}}",
-        "notFound": "{count, plural, one {<n>{count, number}</n> reference not found} other {<n>{count, number}</n> references not found}}",
-        "unchecked": "{count, plural, one {<n>{count, number}</n> reference could not be checked} other {<n>{count, number}</n> references could not be checked}}",
-        "partial": "{count, plural, one {<n>{count, number}</n> reference could not be fully confirmed} other {<n>{count, number}</n> references could not be fully confirmed}}",
+        "notFound": "{count, plural, one {<n>{count, number}</n> reference with no match found} other {<n>{count, number}</n> references with no match found}}",
+        "unchecked": "{count, plural, one {<n>{count, number}</n> reference was not checked} other {<n>{count, number}</n> references were not checked}}",
+        "partial": "{count, plural, one {<n>{count, number}</n> reference was compared only in part} other {<n>{count, number}</n> references were compared only in part}}",
         "unverifiable": "{count, plural, one {<n>{count, number}</n> reference cannot be checked automatically} other {<n>{count, number}</n> references cannot be checked automatically}}",
         "noted": "{count, plural, one {<n>{count, number}</n> reference with an expected difference} other {<n>{count, number}</n> references with an expected difference}}",
         "other": "{count, plural, one {<n>{count, number}</n> reference with no verdict} other {<n>{count, number}</n> references with no verdict}}"
@@ -792,8 +798,8 @@
     },
     "difference": {
       "field": "Field",
-      "yours": "Yours",
-      "registry": "In the registry",
+      "yours": "Your entry",
+      "registry": "Database record",
       "belongsTo": "Belongs to: {title}"
     },
     "receipt": {
@@ -821,7 +827,7 @@
       "field_value_form": "{count, plural, one {<n>{count, number}</n> entry has a year, month, ISSN or ISBN that is not valid} other {<n>{count, number}</n> entries have a year, month, ISSN or ISBN that is not valid}}",
       "author_name_format": "Author names are written in different formats in <n>{count, number}</n> {count, plural, one {place} other {places}}",
       "title_capitalization": "Titles are capitalised inconsistently in <n>{count, number}</n> {count, plural, one {place} other {places}}",
-      "reference_not_found": "{count, plural, one {<n>{count, number}</n> reference has no matching record in the scholarly databases} other {<n>{count, number}</n> references have no matching record in the scholarly databases}}",
+      "reference_not_found": "{count, plural, one {<n>{count, number}</n> reference has no match in the databases that answered} other {<n>{count, number}</n> references have no match in the databases that answered}}",
       "reference_mismatch": "{count, plural, one {<n>{count, number}</n> reference differs from the database record} other {<n>{count, number}</n> references differ from the database record}}",
       "reference_doi_found": "{count, plural, one {<n>{count, number}</n> reference has a DOI you can add} other {<n>{count, number}</n> references have a DOI you can add}}",
       "reference_partial_match": "{count, plural, one {<n>{count, number}</n> reference matched only a similar record: check it} other {<n>{count, number}</n> references matched only a similar record: check them}}",
@@ -867,12 +873,12 @@
       "field_value_form": "Invalid value",
       "author_name_format": "Author names",
       "title_capitalization": "Capitalisation",
-      "reference_not_found": "Not found",
-      "reference_mismatch": "Mismatch",
+      "reference_not_found": "No match found",
+      "reference_mismatch": "Differs",
       "reference_doi_found": "DOI found",
       "reference_partial_match": "Similar record",
       "reference_not_fully_compared": "Partly compared",
-      "reference_unchecked": "Unchecked",
+      "reference_unchecked": "Not checked",
       "reference_grey_literature": "Grey literature",
       "references_not_all_checked": "Over the limit",
       "references_not_read": "Unreadable",
@@ -1110,7 +1116,7 @@
     "field_value_form": "A year, month, ISSN or ISBN is not valid",
     "author_name_format": "Author names are written in different formats",
     "title_capitalization": "Titles are capitalised inconsistently",
-    "reference_not_found": "No matching record found in the scholarly databases",
+    "reference_not_found": "No match found in the databases that answered",
     "reference_mismatch": "The reference differs from the database record",
     "reference_doi_found": "This reference has a DOI you can add",
     "reference_partial_match": "Only a similar record was found: check this reference",

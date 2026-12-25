@@ -43,7 +43,9 @@ import {
 import { CiteOverlay } from "./cite-overlay";
 import { RanWith } from "./details";
 import { FindingsList } from "./findings-list";
-import { ReceiptActions, ReferenceCounts } from "./receipt";
+import { bySeriousness } from "./findings-view";
+import { ReceiptActions } from "./receipt";
+import { ReferenceSummaryLine } from "./reference-summary";
 import { SeverityDots } from "./severity-dots";
 
 /**
@@ -99,6 +101,19 @@ export function CheckCard({
 
   const issues = result?.issues ?? [];
   /*
+   * The one problem the folded card names is the most serious one in the body.
+   * The module's own headline is the first finding it happened to write down,
+   * which put "the same reference appears twice" over a retracted paper; it
+   * stands only until the body has arrived.
+   */
+  const worst = bySeriousness(issues)[0];
+  const headline =
+    worst !== undefined
+      ? phrase(worst.titleKey, worst.params, worst.code)
+      : status.headlineKey === undefined
+        ? undefined
+        : phrase(status.headlineKey, status.headlineParams);
+  /*
    * Whether the offsets in this body were counted over the text we sent. The
    * findings are shown either way - a finding withheld is a check the person
    * paid for and did not receive - but when the answer is no, they are shown
@@ -153,6 +168,18 @@ export function CheckCard({
 
       {item === undefined ? null : <RanWith module={module} item={item} />}
 
+      {/* The references in one sentence, before the score: how many were
+          checked and how each came out, the serious outcomes first. */}
+      {entry?.countsReferences === true && status.state === "ok" ? (
+        <ReferenceSummaryLine
+          issues={issues}
+          references={references}
+          {...(result?.verification === undefined
+            ? {}
+            : { total: result.verification.total })}
+        />
+      ) : null}
+
       {status.state === "skipped" ? (
         /* A check that had nothing to check is not a zero. It is the module's
            verdict, not the interface's guess, which is why it does not lie
@@ -185,9 +212,9 @@ export function CheckCard({
           <p className="text-xs text-muted-foreground">
             {entry?.counts === "claims" ? t("citeNoScore") : t("checkNoScore")}
           </p>
-          {status.headlineKey === undefined ? null : (
-            <p className="text-sm leading-[1.45]">
-              {phrase(status.headlineKey, status.headlineParams)}
+          {headline === undefined ? null : (
+            <p className="text-sm leading-[1.45]" data-testid="headline">
+              {headline}
             </p>
           )}
         </>
@@ -195,9 +222,9 @@ export function CheckCard({
         <>
           <Score score={status.score} />
           <SeverityDots counts={status.counts} />
-          {status.headlineKey === undefined ? null : (
-            <p className="text-sm leading-[1.45]">
-              {phrase(status.headlineKey, status.headlineParams)}
+          {headline === undefined ? null : (
+            <p className="text-sm leading-[1.45]" data-testid="headline">
+              {headline}
             </p>
           )}
         </>
@@ -234,15 +261,6 @@ export function CheckCard({
           so the whole of it is that button. Once open it holds rows a person is
           reading, and only its own button folds it again. */}
         {body}
-
-        {references.length > 0 ? (
-          <ReferenceCounts
-            references={references}
-            {...(result?.verification === undefined
-              ? {}
-              : { total: result.verification.total })}
-          />
-        ) : null}
         {result?.verification !== undefined && references.length > 0 ? (
           <ReceiptActions
             docId={docId}
@@ -647,7 +665,9 @@ function StatusBadge({ status }: { readonly status: ModuleStatus }) {
           ? "noScore"
           : status.score < 50
             ? "critical"
-            : status.score < 80
+            : // "Clear" beside a critical finding is a contradiction on one card:
+              // a high score with one in it still needs work.
+              status.score < 80 || status.counts.critical > 0
               ? "warning"
               : "clear";
   const tone =

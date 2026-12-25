@@ -328,3 +328,124 @@ export function verdictCounts(
   }
   return counts;
 }
+
+/**
+ * The findings of a check in the order they are read: the most serious first.
+ * A module sends them in the order it worked in - the form of the entries
+ * before the databases - and read in that order a retracted paper stood under
+ * a remark about capital letters. Within a severity, what a database said
+ * about a reference comes before what the file's own form says, and findings
+ * that are equal in both keep the order the module gave them.
+ */
+export function bySeriousness(issues: readonly Issue[]): readonly Issue[] {
+  return issues
+    .map((issue, index) => ({ issue, index }))
+    .sort(
+      (left, right) =>
+        SEVERITY_RANK[left.issue.severity] - SEVERITY_RANK[right.issue.severity] ||
+        codeRank(left.issue.code) - codeRank(right.issue.code) ||
+        left.index - right.index,
+    )
+    .map(({ issue }) => issue);
+}
+
+const SEVERITY_RANK: Readonly<Record<Severity, number>> = {
+  critical: 0,
+  warning: 1,
+  info: 2,
+};
+
+/**
+ * What a finding of BibCheck says about the reference it names, for the codes
+ * that are the result of looking a reference up. Every other code is about the
+ * form of the file and names no result.
+ */
+const VERDICT_OF_CODE: Readonly<Record<string, ReferenceVerdict>> = {
+  RETRACTED_ENTRY: "retracted",
+  REFERENCE_MISMATCH: "mismatch",
+  REFERENCE_NOT_FOUND: "not-found",
+  REFERENCE_PARTIAL_MATCH: "partial",
+  REFERENCE_NOT_FULLY_COMPARED: "partial",
+  REFERENCE_UNCHECKED: "unchecked",
+  REFERENCE_GREY_LITERATURE: "unverifiable",
+};
+
+export function verdictOfCode(code: string): ReferenceVerdict | undefined {
+  return Object.hasOwn(VERDICT_OF_CODE, code) ? VERDICT_OF_CODE[code] : undefined;
+}
+
+const CODE_ORDER: readonly string[] = [
+  "RETRACTED_ENTRY",
+  "MISSING_CITATION",
+  "REFERENCE_MISMATCH",
+  "REFERENCE_NOT_FOUND",
+  "REFERENCE_PARTIAL_MATCH",
+  "REFERENCE_NOT_FULLY_COMPARED",
+  "REFERENCE_UNCHECKED",
+  "REFERENCE_GREY_LITERATURE",
+];
+
+function codeRank(code: string): number {
+  const index = CODE_ORDER.indexOf(code);
+  return index === -1 ? CODE_ORDER.length : index;
+}
+
+/** The outcomes of looking references up, in the order they are named: the serious first. */
+export const SUMMARY_ORDER: readonly ReferenceVerdict[] = [
+  "retracted",
+  "mismatch",
+  "not-found",
+  "partial",
+  "unchecked",
+  "unverifiable",
+  "verified",
+];
+
+/**
+ * What one BibCheck result says about the references, as numbers.
+ *
+ * With the list of every checked reference (the server's verification data) it
+ * is the whole account: how many were checked, of how many, and how each came
+ * out. Without that list the result holds findings only, so the account is of
+ * the references that have one: how many need a look and why. How many were
+ * checked and how many matched is then not known here, and nothing is said
+ * about it - a number worked out from a score would be a guess.
+ */
+export type ReferenceSummary = {
+  /** Every checked reference is counted, the matching ones included. */
+  readonly complete: boolean;
+  /** References the sources were asked about; known only when `complete`. */
+  readonly checked?: number;
+  /** Entries in the bibliography, when it holds more than were checked. */
+  readonly total?: number;
+  readonly counts: Readonly<Record<ReferenceVerdict, number>>;
+  /** References with any outcome other than a match. */
+  readonly attention: number;
+};
+
+export function referenceSummary(
+  issues: readonly Issue[],
+  references: readonly { readonly verdict: string }[],
+  total?: number,
+): ReferenceSummary | null {
+  if (references.length > 0) {
+    const counts = verdictCounts(references);
+    return {
+      complete: true,
+      checked: references.length,
+      ...(total !== undefined && total > references.length ? { total } : {}),
+      counts,
+      attention: references.length - counts.verified,
+    };
+  }
+  const verdicts = issues.flatMap((issue) => {
+    const verdict = verdictOfCode(issue.code);
+    return verdict === undefined ? [] : [{ verdict }];
+  });
+  if (verdicts.length === 0) return null;
+  return {
+    complete: false,
+    counts: verdictCounts(verdicts),
+    attention: verdicts.length,
+  };
+}

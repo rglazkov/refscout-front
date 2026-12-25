@@ -16,6 +16,7 @@ import {
 import { downloadReceipt, type ReceiptDoc, type ReceiptTone } from "@/lib/export";
 
 import { referenceTone, shownVerdict, verdictCounts } from "./findings-view";
+import { useOutcomeParts } from "./reference-summary";
 import { useNoteText, useVerdictWord } from "./reference-row";
 import { entryOf, safeUrl } from "./references";
 import { useSourceName } from "./source-name";
@@ -92,20 +93,11 @@ export function useCountsLine(): (
 ) => string {
   const t = useTranslations("results.reference.counts");
   const format = useFormatter();
+  const outcomes = useOutcomeParts();
   return React.useCallback(
     (references, total) => {
-      const counts = verdictCounts(references);
-      const parts: string[] = [];
-      const part = (count: number, word: string): void => {
-        if (count > 0) parts.push(word);
-      };
-      part(counts.verified, t("verified", { count: counts.verified }));
-      part(counts.mismatch, t("mismatch", { count: counts.mismatch }));
-      part(counts.partial, t("partial", { count: counts.partial }));
-      part(counts.retracted, t("retracted", { count: counts.retracted }));
-      part(counts["not-found"], t("notFound", { count: counts["not-found"] }));
-      part(counts.unchecked, t("unchecked", { count: counts.unchecked }));
-      part(counts.unverifiable, t("unverifiable", { count: counts.unverifiable }));
+      // The serious outcomes first, as on the card.
+      const parts = outcomes(verdictCounts(references));
       const checked =
         total !== undefined && total > references.length
           ? t("checkedOf", {
@@ -118,7 +110,7 @@ export function useCountsLine(): (
             });
       return parts.length === 0 ? checked : `${checked}: ${parts.join(", ")}`;
     },
-    [t, format],
+    [t, format, outcomes],
   );
 }
 

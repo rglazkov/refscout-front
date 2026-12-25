@@ -12,6 +12,7 @@ import { useFormatter, useTranslations } from "next-intl";
 
 import { Collapse } from "@/components/motion/collapse";
 import { Button } from "@/components/ui/button";
+import { checkOf } from "@/features/checks";
 import { WrongResultButton } from "@/features/feedback/wrong-result";
 import { cn } from "@/lib/cn";
 import { placeKey, useIssuePlaces } from "@/lib/anchor";
@@ -27,8 +28,33 @@ import { useWording } from "@/lib/i18n";
 import { fixedKey, useJobStore, useUiStore } from "@/stores";
 
 import { IssueDetails } from "./details";
-import { ReferenceNote, ReferenceSources } from "./reference-row";
+import { verdictOfCode } from "./findings-view";
+import { ReferenceNote, ReferenceSources, VerdictExplanation } from "./reference-row";
 import { TONE } from "./severity-dots";
+
+/** The entry a finding names by its key, before or without a place in the text. */
+function namedKey(issue: Issue): string | undefined {
+  for (const anchor of issue.anchors) {
+    if (anchor.kind === "bibkey") return anchor.bibkey;
+  }
+  return undefined;
+}
+
+/** The key or the label the module itself named the finding by. */
+function namedParam(issue: Issue): string | undefined {
+  const key = issue.params?.["key"];
+  return typeof key === "string" && key !== "" ? key : undefined;
+}
+
+/** The words a finding quotes, for a reference in a list that has no keys. */
+function namedQuote(issue: Issue): string | undefined {
+  for (const anchor of issue.anchors) {
+    if ((anchor.kind === "range" || anchor.kind === "quote") && anchor.quote !== "") {
+      return anchor.quote;
+    }
+  }
+  return undefined;
+}
 
 /**
  * One finding inside a check card: the row that names it, the place it points
@@ -91,6 +117,22 @@ export const IssueRow = React.memo(function IssueRow({
   if (open && !built) setBuilt(true);
 
   /*
+   * A finding that is the result of looking a reference up is read by its
+   * reference: which one of the forty it is comes before anything else about
+   * it. So the reference stands in the row itself, under the sentence - its
+   * key in a .bib, its own words in a list - at every width, where the key at
+   * the end of the row was dropped on a phone.
+   */
+  const verdict = verdictOfCode(issue.code);
+  const aboutReferences = checkOf(module)?.countsReferences === true;
+  const entryKey = aboutReferences ? (places.bibkeys[0] ?? namedKey(issue)) : undefined;
+  const entryLabel = !aboutReferences
+    ? undefined
+    : (entryKey ??
+      (verdict === undefined ? undefined : (places.quote ?? namedQuote(issue))) ??
+      namedParam(issue));
+
+  /*
    * The row stands on the ground of its severity, so a list of twenty reads as
    * red and amber at a glance; the dot at its start says the same thing, and
    * the opened panel says it in a word, so the colour is never the only thing
@@ -110,13 +152,26 @@ export const IssueRow = React.memo(function IssueRow({
           aria-hidden="true"
         />
         <span className="sr-only">{severityLabel}: </span>
-        <span
-          className={cn(
-            "min-w-0 flex-1 font-medium",
-            (marked || ignored) && "line-through opacity-70",
+        <span className="min-w-0 flex-1">
+          <span
+            className={cn(
+              "block font-medium",
+              (marked || ignored) && "line-through opacity-70",
+            )}
+          >
+            {phrase(issue.titleKey, issue.params, issue.code)}
+          </span>
+          {entryLabel === undefined ? null : (
+            <span
+              className={cn(
+                "mt-0.5 block truncate text-xs text-muted-foreground",
+                entryKey === undefined ? "font-serif" : "font-mono",
+              )}
+              data-testid="issue-entry"
+            >
+              {entryLabel}
+            </span>
           )}
-        >
-          {phrase(issue.titleKey, issue.params, issue.code)}
         </span>
 
         {/* Where it is, in the words available before anything is highlighted:
@@ -134,7 +189,9 @@ export const IssueRow = React.memo(function IssueRow({
             })}
           </span>
         ) : null}
-        {places.pages.length === 0 && places.bibkeys.length > 0 ? (
+        {places.pages.length === 0 &&
+        places.bibkeys.length > 0 &&
+        entryKey === undefined ? (
           <span
             className="hidden max-w-40 shrink-0 truncate font-mono text-xs text-muted-foreground sm:inline"
             data-testid="issue-bibkey"
@@ -255,6 +312,7 @@ function IssuePanel({
         </span>
         {/* The result of the entry this finding is about: where it was
                 checked and what each source answered. */}
+        <VerdictExplanation verdict={verdictOfCode(issue.code)} />
         {reference === undefined ? null : (
           <>
             <ReferenceNote reference={reference} />

@@ -32,14 +32,6 @@ const DOT: Readonly<Record<ReferenceTone, string>> = {
   info: "bg-muted-foreground",
 };
 
-/** The mark naming a verdict in a word, in the colours of its tone. */
-const MARK: Readonly<Record<ReferenceTone, string>> = {
-  ok: "border-ok-border bg-ok-soft text-ok",
-  critical: "border-critical-border bg-critical-soft text-critical",
-  warning: "border-warning-border bg-warning-soft text-warning",
-  info: "border-border bg-muted text-muted-foreground",
-};
-
 /** The panel under an opened row, edged in the colour of its tone. */
 const PANEL: Readonly<Record<ReferenceTone, string>> = {
   ok: "border-ok-border border-s-ok",
@@ -106,6 +98,30 @@ export function ReferenceNote({ reference }: { readonly reference: CheckedRefere
   return note === null ? null : (
     <p className="text-sm leading-[1.45]" data-testid="reference-note">
       {note}
+    </p>
+  );
+}
+
+/**
+ * What an outcome does and does not say, for the two that are read as more
+ * than they are. "No match found" is not a statement that a paper does not
+ * exist, and "not checked" is not a statement about the reference at all - a
+ * person deciding what to do about their bibliography has to be told both.
+ */
+export function VerdictExplanation({
+  verdict,
+}: {
+  readonly verdict: string | undefined;
+}) {
+  const t = useTranslations("results.reference.explain");
+  if (verdict !== "not-found" && verdict !== "unchecked") return null;
+  return (
+    <p
+      className="text-sm leading-[1.45]"
+      data-testid="verdict-explanation"
+      data-verdict={verdict}
+    >
+      {verdict === "not-found" ? t("notFound") : t("unchecked")}
     </p>
   );
 }
@@ -291,16 +307,33 @@ export const ReferenceRow = React.memo(function ReferenceRow({
           className={cn("size-2.5 shrink-0 rounded-full", DOT[tone])}
           aria-hidden="true"
         />
-        {word === null ? null : <span className="sr-only">{word}: </span>}
-        {name === undefined ? (
-          <span className="min-w-0 flex-1 truncate font-serif">
-            {entry.text ?? reference.title ?? t("noText")}
-          </span>
-        ) : (
-          <span className="min-w-0 flex-1 truncate font-mono text-sm font-semibold">
-            {name}
-          </span>
-        )}
+        {/* The outcome in a word and the reference under it, as a finding's row
+            has its sentence and its reference: the dot is never the only thing
+            that says how the entry came out. */}
+        <span className="min-w-0 flex-1">
+          {word === null ? null : <span className="block font-medium">{word}</span>}
+          {name === undefined ? (
+            <span
+              className={cn(
+                "block truncate font-serif",
+                word !== null && "mt-0.5 text-xs text-muted-foreground",
+              )}
+            >
+              {entry.text ?? reference.title ?? t("noText")}
+            </span>
+          ) : (
+            <span
+              className={cn(
+                "block truncate font-mono",
+                word === null
+                  ? "text-sm font-semibold"
+                  : "mt-0.5 text-xs text-muted-foreground",
+              )}
+            >
+              {name}
+            </span>
+          )}
+        </span>
         {found === undefined ? null : (
           <span className="hidden shrink-0 font-mono text-xs text-muted-foreground sm:inline">
             {sourceName(found.source)}
@@ -317,18 +350,8 @@ export const ReferenceRow = React.memo(function ReferenceRow({
                 PANEL[tone],
               )}
             >
-              {word === null ? null : (
-                <span
-                  className={cn(
-                    "inline-block rounded-sm border px-1.5 py-0.5 text-2xs font-semibold tracking-wide uppercase",
-                    MARK[tone],
-                  )}
-                  aria-hidden="true"
-                >
-                  {word}
-                </span>
-              )}
               <ReferenceNote reference={reference} />
+              <VerdictExplanation verdict={reference.verdict} />
               {/* The entry as the person's bibliography has it, character for
                 character: it is their text, so it is set in the serif. */}
               {entry.text === undefined ? null : (
