@@ -2,7 +2,7 @@ import type { MDXComponents } from "mdx/types";
 import { getTranslations } from "next-intl/server";
 
 import { contentNameFor, loadPageBody, readPageFrontmatter } from "@/lib/content/pages";
-import { accented, type Locale } from "@/lib/i18n";
+import type { Locale } from "@/lib/i18n";
 
 type PageContentProps = {
   /** The page address; the name of the text file is derived from it. */
@@ -39,7 +39,7 @@ export async function PageContent({
     >
       <div className="flex flex-col gap-2">
         <h1 className="text-3xl leading-tight font-bold tracking-display text-balance">
-          {accented(front.title ?? nav(titleKey))}
+          {front.title ?? nav(titleKey)}
         </h1>
         {front.description === undefined ? null : (
           <p className="max-w-[60ch] text-lg text-muted-foreground">

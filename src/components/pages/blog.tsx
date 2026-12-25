@@ -11,7 +11,7 @@ import { site } from "@/lib/brand";
 import { cn } from "@/lib/cn";
 import { findGuide, guidesAfter, listGuides, type Guide } from "@/lib/content/guides";
 import { contentNameFor, loadPageBody } from "@/lib/content/pages";
-import { richTags, type Locale } from "@/lib/i18n";
+import type { Locale } from "@/lib/i18n";
 import { localizedPath } from "@/lib/seo";
 import { blogPostingJsonLd, JsonLd } from "@/lib/seo/json-ld";
 
@@ -171,7 +171,7 @@ export async function PostPage({
             id={NEXT_ID}
             className="text-2xl leading-[1.08] font-semibold tracking-display"
           >
-            {t.rich("next", richTags)}
+            {t("next")}
           </h2>
           <ul className="posts mt-6">
             {next.map((other) => (

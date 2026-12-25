@@ -1,7 +1,7 @@
 import { absoluteUrl, site } from "@/lib/brand";
 import { listFeatures } from "@/lib/content/features";
 import { listGuides } from "@/lib/content/guides";
-import { defaultLocale, unaccented } from "@/lib/i18n";
+import { defaultLocale } from "@/lib/i18n";
 
 /**
  * `/llms.txt`: what the product is, what it costs and where its pages are, for
@@ -43,9 +43,7 @@ export function llmsText(): string {
     "",
     "## Blog",
     "",
-    ...listGuides(defaultLocale).map((post) =>
-      link(unaccented(post.title), post.path, post.summary),
-    ),
+    ...listGuides(defaultLocale).map((post) => link(post.title, post.path, post.summary)),
     "",
     "## Pages",
     "",

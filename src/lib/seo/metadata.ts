@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { absoluteUrl, site } from "@/lib/brand";
-import { defaultLocale, locales, unaccented, type Locale } from "@/lib/i18n";
+import { defaultLocale, locales, type Locale } from "@/lib/i18n";
 import { publicPath } from "@/lib/public-path";
 
 import { routes, type RouteId } from "./routes";
@@ -150,7 +150,7 @@ export async function buildFeatureMetadata(
   locale: Locale,
 ): Promise<Metadata> {
   const t = await getTranslations({ locale, namespace: "meta" });
-  const title = `${feature.metaTitle ?? unaccented(feature.title ?? feature.name)} — ${site.name}`;
+  const title = `${feature.metaTitle ?? feature.title ?? feature.name} — ${site.name}`;
   const description = feature.metaDescription ?? feature.description ?? feature.summary;
   const links = alternates(feature.path, locale);
   const images = socialImages(t("imageAlt", { brandName: site.name }));

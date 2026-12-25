@@ -2,7 +2,6 @@ import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
 import { site } from "@/lib/brand";
-import { richTags } from "@/lib/i18n";
 
 /**
  * Three things that set the product apart, side by side under a rule each: how a
@@ -30,7 +29,7 @@ export async function Differences() {
         id={HEADING_ID}
         className="font-serif text-2xl leading-[1.08] font-semibold tracking-display text-balance"
       >
-        {t.rich("title", { ...richTags, brandName: site.name })}
+        {t("title", { brandName: site.name })}
       </h2>
       <ul className="mt-6 grid grid-cols-1 gap-6 nav:grid-cols-3">
         {items.map((item) => (

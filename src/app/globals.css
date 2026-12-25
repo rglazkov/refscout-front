@@ -1189,14 +1189,15 @@ body:has(.home-workspace):not(
   }
 
   /*
-   * Italic is the serif's accent: one or two words of a heading, a lead or a
-   * tile, marked in the dictionary rather than in the component, so that a
-   * translation decides where the stress falls. In a heading it is drawn a
-   * step lighter than the words around it - the italic of a display serif is
-   * already the darker-looking cut, and at the heading's own weight the
-   * stressed word would read as bold rather than as a change of voice.
+   * Italic is the accent of one heading, the first on the home page: a single
+   * stressed word there stands out because every other heading is upright. The
+   * word is marked in the dictionary rather than in the component, so that a
+   * translation decides where the stress falls. It is drawn a step lighter than
+   * the words around it - the italic of a display serif is already the
+   * darker-looking cut, and at the heading's own weight the stressed word would
+   * read as bold rather than as a change of voice.
    */
-  :is(h1, h2, h3, [data-slot="dialog-title"]) em {
+  h1 em {
     font-style: italic;
     font-weight: 500;
   }

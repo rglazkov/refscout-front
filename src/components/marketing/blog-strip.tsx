@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { PostCard } from "@/components/marketing/post-card";
 import { Button } from "@/components/ui/button";
 import { listGuides } from "@/lib/content/guides";
-import { richTags, type Locale } from "@/lib/i18n";
+import type { Locale } from "@/lib/i18n";
 import { localizedPath } from "@/lib/seo";
 
 const HEADING_ID = "blog-strip-title";
@@ -31,7 +31,7 @@ export async function BlogStrip({ locale }: { readonly locale: Locale }) {
           id={HEADING_ID}
           className="font-serif text-2xl leading-[1.08] font-semibold tracking-display nav:text-3xl"
         >
-          {t.rich("title", richTags)}
+          {t("title")}
         </h2>
         <Button asChild variant="tonal" className="ml-auto">
           <Link href={localizedPath("/guides/", locale)}>{t("all")}</Link>

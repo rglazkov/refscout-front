@@ -210,7 +210,7 @@ export function DropOverlay({
     >
       <div className="drop-overlay-frame">
         <ManuscriptIcon className="size-28 nav:size-[10.5rem]" />
-        <p className="font-serif text-3xl leading-none font-semibold tracking-display nav:text-4xl [&_em]:font-medium [&_em]:text-primary">
+        <p className="font-serif text-3xl leading-none font-semibold tracking-display nav:text-4xl [&_em]:text-primary [&_em]:not-italic">
           {t.rich("overlayTitle", richTags)}
         </p>
         <p className="font-mono text-xs text-muted-foreground">{t("formats")}</p>

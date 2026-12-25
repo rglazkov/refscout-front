@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 
 import { Button } from "@/components/ui/button";
 import { site } from "@/lib/brand";
-import { richTags, type Locale } from "@/lib/i18n";
+import type { Locale } from "@/lib/i18n";
 import { localizedPath } from "@/lib/seo";
 
 /** What stays free after the beta, in the order the page lists it. */
@@ -45,7 +45,7 @@ export async function PricingPage({ locale }: { readonly locale: Locale }) {
     >
       <div className="flex flex-col items-center gap-2 text-center">
         <h1 className="text-3xl leading-tight font-bold tracking-display text-balance">
-          {t.rich("title", richTags)}
+          {t("title")}
         </h1>
         <p className="max-w-[60ch] text-lg text-muted-foreground">{t("lead")}</p>
       </div>
