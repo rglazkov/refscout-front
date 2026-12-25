@@ -43,7 +43,7 @@ import {
 import { CiteOverlay } from "./cite-overlay";
 import { RanWith } from "./details";
 import { FindingsList } from "./findings-list";
-import { bySeriousness } from "./findings-view";
+import { bySeriousness, referenceSummary } from "./findings-view";
 import { ReceiptActions } from "./receipt";
 import { ReferenceSummaryLine } from "./reference-summary";
 import { SeverityDots } from "./severity-dots";
@@ -138,6 +138,11 @@ export function CheckCard({
    */
   const references = result?.references ?? [];
   const openable = issues.length > 0 || references.length > 0;
+  /** References the sentence on this card asks the person to look at. */
+  const attention =
+    entry?.countsReferences === true
+      ? (referenceSummary(issues, references)?.attention ?? 0)
+      : 0;
   const findingCount =
     issues.length > 0
       ? issues.length
@@ -163,7 +168,7 @@ export function CheckCard({
         <p className="text-xs font-semibold tracking-[0.04em] text-muted-foreground uppercase">
           {checkName(module)}
         </p>
-        <StatusBadge status={status} />
+        <StatusBadge status={status} attention={attention} />
       </div>
 
       {item === undefined ? null : <RanWith module={module} item={item} />}
@@ -654,7 +659,13 @@ function Score({ score }: { readonly score: number }) {
   );
 }
 
-function StatusBadge({ status }: { readonly status: ModuleStatus }) {
+export function StatusBadge({
+  status,
+  attention,
+}: {
+  readonly status: ModuleStatus;
+  readonly attention: number;
+}) {
   const t = useTranslations("results.status");
   const kind =
     status.state === "skipped"
@@ -669,7 +680,11 @@ function StatusBadge({ status }: { readonly status: ModuleStatus }) {
               // a high score with one in it still needs work.
               status.score < 80 || status.counts.critical > 0
               ? "warning"
-              : "clear";
+              : // Nor beside "1 reference needs a look": a year one off or a
+                // reference no database answered for does not lower the score.
+                attention > 0
+                ? "look"
+                : "clear";
   const tone =
     kind === "critical" || kind === "failed"
       ? "border-critical-border bg-critical-soft text-critical"
@@ -687,11 +702,13 @@ function StatusBadge({ status }: { readonly status: ModuleStatus }) {
         ? t("warning")
         : kind === "clear"
           ? t("clear")
-          : kind === "noScore"
-            ? t("noScore")
-            : kind === "notChecked"
-              ? t("notChecked")
-              : t("failed");
+          : kind === "look"
+            ? t("look")
+            : kind === "noScore"
+              ? t("noScore")
+              : kind === "notChecked"
+                ? t("notChecked")
+                : t("failed");
 
   return (
     <span
