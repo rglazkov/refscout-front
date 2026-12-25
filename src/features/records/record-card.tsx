@@ -75,7 +75,7 @@ export function BiblioRecordCard({
       )}
       {...rest}
     >
-      <h4 className="text-sm font-semibold">
+      <h3 className="text-sm font-semibold">
         {ordinal === undefined ? null : (
           <span className="me-1.5 font-mono text-xs font-medium text-muted-foreground">
             {format.number(ordinal)}
@@ -93,7 +93,7 @@ export function BiblioRecordCard({
             {record.title}
           </a>
         )}
-      </h4>
+      </h3>
 
       {record.authors.length === 0 ? null : (
         <p className="text-xs text-muted-foreground">{record.authors.join("; ")}</p>

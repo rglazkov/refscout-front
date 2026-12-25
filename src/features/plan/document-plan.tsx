@@ -50,7 +50,7 @@ export function DocumentPlan({ item }: { readonly item: BufferItem }) {
       aria-label={t("headingFor", { name: item.name })}
       data-testid="check-plan"
     >
-      <h4 className="text-xs font-semibold tracking-wide uppercase">{t("heading")}</h4>
+      <h2 className="text-xs font-semibold tracking-wide uppercase">{t("heading")}</h2>
 
       <div
         className="flex flex-wrap items-center gap-2 text-sm"
