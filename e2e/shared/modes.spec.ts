@@ -254,3 +254,18 @@ test.describe("comparing two versions", () => {
     await expect(page.getByTestId("drop-zone")).toBeVisible();
   });
 });
+
+/** A mode is not a page of its own, so the logo leads to the address already open. */
+test.describe("the logo in the header", () => {
+  for (const mode of ["scout", "diff"]) {
+    test(`leads out of ${mode} to the start screen`, async ({ page }) => {
+      await page.goto("/");
+      await page.getByTestId(`enter-${mode}`).click();
+      await expect(page.getByTestId(`${mode}-screen`)).toBeVisible();
+
+      await page.locator("header a").first().click();
+      await expect(page.getByTestId(`${mode}-screen`)).toHaveCount(0);
+      await expect(page.getByTestId("drop-zone")).toBeVisible();
+    });
+  }
+});

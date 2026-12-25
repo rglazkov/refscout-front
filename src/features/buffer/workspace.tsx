@@ -61,6 +61,7 @@ import { BufferList } from "./buffer-list";
 import { OtherTabCurtain } from "./other-tab";
 import { PreviousCheckRow } from "./previous-check";
 import { StorageNotice } from "./storage-notice";
+import { useLogoLeavesMode } from "./use-logo-leaves-mode";
 import { ZoneDock } from "./zone-dock";
 
 /*
@@ -170,6 +171,8 @@ function WorkspaceBody() {
   const { addFiles } = intake;
   const run = useRun(locale);
   const { job, latest, error: jobError, gone } = useJob(handle, earlier);
+  const leaveMode = React.useCallback(() => setMode("buffer"), [setMode]);
+  useLogoLeavesMode(mode !== "buffer", leaveMode);
   /*
    * The previous session, read back before anything is drawn. Showing an empty
    * buffer first and filling it a moment later would tell somebody their
@@ -376,13 +379,13 @@ function WorkspaceBody() {
       >
         {mode === "scout" ? (
           <ZoneBoundary zone="scout">
-            <ScoutScreen onBack={() => setMode("buffer")} />
+            <ScoutScreen onBack={leaveMode} />
           </ZoneBoundary>
         ) : null}
 
         {mode === "diff" ? (
           <ZoneBoundary zone="diff">
-            <DiffScreen onBack={() => setMode("buffer")} />
+            <DiffScreen onBack={leaveMode} />
           </ZoneBoundary>
         ) : null}
 
