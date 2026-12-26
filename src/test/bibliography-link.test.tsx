@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
-import { act, cleanup, renderHook } from "@testing-library/react";
+import { act, cleanup, render, renderHook, screen } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { bibliographyFor } from "@/features/intake/pair";
 import { useIntake } from "@/features/intake/use-intake";
 import { incompleteOf, readWith, sendingItems } from "@/features/plan/compute";
+import { DocumentPlan } from "@/features/plan/document-plan";
 import {
   docRegistry,
   namedBibliographies,
@@ -13,6 +15,8 @@ import {
 } from "@/lib/docs";
 import { type BufferItem } from "@/lib/domain";
 import { useBufferStore } from "@/stores";
+
+import messages from "../messages/en.json";
 
 const extract = vi.hoisted(() => vi.fn());
 const readProjectOf = vi.hoisted(() => vi.fn());
@@ -159,6 +163,18 @@ describe("main.tex and the .bib that arrived with it", () => {
     ]);
     // And the plan no longer says the manuscript has no bibliography.
     expect(incompleteOf(main, items)).toEqual([]);
+  });
+
+  it("and the plan of the .bib says where it is checked, not that it will run", async () => {
+    const items = await drop([bring("main.tex", MAIN), bring("refs.bib", REFS)]);
+    render(
+      <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+        <DocumentPlan item={named(items, "refs.bib")} />
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getByTestId("plan-running").textContent).toBe(
+      "BibCheck reads this file together with main.tex, so its references are checked once, there.",
+    );
   });
 
   it("are linked when they come out of one .zip", async () => {

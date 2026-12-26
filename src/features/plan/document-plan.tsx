@@ -41,6 +41,7 @@ export function DocumentPlan({ item }: { readonly item: BufferItem }) {
       !(module === "bibcheck" && host !== undefined),
   );
   const locked = item.checks.filter((module) => lockOf(entitlements, module).locked);
+  const idle = running.length === 0 && locked.length === 0;
   const incomplete = incompleteOf(item, items);
   const notRunning = reasonNotRunning(item);
 
@@ -56,11 +57,17 @@ export function DocumentPlan({ item }: { readonly item: BufferItem }) {
         className="flex flex-wrap items-center gap-2 text-sm"
         data-testid="plan-running"
       >
-        <span className="text-muted-foreground">{t("willRunLabel")}</span>
-        {running.length === 0 && locked.length === 0 ? (
+        {/* "Will run" names checks. Where the only one ticked runs with the
+            manuscript instead, the sentence about that stands without it. */}
+        {idle && host !== undefined ? (
           <span className="text-muted-foreground" data-testid="plan-read-with">
-            {host === undefined ? t("nothingToRun") : t("readWith", { name: host.name })}
+            {t("readWith", { name: host.name })}
           </span>
+        ) : (
+          <span className="text-muted-foreground">{t("willRunLabel")}</span>
+        )}
+        {idle && host === undefined ? (
+          <span className="text-muted-foreground">{t("nothingToRun")}</span>
         ) : null}
         {running.map((module) => (
           <span
@@ -86,7 +93,7 @@ export function DocumentPlan({ item }: { readonly item: BufferItem }) {
         ))}
       </div>
 
-      {host !== undefined && (running.length > 0 || locked.length > 0) ? (
+      {host !== undefined && !idle ? (
         <p className="text-xs text-muted-foreground" data-testid="plan-read-with">
           {t("readWith", { name: host.name })}
         </p>

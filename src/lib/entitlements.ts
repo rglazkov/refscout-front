@@ -84,15 +84,6 @@ export function isPaidModule(id: ModuleId): boolean {
 }
 
 /**
- * What the button in the lock's window does. Signing in and buying access are
- * different errands, and a window that offers the second to somebody who has
- * not done the first sends them to a payment form they cannot complete.
- *
- * A refusal with no reason in it is a case of its own rather than an empty
- * window: the person is told the check is not available and given the one place
- * where that is resolved.
- */
-/**
  * What the line under the run button says about the paid checks in a plan.
  *
  * The server answers per check and per person, and the cases are different
@@ -121,6 +112,15 @@ export function paidAccessFor(
   return "closed";
 }
 
+/**
+ * What the button in the lock's window does. Signing in and buying access are
+ * different errands, and a window that offers the second to somebody who has
+ * not done the first sends them to a payment form they cannot complete.
+ *
+ * A refusal with no reason in it is a case of its own rather than an empty
+ * window: the person is told the check is not available and given the one place
+ * where that is resolved.
+ */
 export type LockAction = "sign-in" | "upgrade";
 
 export function lockActionFor(reason: LockReason | undefined): LockAction {

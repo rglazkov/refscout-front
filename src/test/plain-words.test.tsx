@@ -97,6 +97,33 @@ describe("a sentence the server wrote", () => {
     expect(result.current("Entry smith_2020 repeats doe_et_al.")).toBe(
       "Entry smith_2020 repeats doe_et_al.",
     );
+    expect(result.current("Entries hal2020 and core-methods are the same.")).toBe(
+      "Entries hal2020 and core-methods are the same.",
+    );
+  });
+
+  it("leaves an address and a DOI alone", () => {
+    const { result } = renderHook(() => usePlainDetail(), { wrapper });
+    for (const detail of [
+      "See https://arxiv.org/abs/1706.03762.",
+      "Found at core.ac.uk/download/1.pdf",
+      "The DOI is 10.48550/arxiv.1706.03762",
+    ]) {
+      expect(result.current(detail)).toBe(detail);
+    }
+  });
+
+  it("takes core for a database only in a list of them", () => {
+    const { result } = renderHook(() => usePlainDetail(), { wrapper });
+    for (const detail of ["The core claim has no source.", "At its core, it is new."]) {
+      expect(result.current(detail)).toBe(detail);
+    }
+    expect(result.current("Could not reach: crossref, core.")).toBe(
+      "Could not reach: Crossref, CORE.",
+    );
+    expect(result.current("Could not reach: core, crossref.")).toBe(
+      "Could not reach: CORE, Crossref.",
+    );
   });
 });
 

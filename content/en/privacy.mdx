@@ -38,8 +38,8 @@ whole design of the product.
   machine. The file itself is never uploaded, and there is no address on our
   servers that it goes to.
 - **Only the extracted text is sent, and only when you press the button.**
-  Adding a document to the buffer, reading it, correcting it and removing it all
-  happen without any request leaving the page. When you run a check, the text of
+  Adding a document, reading it, correcting it and removing it all happen without
+  any request leaving the page. When you run a check, the text of
   the documents you ticked is sent to our API, together with its length and a
   checksum, so that the findings can be pointed back at the right places.
 - **Nothing about the file itself travels with it.** Not the file, not its
@@ -66,8 +66,8 @@ and nothing in this section is sent to us.
   documents will be waiting.** Your browser decides how long it keeps this: it
   clears storage when the device runs short of room, some browsers clear it for
   sites you have not visited in a while, and a private window may keep nothing
-  at all. So an empty buffer when you come back is normal rather than a fault,
-  and it is why the download sits beside every result. When your first document
+  at all. So an empty list of files when you come back is normal rather than a
+  fault, and it is why the download sits beside every result. When your first document
   is read, we ask the browser to treat this site's storage as persistent, which
   is the only thing that can be asked; a refusal changes nothing else.
 

@@ -175,7 +175,11 @@ test("a tab opened with no network has the application and the manuscript", asyn
   const run = page.getByRole("button", { name: /Run the check/i });
   await expect(run).toHaveAttribute("aria-disabled", "true");
   await run.click({ force: true });
-  await expect(page.getByText(/needs the network/i)).toBeVisible();
+  // The reason stands beside the button, and the press reads it aloud.
+  await expect(page.getByTestId("run-blocked")).toContainText(/needs the network/i);
+  await expect(
+    page.getByRole("status").filter({ hasText: /needs the network/i }),
+  ).toHaveCount(1);
 
   await context.setOffline(false);
 });

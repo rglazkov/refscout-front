@@ -35,7 +35,11 @@ test.describe("a LaTeX project in a .zip", () => {
     await page.goto("/");
     await page.getByTestId("file-input").setInputFiles(archive("thesis.zip", PROJECT));
 
-    const main = page.getByTestId("document-card").filter({ hasText: "main.tex" });
+    // By the card's own name button: the card of the bibliography also names the
+    // manuscript it is read with.
+    const main = page.getByTestId("document-card").filter({
+      has: page.getByRole("button", { name: "main.tex", exact: true }),
+    });
     await expect(main).toContainText("characters", { timeout: READING_MS });
     await expect(main.getByTestId("project-joined")).toHaveText(
       "Put together from 3 files of thesis.zip; main file main.tex.",

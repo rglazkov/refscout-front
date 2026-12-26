@@ -201,7 +201,7 @@ describe("everything a check left open", () => {
     fireEvent.click(screen.getByTestId("check-again-all"));
 
     await waitFor(() => expect(verdicts()).not.toBe(before));
-    expect(verdicts()).not.toContain("could not be checked");
+    expect(verdicts()).not.toContain("not checked");
     expect(screen.queryByTestId("check-again-all")).toBeNull();
     expect(screen.getByTestId("checking-again").textContent).toBe("");
     expect(moduleNow()).toMatchObject({ attempt: 2 });
@@ -407,7 +407,7 @@ describe("a request that is refused", () => {
     fireEvent.click(screen.getByTestId("check-again-all"));
     await waitFor(() => expect(moduleNow()?.attempt).toBe(2));
     expect(screen.queryByTestId("check-again-refused")).toBeNull();
-    expect(verdicts()).not.toContain("could not be checked");
+    expect(verdicts()).not.toContain("not checked");
   });
 
   it("keeps the button when the network is down", async () => {

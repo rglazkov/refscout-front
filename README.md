@@ -129,9 +129,9 @@ Google, GitHub or ORCID and is entirely the server's flow; the page shows the
 address, the state of paid access, a link into the payment provider, the export
 of what the server holds, the deletion of the account and the way out. There is
 no history of checks and no library of documents, because results are not
-addressable and manuscripts are not kept on our side. Signing out empties this
-browser - the buffer, the texts, the findings and every cached answer - since
-the reason that button exists is a shared computer.
+addressable and the server deletes a manuscript's text within an hour of the
+check. Signing out empties this browser - the buffer, the texts, the findings and
+every cached answer - since the reason that button exists is a shared computer.
 
 **The backend does not exist yet, and three things are owed the moment it does.**
 A body of real size has to go through a stand in the same week the parsing
